@@ -137,13 +137,16 @@ test('sitemap i robots wskazują tę samą domenę co strona, a każdy adres ma 
   const adresy = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.deepEqual(adresy, [
     `${DOMENA}/`, `${DOMENA}/regulamin`, `${DOMENA}/polityka-prywatnosci`, `${DOMENA}/pobierz`,
+    `${DOMENA}/ai-do-przetargow`, `${DOMENA}/analiza-swz`, `${DOMENA}/gdzie-szukac-przetargow`,
+    `${DOMENA}/monitoring-przetargow`, `${DOMENA}/przyklad-swz-eventy`,
   ]);
+  assert.equal(new Set(adresy).size, adresy.length, 'mapa bez powtórzeń');
   for (const adres of adresy) {
     const sciezka = adres.slice(DOMENA.length);
     const plik = sciezka === '/' ? 'index.html' : `${sciezka.slice(1)}.html`;
     assert.ok(fs.existsSync(path.join(LANDING, plik)), `sitemap wskazuje ${sciezka}, a nie ma landing/${plik}`);
     const strona = fs.readFileSync(path.join(LANDING, plik), 'utf8');
-    assert.ok(strona.includes(`<link rel="canonical" href="${adres}" />`), `adres kanoniczny ${plik} odpowiada mapie strony`);
+    assert.match(strona, new RegExp(`<link rel="canonical" href="${adres}"\\s*/?>`), `adres kanoniczny ${plik} odpowiada mapie strony`);
   }
 
   assert.match(robots, new RegExp(`^Sitemap: ${DOMENA}/sitemap\\.xml\\s*$`, 'm'));
