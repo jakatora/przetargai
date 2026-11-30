@@ -89,6 +89,7 @@ test('migracja: na istniejącej bazie wykonują się WSZYSTKIE migracje po kolei
     '016_swz_tresc_strony',
     '017_user_session_version',
     '018_swz_zrodla',
+    '019_remont_panel',
   ]);
 });
 
@@ -241,7 +242,8 @@ test('migracja 015: tabela treści SWZ wklejonej do analizy na zmigrowanej produ
 });
 
 test('migracja: ponowne uruchomienie niczego nie zmienia (idempotencja)', () => {
+  for(const name of ['remont_workspaces','remont_members','remont_invites','remont_ocr_quota'])assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(name));
   const drugie = migrate();
   assert.deepEqual(drugie.applied, []);
-  assert.equal(drugie.skipped, 18); // wszystkie migracje już zastosowane
+  assert.equal(drugie.skipped, 19); // wszystkie migracje już zastosowane
 });

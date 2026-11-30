@@ -1,4 +1,5 @@
 import remontRouter from './routes/remont.js';
+import remontPanelRouter from './routes/remontPanel.js';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -42,6 +43,8 @@ export function createApp() {
 
   // Webhooki montowane PRZED express.json() — wymagają surowego body.
   app.use('/webhooks', webhooksRouter);
+  // Authenticate before parsing photos; the panel has its own bounded parser.
+  app.use('/api/remont/panel', rateLimit({windowMs:60_000,max:50,standardHeaders:true,legacyHeaders:false}), remontPanelRouter);
 
   /*
    * Parsery JSON z WŁASNYM limitem — montowane PRZED globalnym (1 MB). Do 2026-09-25
