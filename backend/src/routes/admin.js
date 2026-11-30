@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ah } from '../lib/asyncHandler.js';
 import { adminRequired } from '../middleware/adminAuth.js';
+import { moderationRouter } from './remontPanel.js';
 import { runTenderFetch } from '../jobs/fetchTenders.js';
 import { backfillUser } from '../services/matching.js';
 import { createBackup } from '../services/backup.js';
@@ -11,6 +12,7 @@ import { notFound } from '../lib/errors.js';
 
 const router = Router();
 router.use(adminRequired);
+router.use('/remont-panel',moderationRouter);
 
 /** Ręczne uruchomienie pobierania przetargów z BZP + matchingu. */
 router.post('/fetch-tenders', ah(async (req, res) => {

@@ -4461,13 +4461,19 @@ var hash = (value) => (0, import_node_crypto.createHash)("sha256").update(value)
 var key = external_exports.string().min(8).max(100).regex(/^[a-zA-Z0-9_-]+$/);
 var shortId = external_exports.string().min(1).max(100);
 var shareRole = external_exports.enum(["editor", "contractor", "viewer"]);
+var TERMS_VERSION = "2026-11-30";
 function createPanelService(options) {
   const { db } = options, router = import_express.default.Router();
   db.exec(`CREATE TABLE IF NOT EXISTS remont_workspaces(id TEXT PRIMARY KEY,owner TEXT NOT NULL,operation TEXT NOT NULL,name TEXT NOT NULL,revision INTEGER NOT NULL,state TEXT NOT NULL,UNIQUE(owner,operation));
     CREATE TABLE IF NOT EXISTS remont_members(workspace TEXT NOT NULL,uid TEXT NOT NULL,email TEXT NOT NULL,role TEXT NOT NULL,PRIMARY KEY(workspace,uid));
     CREATE TABLE IF NOT EXISTS remont_invites(hash TEXT PRIMARY KEY,workspace TEXT NOT NULL,email TEXT NOT NULL,role TEXT NOT NULL,expires INTEGER NOT NULL,used_by TEXT);
-    CREATE TABLE IF NOT EXISTS remont_ocr_quota(uid TEXT NOT NULL,day TEXT NOT NULL,count INTEGER NOT NULL,PRIMARY KEY(uid,day));`);
+    CREATE TABLE IF NOT EXISTS remont_ocr_quota(uid TEXT NOT NULL,day TEXT NOT NULL,count INTEGER NOT NULL,PRIMARY KEY(uid,day));
+    CREATE TABLE IF NOT EXISTS remont_terms(uid TEXT PRIMARY KEY,version TEXT NOT NULL,accepted_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS remont_blocks(blocker TEXT NOT NULL,blocked TEXT NOT NULL,email TEXT NOT NULL,PRIMARY KEY(blocker,blocked));
+    CREATE TABLE IF NOT EXISTS remont_reports(id TEXT PRIMARY KEY,reporter TEXT NOT NULL,email TEXT NOT NULL,workspace TEXT NOT NULL,details TEXT NOT NULL,created_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',resolution TEXT NOT NULL DEFAULT '');
+    CREATE TABLE IF NOT EXISTS remont_moderation_blocks(subject TEXT NOT NULL,kind TEXT NOT NULL,reason TEXT NOT NULL,PRIMARY KEY(subject,kind));`);
   const identity = (req) => req.identity;
+  const blocked = (a, b) => Boolean(db.prepare("SELECT 1 FROM remont_blocks WHERE (blocker=? AND blocked=?) OR (blocker=? AND blocked=?)").get(a, b, b, a));
   const transact = (fn) => {
     db.exec("BEGIN IMMEDIATE");
     try {
@@ -4480,8 +4486,10 @@ function createPanelService(options) {
     }
   };
   const access = (workspace, uid) => {
+    if (db.prepare("SELECT 1 FROM remont_moderation_blocks WHERE subject=? AND kind='workspace'").get(workspace)) fail2(403, "moderation", "Dost\u0119p do tego remontu zosta\u0142 ograniczony po zg\u0142oszeniu. Kontakt: jakatora68@gmail.com.");
     const member = db.prepare("SELECT role FROM remont_members WHERE workspace=? AND uid=?").get(workspace, uid);
     if (!member) fail2(404, "not_found", "Nie znaleziono remontu lub nie masz ju\u017C do niego dost\u0119pu.");
+    if (member.role !== "owner" && db.prepare("SELECT uid FROM remont_members WHERE workspace=?").all(workspace).some((m) => blocked(uid, m.uid))) fail2(403, "blocked", "W tym remoncie jest zablokowany kontakt. Mo\u017Cesz opu\u015Bci\u0107 remont w cz\u0119\u015Bci Wsp\xF3\u0142praca.");
     const row = db.prepare("SELECT state,revision FROM remont_workspaces WHERE id=?").get(workspace);
     if (!row) fail2(404, "not_found", "Nie znaleziono remontu.");
     return { role: member.role, panel: validatePanel(JSON.parse(row.state)) };
@@ -4508,6 +4516,7 @@ function createPanelService(options) {
       const header = req.headers.authorization;
       if (!header?.startsWith("Bearer ") || header.length > 12e3) fail2(401, "auth", "Zaloguj si\u0119, aby otworzy\u0107 wsp\xF3\u0142dzielony remont.");
       req.identity = await verify(header.slice(7));
+      if (db.prepare("SELECT 1 FROM remont_moderation_blocks WHERE subject=? AND kind='user'").get(identity(req).uid) && req.path !== "/account") fail2(403, "moderation", "Konto ma ograniczony dost\u0119p do wsp\xF3\u0142pracy. Kontakt: jakatora68@gmail.com.");
       res.setHeader("Cache-Control", "no-store");
       next();
     } catch (e) {
@@ -4515,6 +4524,51 @@ function createPanelService(options) {
     }
   });
   router.use(import_express.default.json({ limit: "12mb" }));
+  router.get("/terms", (req, res) => res.json({ version: TERMS_VERSION, accepted: !!db.prepare("SELECT 1 FROM remont_terms WHERE uid=? AND version=?").get(identity(req).uid, TERMS_VERSION) }));
+  router.post("/terms", (req, res) => {
+    external_exports.object({ version: external_exports.literal(TERMS_VERSION), accepted: external_exports.literal(true) }).strict().parse(req.body);
+    db.prepare("INSERT INTO remont_terms(uid,version,accepted_at) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET version=excluded.version,accepted_at=excluded.accepted_at").run(identity(req).uid, TERMS_VERSION, (/* @__PURE__ */ new Date()).toISOString());
+    res.json({ accepted: true, version: TERMS_VERSION });
+  });
+  router.use((req, _res, next) => {
+    if (req.method === "POST" && (req.path === "/workspaces" || req.path === "/invites/accept" || req.path.endsWith("/commands") || req.path.endsWith("/invites")) && !db.prepare("SELECT 1 FROM remont_terms WHERE uid=? AND version=?").get(identity(req).uid, TERMS_VERSION)) return next(new HttpError(428, "terms", "Przejd\u017A do cz\u0119\u015Bci Wsp\xF3\u0142praca i zaakceptuj zasady wsp\xF3lnego remontu przed udost\u0119pnianiem tre\u015Bci."));
+    next();
+  });
+  router.get("/blocks", (req, res) => res.json({ blocks: db.prepare("SELECT blocked AS uid,email FROM remont_blocks WHERE blocker=?").all(identity(req).uid) }));
+  router.delete("/blocks/:uid", (req, res) => {
+    db.prepare("DELETE FROM remont_blocks WHERE blocker=? AND blocked=?").run(identity(req).uid, String(req.params.uid));
+    res.json({ removed: true });
+  });
+  router.post("/workspaces/:id/leave", (req, res) => {
+    const uid = identity(req).uid, id2 = String(req.params.id), member = db.prepare("SELECT role FROM remont_members WHERE workspace=? AND uid=?").get(id2, uid);
+    if (member?.role === "owner") fail2(403, "owner", "W\u0142a\u015Bciciel nie mo\u017Ce opu\u015Bci\u0107 w\u0142asnego remontu.");
+    db.prepare("DELETE FROM remont_members WHERE workspace=? AND uid=?").run(id2, uid);
+    db.prepare("DELETE FROM remont_invites WHERE workspace=? AND email=?").run(id2, identity(req).email.toLowerCase());
+    res.json({ left: true });
+  });
+  router.post("/workspaces/:id/block", (req, res) => {
+    const user = identity(req), id2 = String(req.params.id), { uid } = external_exports.object({ uid: shortId }).strict().parse(req.body);
+    const state = access(id2, user.uid);
+    const target = db.prepare("SELECT email FROM remont_members WHERE workspace=? AND uid=?").get(id2, uid);
+    if (!target || uid === user.uid) fail2(422, "member", "Wybierz inn\u0105 osob\u0119 z tego remontu.");
+    transact(() => {
+      db.prepare("INSERT OR IGNORE INTO remont_blocks(blocker,blocked,email) VALUES(?,?,?)").run(user.uid, uid, target.email);
+      const removed = state.role === "owner" ? uid : user.uid;
+      db.prepare("DELETE FROM remont_members WHERE workspace=? AND uid=?").run(id2, removed);
+      db.prepare("DELETE FROM remont_invites WHERE workspace=? AND email=?").run(id2, state.role === "owner" ? target.email.toLowerCase() : user.email.toLowerCase());
+    });
+    res.json({ blocked: true, left: state.role !== "owner" });
+  });
+  router.post("/workspaces/:id/reports", (req, res) => {
+    const user = identity(req), id2 = String(req.params.id);
+    access(id2, user.uid);
+    const { details } = external_exports.object({ details: external_exports.string().trim().min(10).max(4e3) }).strict().parse(req.body);
+    const count = db.prepare("SELECT COUNT(*) AS n FROM remont_reports WHERE reporter=? AND status='open'").get(user.uid);
+    if (count.n >= 10) fail2(429, "quota", "Masz ju\u017C 10 otwartych zg\u0142osze\u0144. Kontakt: jakatora68@gmail.com.");
+    const reportId = (0, import_node_crypto.randomUUID)();
+    db.prepare("INSERT INTO remont_reports(id,reporter,email,workspace,details,created_at) VALUES(?,?,?,?,?,?)").run(reportId, user.uid, user.email, id2, details, (/* @__PURE__ */ new Date()).toISOString());
+    res.status(201).json({ id: reportId, received: true });
+  });
   router.get("/workspaces", (req, res) => {
     const rows = db.prepare("SELECT w.id,w.name,w.revision,m.role FROM remont_workspaces w JOIN remont_members m ON m.workspace=w.id WHERE m.uid=? ORDER BY w.name").all(identity(req).uid);
     res.json({ workspaces: rows });
@@ -4552,8 +4606,7 @@ function createPanelService(options) {
     res.json(result);
   });
   router.get("/workspaces/:id/members", (req, res) => {
-    const state = access(String(req.params.id), identity(req).uid);
-    if (state.role !== "owner") fail2(403, "forbidden", "List\u0119 dost\u0119p\xF3w zarz\u0105dza w\u0142a\u015Bciciel.");
+    access(String(req.params.id), identity(req).uid);
     res.json({ members: db.prepare("SELECT uid,email,role FROM remont_members WHERE workspace=?").all(String(req.params.id)) });
   });
   router.post("/workspaces/:id/invites", (req, res) => {
@@ -4576,6 +4629,7 @@ function createPanelService(options) {
     const result = transact(() => {
       const invite = db.prepare("SELECT * FROM remont_invites WHERE hash=?").get(hash(input.token));
       if (!invite || invite.expires <= Date.now() || invite.email !== user.email.toLowerCase() || invite.used_by && invite.used_by !== user.uid) fail2(404, "invite", "Zaproszenie wygas\u0142o, zosta\u0142o u\u017Cyte lub dotyczy innego adresu e-mail.");
+      if (db.prepare("SELECT uid FROM remont_members WHERE workspace=?").all(invite.workspace).some((m) => blocked(user.uid, m.uid))) fail2(403, "blocked", "Nie mo\u017Cna do\u0142\u0105czy\u0107 do remontu z zablokowanym kontaktem.");
       if (invite.used_by === user.uid) return access(invite.workspace, user.uid);
       const count = db.prepare("SELECT COUNT(*) AS n FROM remont_members WHERE workspace=?").get(invite.workspace);
       if (count.n >= 12) fail2(409, "quota", "Ten remont ma ju\u017C maksymaln\u0105 liczb\u0119 os\xF3b.");
@@ -4614,6 +4668,9 @@ function createPanelService(options) {
       db.prepare("DELETE FROM remont_members WHERE uid=?").run(user.uid);
       db.prepare("DELETE FROM remont_invites WHERE email=?").run(user.email.toLowerCase());
       db.prepare("DELETE FROM remont_ocr_quota WHERE uid=?").run(user.uid);
+      db.prepare("DELETE FROM remont_terms WHERE uid=?").run(user.uid);
+      db.prepare("DELETE FROM remont_blocks WHERE blocker=? OR blocked=?").run(user.uid, user.uid);
+      db.prepare("UPDATE remont_reports SET reporter=?,email=? WHERE reporter=?").run("deleted-account", "", user.uid);
     });
     res.json({ deleted: true });
   });
@@ -4650,7 +4707,34 @@ function createPanelService(options) {
     if (error?.type === "entity.too.large") return res.status(413).json({ code: "size", message: "Zdj\u0119cie lub panel jest zbyt du\u017Cy." });
     return res.status(503).json({ code: "unavailable", message: "Nie uda\u0142o si\u0119 potwierdzi\u0107 operacji. Od\u015Bwie\u017C dane przed jej ponowieniem." });
   });
-  return { router };
+  const moderationRouter = import_express.default.Router();
+  moderationRouter.get("/reports", (_req, res) => res.json({ reports: db.prepare("SELECT * FROM remont_reports ORDER BY created_at DESC LIMIT 100").all() }));
+  moderationRouter.get("/reports/:id", (req, res) => {
+    const report = db.prepare("SELECT * FROM remont_reports WHERE id=?").get(String(req.params.id));
+    if (!report) return res.status(404).json({ message: "Report not found" });
+    const workspace = db.prepare("SELECT owner,state FROM remont_workspaces WHERE id=?").get(report.workspace);
+    return res.json({ report, workspace });
+  });
+  moderationRouter.post("/reports/:id/resolve", (req, res) => {
+    const input = external_exports.object({ action: external_exports.enum(["dismiss", "block_workspace", "block_owner"]), reason: external_exports.string().trim().min(10).max(1e3) }).safeParse(req.body);
+    if (!input.success) return res.status(422).json({ message: "Invalid resolution" });
+    const report = db.prepare("SELECT workspace FROM remont_reports WHERE id=?").get(String(req.params.id));
+    if (!report) return res.sendStatus(404);
+    transact(() => {
+      if (input.data.action !== "dismiss") {
+        const owner = db.prepare("SELECT owner FROM remont_workspaces WHERE id=?").get(report.workspace);
+        if (input.data.action === "block_owner" && !owner) throw Error("Missing workspace");
+        db.prepare("INSERT OR REPLACE INTO remont_moderation_blocks(subject,kind,reason) VALUES(?,?,?)").run(input.data.action === "block_owner" ? owner.owner : report.workspace, input.data.action === "block_owner" ? "user" : "workspace", input.data.reason);
+      }
+      db.prepare("UPDATE remont_reports SET status=?,resolution=? WHERE id=?").run("resolved", input.data.reason, String(req.params.id));
+    });
+    return res.json({ resolved: true });
+  });
+  moderationRouter.delete("/blocks/:kind/:subject", (req, res) => {
+    db.prepare("DELETE FROM remont_moderation_blocks WHERE kind=? AND subject=?").run(String(req.params.kind), String(req.params.subject));
+    res.json({ removed: true });
+  });
+  return { router, moderationRouter };
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
