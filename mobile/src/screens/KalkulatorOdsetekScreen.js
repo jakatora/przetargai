@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text } from 'react-native';
+import { bezJednostkiLiczbowej } from '../lib/walidacjaLiczb';
 import Screen from '../components/Screen';
 import TextField from '../components/TextField';
 import { useTheme, useStyle, tworzStyle } from '../context/ThemeContext';
@@ -21,8 +22,6 @@ function Wiersz({ styles, etykieta, wartosc, wariant }) {
     </View>
   );
 }
-
-const oczyscKwote = (t) => t.replace(/[^0-9., ]/g, '');
 
 export default function KalkulatorOdsetekScreen({ route }) {
   const { kolory } = useTheme();
@@ -48,13 +47,13 @@ export default function KalkulatorOdsetekScreen({ route }) {
       {nazwa ? <Text style={styles.postepowanie}>{nazwa}</Text> : null}
 
       <View style={styles.card}>
-        <TextField label="Kwota należności brutto (zł)" value={kwota} onChangeText={(t) => setKwota(oczyscKwote(t))}
+        <TextField label="Kwota należności brutto (zł)" value={kwota} onChangeText={(t) => setKwota(bezJednostkiLiczbowej(t))}
           placeholder="0,00" keyboardType="decimal-pad" hint="Kwota z faktury, której dotyczy opóźnienie." error={bledy.kwota} />
         <TextField label="Termin płatności (RRRR-MM-DD)" value={termin} onChangeText={setTermin}
           placeholder="2026-05-01" autoCapitalize="none" hint="Data wymagalności z faktury/umowy." />
         <TextField label="Data zapłaty (RRRR-MM-DD)" value={zaplata} onChangeText={setZaplata}
           placeholder="2026-06-10" autoCapitalize="none" hint="Kiedy pieniądze faktycznie wpłynęły (lub dziś, jeśli wciąż nie zapłacił)." />
-        <TextField label="Stawka odsetek (% w skali roku)" value={stawka} onChangeText={(t) => setStawka(oczyscKwote(t))}
+        <TextField label="Stawka odsetek (% w skali roku)" value={stawka} onChangeText={(t) => setStawka(bezJednostkiLiczbowej(t))}
           placeholder="np. 11,5" keyboardType="decimal-pad" hint="Odsetki za opóźnienie w transakcjach handlowych — sprawdź aktualną stawkę (obwieszczenie MRPiT)." error={bledy.stawkaRoczna} />
       </View>
 

@@ -18,10 +18,10 @@ import {
 /*
  * TRENER NEGOCJACJI I OFERTY DODATKOWEJ (P2-5).
  *
- * Tryb podstawowy w wariancie 2 lub 3 (art. 275 pkt 2-3 Pzp): po otwarciu ofert
+ * W wariancie 2 (art. 275 pkt 2 Pzp) po otwarciu ofert
  * zamawiający zaprasza do negocjacji, a wykonawca składa ofertę dodatkową. Jedna
  * pułapka kosztuje całe postępowanie: oferta dodatkowa gorsza w JAKIMKOLWIEK
- * kryterium jest odrzucana (art. 296 ust. 3). Ekran:
+ * kryterium jest odrzucana (art. 296 ust. 2). Ekran:
  *   1. rozpoznaje tryb z wklejonego ogłoszenia/SWZ (albo pozwala go wybrać),
  *   2. tłumaczy, co to znaczy,
  *   3. porównuje ofertę dodatkową z pierwotną pole po polu i BLOKUJE (kolor
@@ -77,22 +77,16 @@ export default function TrenerNegocjacjiScreen({ route }) {
   return (
     <Screen scroll>
       <Text style={styles.wstep}>
-        W trybie podstawowym z negocjacjami możesz po otwarciu ofert złożyć ofertę dodatkową
-        i przebić konkurencję. Sprawdź tryb, a przed wysyłką porównaj obie oferty pole po polu.
+        Wklej podstawę prawną z ogłoszenia lub wybierz wariant trybu podstawowego.
+        W wariancie 2 możesz porównać warunki oferty dodatkowej z pierwotną.
       </Text>
-
-      {/* Żelazna zasada — zawsze widoczna, w kolorze danger: to ona odrzuca oferty. */}
-      <View style={[styles.zasada, { backgroundColor: kolory.dangerTlo, borderColor: kolory.danger }]}>
-        <Text style={[styles.zasadaTytul, { color: kolory.danger }]}>{ZELAZNA_ZASADA.tytul}</Text>
-        <Text style={[styles.zasadaTekst, { color: kolory.danger }]}>{ZELAZNA_ZASADA.tresc}</Text>
-      </View>
 
       <Text style={styles.sekcja}>1. Jaki to tryb?</Text>
       <TextField
         label="Fragment ogłoszenia albo SWZ"
         hint="Wklej zdanie o trybie, np. „tryb podstawowy, o którym mowa w art. 275 pkt 2 Pzp”."
         value={tekst}
-        onChangeText={setTekst}
+        onChangeText={(v) => { setTekst(v); setWykrycie(null); setWariantRecznie(null); }}
         multiline
         inputStyle={styles.poleWielolinijne}
       />
@@ -127,57 +121,65 @@ export default function TrenerNegocjacjiScreen({ route }) {
         </View>
       ) : null}
 
-      <Text style={styles.sekcja}>2. Porównaj ofertę dodatkową z pierwotną</Text>
-      <Text style={styles.akapit}>
-        Wpisz wartości z oferty pierwotnej i planowanej dodatkowej. Puste pole nie jest porównywane.
-      </Text>
-
-      {KRYTERIA_DOMYSLNE.map((k) => (
-        <View key={k.klucz} style={styles.wiersz}>
-          <TextField
-            style={styles.kolumna}
-            label={`${k.etykieta} — pierwotna`}
-            value={pierwotna[k.klucz]}
-            onChangeText={(v) => setPierwotna((o) => ({ ...o, [k.klucz]: v }))}
-            keyboardType="decimal-pad"
-            placeholder={k.jednostka}
-            error={bledy[`pierwotna_${k.klucz}`]}
-          />
-          <TextField
-            style={styles.kolumna}
-            label={`${k.etykieta} — dodatkowa`}
-            value={dodatkowa[k.klucz]}
-            onChangeText={(v) => setDodatkowa((o) => ({ ...o, [k.klucz]: v }))}
-            keyboardType="decimal-pad"
-            placeholder={k.jednostka}
-            error={bledy[`dodatkowa_${k.klucz}`]}
-          />
-        </View>
-      ))}
-
-      {maBledy ? (
-        <Text style={[styles.uwaga, { color: kolory.danger }]}>
-          Popraw pola oznaczone na czerwono — dopiero wtedy porównamy oferty.
-        </Text>
-      ) : porownanie.pozycje.length ? (
-        <View
-          style={[styles.wynik, { backgroundColor: tonWyniku.tlo, borderColor: tonWyniku.tekst }]}
-          accessibilityLiveRegion="polite"
-        >
-          <Text style={[styles.wynikTytul, { color: tonWyniku.tekst }]}>
-            {porownanie.blokujWyslanie ? 'NIE WYSYŁAJ — oferta zostanie odrzucona' : 'Można wysłać'}
+      {wariant === 2 ? (
+        <>
+          <View style={[styles.zasada, { backgroundColor: kolory.dangerTlo, borderColor: kolory.danger }]}>
+            <Text style={[styles.zasadaTytul, { color: kolory.danger }]}>{ZELAZNA_ZASADA.tytul}</Text>
+            <Text style={[styles.zasadaTekst, { color: kolory.danger }]}>{ZELAZNA_ZASADA.tresc}</Text>
+          </View>
+          <Text style={styles.sekcja}>2. Porównaj ofertę dodatkową z pierwotną</Text>
+          <Text style={styles.akapit}>
+            Wypełnij tylko kryteria wskazane w zaproszeniu. Porównanie obejmuje pola wypełnione w obu kolumnach.
           </Text>
-          <Text style={[styles.wynikTekst, { color: tonWyniku.tekst }]}>{porownanie.komunikat}</Text>
-          {porownanie.mniejKorzystne.map((p) => (
-            <Text key={p.klucz} style={[styles.wynikPunkt, { color: kolory.danger }]}>• {p.powod}</Text>
+
+          {KRYTERIA_DOMYSLNE.map((k) => (
+            <View key={k.klucz} style={styles.wiersz}>
+              <TextField
+                style={styles.kolumna}
+                label={`${k.etykieta} — pierwotna`}
+                value={pierwotna[k.klucz]}
+                onChangeText={(v) => setPierwotna((o) => ({ ...o, [k.klucz]: v }))}
+                keyboardType="decimal-pad"
+                placeholder={k.jednostka}
+                error={bledy[`pierwotna_${k.klucz}`]}
+              />
+              <TextField
+                style={styles.kolumna}
+                label={`${k.etykieta} — dodatkowa`}
+                value={dodatkowa[k.klucz]}
+                onChangeText={(v) => setDodatkowa((o) => ({ ...o, [k.klucz]: v }))}
+                keyboardType="decimal-pad"
+                placeholder={k.jednostka}
+                error={bledy[`dodatkowa_${k.klucz}`]}
+              />
+            </View>
           ))}
-          {porownanie.blokujWyslanie ? (
-            <Text style={[styles.wynikTekst, { color: tonWyniku.tekst }]}>{ZELAZNA_ZASADA.konsekwencja}</Text>
-          ) : null}
-        </View>
-      ) : (
-        <Text style={styles.uwaga}>Uzupełnij co najmniej jedno kryterium w obu kolumnach.</Text>
-      )}
+
+          {maBledy ? (
+            <Text style={[styles.uwaga, { color: kolory.danger }]}>
+              Popraw pola oznaczone na czerwono — dopiero wtedy porównamy oferty.
+            </Text>
+          ) : porownanie.pozycje.length ? (
+            <View
+              style={[styles.wynik, { backgroundColor: tonWyniku.tlo, borderColor: tonWyniku.tekst }]}
+              accessibilityLiveRegion="polite"
+            >
+              <Text style={[styles.wynikTytul, { color: tonWyniku.tekst }]}>
+                {porownanie.blokujWyslanie ? 'NIE WYSYŁAJ — oferta zostanie odrzucona' : 'Porównane warunki bez pogorszenia'}
+              </Text>
+              <Text style={[styles.wynikTekst, { color: tonWyniku.tekst }]}>{porownanie.komunikat}</Text>
+              {porownanie.mniejKorzystne.map((p) => (
+                <Text key={p.klucz} style={[styles.wynikPunkt, { color: kolory.danger }]}>• {p.powod}</Text>
+              ))}
+              {porownanie.blokujWyslanie ? (
+                <Text style={[styles.wynikTekst, { color: tonWyniku.tekst }]}>{ZELAZNA_ZASADA.konsekwencja}</Text>
+              ) : null}
+            </View>
+          ) : (
+            <Text style={styles.uwaga}>Uzupełnij co najmniej jedno kryterium w obu kolumnach.</Text>
+          )}
+        </>
+      ) : null}
     </Screen>
   );
 }

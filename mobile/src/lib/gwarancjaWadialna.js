@@ -69,7 +69,7 @@ export function ocenaGwarancji(odpowiedzi = {}, opcje = {}) {
 export function werdykt({ gotowa, krytyczneBraki, braki } = {}) {
   if (gotowa) return 'Gwarancja gotowa — obejmuje wszystkie wymogi';
   if (krytyczneBraki > 0) {
-    return `Nie wnoś tej gwarancji — ${krytyczneBraki} krytyczny brak = odrzucenie oferty`;
+    return `Nie wnoś tej gwarancji. Liczba braków krytycznych: ${krytyczneBraki}.`;
   }
-  return `Do poprawy: ${braki.length} drobny brak`;
+  return `Pozostałe punkty do poprawy: ${braki.length}`;
 }

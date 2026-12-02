@@ -45,6 +45,18 @@ test('symuluj: sumuje punkty i wagi tylko z kompletnych kryteriów', () => {
   assert.equal(wynik.kompletnych, 2);
 });
 
+test('zero w liczniku to ocenione kryterium, puste pole i zerowy mianownik nie dają wyniku', () => {
+  const gwarancja = { waga: 40, kierunek: 'max', twoja: '0', najlepsza: '60' };
+  assert.equal(punktyKryterium(gwarancja), 0);
+  assert.equal(symuluj([gwarancja]).sumaWag, 40);
+  assert.equal(punktyKryterium({ ...gwarancja, twoja: '' }), null);
+  const bezDzielnika = { ...gwarancja, najlepsza: '0' };
+  assert.equal(punktyKryterium(bezDzielnika), null);
+  assert.match(walidujKryteria([bezDzielnika]).bledy.najlepsza_0, /dzielić przez 0/);
+  assert.equal(walidujKryteria([gwarancja]).maBledy, false);
+  assert.equal(punktyKryterium({ waga: 60, kierunek: 'min', twoja: '100', najlepsza: '0' }), 0);
+});
+
 test('polski przecinek w danych parsuje się poprawnie', () => {
   const p = punktyKryterium({ waga: '50', twoja: '1 250,00', najlepsza: '1 000,00', kierunek: 'min' });
   assert.equal(p, 40); // 50 × 1000/1250

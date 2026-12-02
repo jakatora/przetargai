@@ -64,7 +64,7 @@ export const KATALOG_NARZEDZI = [
       { ekran: 'OdpowiedzNaWezwanie', tytul: 'Odpowiedź na wezwanie w 1 klik', opis: 'Wklej wezwanie (art. 128/274/223/224) — rozpoznamy termin i złożymy pismo z załącznikami' },
       { ekran: 'KontrolaOferty', tytul: 'Kontrola przed wysłaniem', opis: 'Lista formalnych pułapek, przez które oferty odpadają' },
       { ekran: 'RejestratorOferty', tytul: 'Rejestrator oferty', opis: 'Utrwal dowody na wypadek awarii platformy' },
-      { ekran: 'TrenerNegocjacji', tytul: 'Trener negocjacji i oferty dodatkowej', opis: 'Tryb podstawowy w2/w3 — oferta dodatkowa bez odrzucenia (art. 296)' },
+      { ekran: 'TrenerNegocjacji', tytul: 'Trener negocjacji i oferty dodatkowej', opis: 'Rozpoznaj wariant trybu podstawowego i porównaj warunki oferty dodatkowej w wariancie 2' },
       { ekran: 'RadarSwz', tytul: 'Radar SWZ', opis: 'Pytania do SWZ i zmiany specyfikacji' },
       { ekran: 'PrzeswietlenieUmowy', tytul: 'Prześwietlenie umowy', opis: 'Pułapki i kary przed podpisem' },
     ],

@@ -18,19 +18,19 @@ export const KIERUNKI = [
 ];
 
 function num(x) {
-  const n = Number(String(x ?? '').replace(/\s/g, '').replace(',', '.'));
-  return Number.isFinite(n) ? n : NaN;
+  return analizujPole(x).liczba ?? NaN;
 }
 const zaokr = (n) => Math.round(n * 100) / 100;
 
 /**
  * Punkty za jedno kryterium. Zwraca `null`, gdy dane są niekompletne/niepoprawne
- * (waga, twoja i najlepsza muszą być liczbami dodatnimi).
+ * Waga i mianownik wzoru muszą być dodatnie. Zero w liczniku daje zero punktów.
  */
 export function punktyKryterium({ waga, twoja, najlepsza, kierunek } = {}) {
   const w = num(waga); const t = num(twoja); const n = num(najlepsza);
-  if (!(w > 0) || !(t > 0) || !(n > 0)) return null;
-  const stosunek = kierunek === 'max' ? t / n : n / t;
+  const [licznik, mianownik] = kierunek === 'max' ? [t, n] : [n, t];
+  if (!(w > 0) || !(mianownik > 0) || !(licznik >= 0)) return null;
+  const stosunek = licznik / mianownik;
   return zaokr(Math.min(w, w * stosunek)); // nie przekracza wagi kryterium
 }
 
@@ -82,6 +82,10 @@ export function walidujKryteria(kryteria) {
     mapa[`waga_${i}`] = bladWagi(k?.waga);
     mapa[`twoja_${i}`] = bladLiczby(k?.twoja, { min: 0 });
     mapa[`najlepsza_${i}`] = bladLiczby(k?.najlepsza, { min: 0 });
+    const mianownik = k?.kierunek === 'max' ? 'najlepsza' : 'twoja';
+    if (analizujPole(k?.[mianownik]).liczba === 0) {
+      mapa[`${mianownik}_${i}`] = 'W tym wzorze nie można dzielić przez 0. Sprawdź sposób oceny w SWZ.';
+    }
   });
   return zbierzBledy(mapa);
 }

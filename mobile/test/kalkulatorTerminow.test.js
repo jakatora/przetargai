@@ -104,3 +104,11 @@ test('walidujDni: „1.200,50", 0, ułamek i wartość ponad maksimum = błąd',
   assert.equal(walidujDni('99999999').bledy.dni, 'Wartość nie może przekraczać 3650');
   assert.equal(walidujDni('3650').maBledy, false, '10 lat to jeszcze poprawny zakres');
 });
+
+test('silnik terminu stosuje format pola i granicę również w trybie dni roboczych', () => {
+  const pola = { dataZdarzenia: '2026-12-01', tryb: 'robocze' };
+  assert.deepEqual(obliczTermin({ ...pola, dni: '1 200' }), obliczTermin({ ...pola, dni: 1200 }));
+  for (const dni of ['2,5', '-2', DNI_MAX + 1]) {
+    assert.equal(obliczTermin({ ...pola, dni }).powod, 'zla_liczba');
+  }
+});

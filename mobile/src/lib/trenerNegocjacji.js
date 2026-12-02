@@ -4,11 +4,11 @@
  * walidacja pól liczbowych) — ekran renderuje i dokłada kolor z motyw.js na
  * podstawie semantycznego `ton`.
  *
- * PROBLEM: w trybie podstawowym w wariancie 2 lub 3 (art. 275 pkt 2-3 Pzp) po
+ * PROBLEM: w trybie podstawowym w wariancie 2 (art. 275 pkt 2 Pzp) po
  * otwarciu ofert wykonawca może dostać zaproszenie do negocjacji i złożyć OFERTĘ
  * DODATKOWĄ, którą przebije konkurencję. Pułapka: oferta dodatkowa NIE MOŻE być
  * mniej korzystna w ŻADNYM kryterium niż pierwotna — inaczej jest odrzucana
- * (art. 296 ust. 3 Pzp). Ten moduł: (a) rozpoznaje tryb z tekstu ogłoszenia,
+ * (art. 296 ust. 2 Pzp). Ten moduł: (a) rozpoznaje tryb z tekstu ogłoszenia,
  * (b) tłumaczy userowi co to znaczy, (c) formatuje termin odpowiedzi z odmianą PL,
  * (d) niesie treść żelaznej zasady, (e) porównuje ofertę dodatkową z pierwotną
  * pole po polu i BLOKUJE wysyłkę, gdy cokolwiek jest mniej korzystne.
@@ -18,12 +18,12 @@
  *     pkt 1 — wybór oferty BEZ negocjacji (brak oferty dodatkowej),
  *     pkt 2 — zamawiający MOŻE prowadzić negocjacje (fakultatywne),
  *     pkt 3 — zamawiający PROWADZI negocjacje (obowiązkowe);
- *  • art. 296 ust. 2-3 Pzp — po negocjacjach wykonawca składa ofertę dodatkową,
+ *  • art. 296 ust. 2 Pzp — w wariancie 2 wykonawca może złożyć ofertę dodatkową,
  *    która NIE MOŻE być mniej korzystna w żadnym z kryteriów niż oferta pierwotna;
  *    ofertę dodatkową mniej korzystną odrzuca się.
  */
 
-import { bladKwoty, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
+import { bezJednostkiLiczbowej, bladKwoty, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
 
 // Znak litery Z polskimi diakrytykami — `\w` (ASCII) nie obejmuje ą/ć/ę/ł/ń/ó/ś/ź/ż.
 const L = '[\\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ]';
@@ -89,7 +89,7 @@ export function wykryjTrybNegocjacji(tekst) {
       trybPodstawowy,
       wariant,
       negocjacje: wariant ? NEGOCJACJE_WG_WARIANTU[wariant] : null,
-      mozliwaOfertaDodatkowa: wariant === 2 || wariant === 3,
+      mozliwaOfertaDodatkowa: wariant === 2,
     });
 
   if (t.trim() === '') return wynik(false, null);
@@ -133,31 +133,18 @@ export function wykryjTrybNegocjacji(tekst) {
  */
 export function wyjasnienieDlaUzytkownika(wykrycie = {}) {
   const wariant = wykrycie.wariant ?? null;
-  const dotyczy = wariant === 2 || wariant === 3;
-
-  if (!dotyczy) {
-    const tresc =
-      wariant === 1
-        ? 'To tryb podstawowy BEZ negocjacji (art. 275 pkt 1 Pzp): zamawiający wybierze ofertę bez zaproszeń do rozmów, więc nie będzie oferty dodatkowej. Trener negocjacji nie ma tu zastosowania — licz się w pierwszej i jedynej ofercie.'
-        : 'To postępowanie nie przewiduje negocjacji ani oferty dodatkowej (nie rozpoznano trybu podstawowego wariant 2 lub 3). Trener negocjacji nie ma tu zastosowania.';
-    return Object.freeze({
-      dotyczy: false,
-      tytul: 'Negocjacje i oferta dodatkowa: brak w tym postępowaniu',
-      tresc,
-      akapity: Object.freeze([tresc]),
-    });
+  if (wariant !== 2) {
+    const tytul = wariant === 3 ? 'Po negocjacjach złóż ofertę ostateczną'
+      : wariant === 1 ? 'Wariant 1 — bez negocjacji' : 'Ustal wariant postępowania';
+    const tresc = wariant === 3
+      ? 'W wariancie 3 negocjacje są obowiązkowe. Po ich zakończeniu zaproszeni wykonawcy przygotowują ofertę ostateczną według SWZ i zaproszenia (art. 275 pkt 3 i art. 295 Pzp). Termin składania wskazuje zamawiający.'
+      : wariant === 1 ? 'Zamawiający wybiera ofertę bez negocjacji (art. 275 pkt 1 Pzp).'
+        : 'Sprawdź w ogłoszeniu podstawę prawną. Wybierz wariant po potwierdzeniu go w dokumentacji.';
+    return Object.freeze({ dotyczy: wariant === 3, tytul, tresc, akapity: Object.freeze([tresc]) });
   }
 
-  const wstep =
-    'To tryb podstawowy z negocjacjami (art. 275 pkt ' +
-    wariant +
-    ' Pzp). Po otwarciu ofert zamawiający może przysłać zaproszenie do negocjacji, a po nich masz prawo złożyć OFERTĘ DODATKOWĄ — nową propozycję, którą możesz przebić konkurencję (art. 296 ust. 2 Pzp).';
-
-  const trybZdanie =
-    wariant === 3
-      ? 'W tym wariancie negocjacje są OBOWIĄZKOWE — zamawiający je przeprowadzi, więc realnie przygotuj się na zaproszenie.'
-      : 'W tym wariancie negocjacje są fakultatywne — zamawiający MOŻE je przeprowadzić, ale nie musi; bądź gotowy na zaproszenie, choć może nie przyjść.';
-
+  const wstep = 'Po zaproszeniu do złożenia ofert dodatkowych możesz złożyć ofertę dodatkową w zakresie kryteriów wskazanych w zaproszeniu do negocjacji.';
+  const trybZdanie = 'W wariancie 2 zamawiający może przeprowadzić negocjacje, ale nie musi (art. 275 pkt 2 Pzp).';
   const ostrzezenie =
     ZELAZNA_ZASADA.tresc + ' ' + ZELAZNA_ZASADA.konsekwencja;
 
@@ -229,7 +216,7 @@ export function formatujTermin(ilosc, jednostka) {
 export const ZELAZNA_ZASADA = Object.freeze({
   tytul: 'Żelazna zasada oferty dodatkowej',
   tresc:
-    'Oferta dodatkowa NIE MOŻE być mniej korzystna w ŻADNYM kryterium oceny ofert niż oferta pierwotna (art. 296 ust. 3 Pzp): cena nie wyższa, terminy nie dłuższe, gwarancja nie krótsza, żaden parametr punktowany nie gorszy.',
+    'Oferta dodatkowa NIE MOŻE być mniej korzystna w żadnym z kryteriów wskazanych w zaproszeniu do negocjacji niż oferta pierwotna (art. 296 ust. 2 Pzp): cena nie wyższa, terminy nie dłuższe, gwarancja nie krótsza, żaden parametr punktowany nie gorszy.',
   konsekwencja:
     'Pogorszenie choćby jednej pozycji oznacza odrzucenie oferty dodatkowej — dlatego przed wysyłką porównaj ją z pierwotną pole po polu.',
 });
@@ -258,7 +245,7 @@ function ocenPole(kierunek, wp, wd) {
 /**
  * Porównuje ofertę dodatkową z pierwotną POLE PO POLU wg katalogu kryteriów i
  * zwraca listę pozycji mniej korzystnych oraz twardą flagę `blokujWyslanie`
- * (art. 296 ust. 3 Pzp — jakiekolwiek pogorszenie = odrzucenie). Porównywane są
+ * (art. 296 ust. 2 Pzp — jakiekolwiek pogorszenie = odrzucenie). Porównywane są
  * tylko pola z liczbową wartością w OBU ofertach; pola nieporównywalne pomijamy,
  * żeby nie blokować na ślepo.
  *
@@ -309,7 +296,7 @@ export function porownajOfertaDodatkowa(we = {}) {
     ton: blokujWyslanie ? 'danger' : 'sukces',
     komunikat: blokujWyslanie
       ? `Blokada wysyłki: ${mniejKorzystne.length} ${odmiana(mniejKorzystne.length, ['pozycja', 'pozycje', 'pozycji'])} mniej ${mniejKorzystne.length === 1 ? 'korzystna' : 'korzystnych'} niż w ofercie pierwotnej — poprawa wymagana, inaczej odrzucenie.`
-      : 'Oferta dodatkowa nie jest gorsza w żadnym kryterium — można ją wysłać.',
+      : 'Sprawdź także pozostałe kryteria wskazane w zaproszeniu do negocjacji.',
   });
 }
 
@@ -342,7 +329,9 @@ function bladPolaOferty(klucz, wartosc) {
   const tekst = String(wartosc ?? '');
   // Tekst bez cyfr („milion") to NIE puste pole — porównanie by go po cichu pominęło.
   if (tekst.trim() !== '' && normalizujLiczbe(tekst) === null) return KOMUNIKAT_BEZ_CYFR;
-  return klucz === 'cena' ? bladKwoty(tekst) : bladLiczby(tekst, { min: 0 });
+  if (klucz === 'cena') return bladKwoty(bezJednostkiLiczbowej(tekst));
+  const jednostka = klucz === 'gwarancja' ? /\s*mies(?:\.|ięcy|iące|iąc)?\s*$/i : /\s*(?:dni|dzień)\s*$/i;
+  return bladLiczby(tekst.replace(jednostka, ''), { min: 0 });
 }
 
 /**

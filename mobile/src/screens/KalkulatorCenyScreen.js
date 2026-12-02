@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
+import { bezJednostkiLiczbowej } from '../lib/walidacjaLiczb';
+import Button from '../components/Button';
 import Screen from '../components/Screen';
 import TextField from '../components/TextField';
 import { useTheme, useStyle, tworzStyle } from '../context/ThemeContext';
@@ -31,8 +33,6 @@ function Wiersz({ styles, etykieta, kwota, wariant = 'zwykly' }) {
   );
 }
 
-const oczysc = (t) => t.replace(/[^0-9., ]/g, '');
-
 export default function KalkulatorCenyScreen({ route, navigation }) {
   const { kolory } = useTheme();
   const styles = useStyle(tworzStyleCeny);
@@ -44,17 +44,17 @@ export default function KalkulatorCenyScreen({ route, navigation }) {
   // Wyliczona cena jednym przyciskiem trafia do formularza ofertowego tego przetargu.
   const match = route?.params?.match ?? null;
   const tenderId = match?.tender?.id ?? null;
-  const [wstawiono, setWstawiono] = useState(false);
+  const [bladZapisu, setBladZapisu] = useState(false);
   async function wstawDoFormularza() {
     if (!tenderId || !(w.netto > 0)) return;
     try {
       const stan = (await wczytajStanOferty(storage, tenderId)) ?? {};
       const cenaNetto = w.netto.toFixed(2).replace('.', ',');
-      await zapiszStanOferty(storage, tenderId, { ...stan, oferta: { ...(stan.oferta ?? {}), cenaNetto, vatProc: Number(vat) || 23 } });
-      setWstawiono(true);
+      await zapiszStanOferty(storage, tenderId, { ...stan, oferta: { ...(stan.oferta ?? {}), cenaNetto, vatProc: vat } });
+      setBladZapisu(false);
       navigation.navigate('DokumentyOferty', { match });
     } catch {
-      /* magazyn niedostępny — użytkownik przepisze cenę ręcznie */
+      setBladZapisu(true);
     }
   }
 
@@ -79,19 +79,19 @@ export default function KalkulatorCenyScreen({ route, navigation }) {
 
       <Text style={styles.sekcja}>Koszty bezpośrednie</Text>
       <View style={styles.card}>
-        <TextField label="Materiał / dostawy (zł)" value={material} onChangeText={(t) => setMaterial(oczysc(t))}
+        <TextField label="Materiał / dostawy (zł)" value={material} onChangeText={(t) => setMaterial(bezJednostkiLiczbowej(t))}
           placeholder="0,00" keyboardType="decimal-pad" error={bledy.material} />
-        <TextField label="Robocizna (zł)" value={robocizna} onChangeText={(t) => setRobocizna(oczysc(t))}
+        <TextField label="Robocizna (zł)" value={robocizna} onChangeText={(t) => setRobocizna(bezJednostkiLiczbowej(t))}
           placeholder="0,00" keyboardType="decimal-pad" error={bledy.robocizna} />
-        <TextField label="Sprzęt / podwykonawcy (zł)" value={inne} onChangeText={(t) => setInne(oczysc(t))}
+        <TextField label="Sprzęt / podwykonawcy (zł)" value={inne} onChangeText={(t) => setInne(bezJednostkiLiczbowej(t))}
           placeholder="0,00" keyboardType="decimal-pad" error={bledy.inne} />
       </View>
 
       <Text style={styles.sekcja}>Narzut i zysk</Text>
       <View style={styles.card}>
-        <TextField label="Narzut kosztów pośrednich (%)" value={narzut} onChangeText={(t) => setNarzut(oczysc(t))}
+        <TextField label="Narzut kosztów pośrednich (%)" value={narzut} onChangeText={(t) => setNarzut(bezJednostkiLiczbowej(t))}
           placeholder="np. 10" keyboardType="decimal-pad" hint="Koszty ogólne firmy: biuro, zarząd, ubezpieczenia." error={bledy.narzutProc} />
-        <TextField label="Zysk (%)" value={zysk} onChangeText={(t) => setZysk(oczysc(t))}
+        <TextField label="Zysk (%)" value={zysk} onChangeText={(t) => setZysk(bezJednostkiLiczbowej(t))}
           placeholder="np. 15" keyboardType="decimal-pad" hint="Marża liczona od kosztu wytworzenia." error={bledy.zyskProc} />
 
         <Text style={styles.podEtykieta}>Stawka VAT</Text>
@@ -140,11 +140,13 @@ export default function KalkulatorCenyScreen({ route, navigation }) {
 
           {tenderId && w.netto > 0 ? (
             <Button
-              title={wstawiono ? 'Wstawiono do formularza ofertowego ✓' : 'Wstaw tę cenę do formularza ofertowego'}
+              title="Wstaw tę cenę do formularza ofertowego"
               variant="ghost"
               onPress={wstawDoFormularza}
             />
           ) : null}
+
+          {bladZapisu ? <Text accessibilityRole="alert" style={{ color: kolory.danger }}>Nie udało się zapisać ceny. Spróbuj ponownie.</Text> : null}
 
           {/* Rozbicie */}
           <View style={styles.card}>

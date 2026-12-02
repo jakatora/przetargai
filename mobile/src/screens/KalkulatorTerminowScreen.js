@@ -51,7 +51,7 @@ export default function KalkulatorTerminowScreen({ route }) {
         <TextField
           label="Liczba dni"
           value={dni}
-          onChangeText={(t) => setDni(t.replace(/[^0-9]/g, ''))}
+          onChangeText={setDni}
           placeholder="5"
           keyboardType="number-pad"
           error={bledy.dni}

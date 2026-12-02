@@ -128,3 +128,10 @@ test('walidujOdsetki: stawka nienumeryczna → komunikat o liczbie', () => {
   const w = walidujOdsetki({ stawkaRoczna: ',' });
   assert.equal(w.bledy.stawkaRoczna, 'Podaj procent jako liczbę, np. 10');
 });
+
+test('przy opóźnieniu pusta stawka nie daje wyliczenia 0 zł', () => {
+  const pola = { kwota: 36500, terminPlatnosci: '2026-12-01', dataZaplaty: '2026-12-02' };
+  assert.equal(policzOdsetki(pola).maDane, false);
+  assert.equal(policzOdsetki({ ...pola, stawkaRoczna: 0 }).maDane, true);
+  assert.equal(policzOdsetki({ ...pola, stawkaRoczna: 10 }).odsetki, 10);
+});

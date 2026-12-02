@@ -25,7 +25,7 @@
  *    pomijania pola w payloadzie (np. poduszka „120.000,00" → pesymistycznie 0 zł).
  */
 
-import { bladKwoty, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
+import { bezJednostkiLiczbowej, bladKwoty, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
 
 /** Trzy statusy decyzji zwracane przez backend — w kolejności rosnącego ryzyka płynności. */
 export const STATUSY = Object.freeze(['udzwigniesz', 'napiete', 'luka_krytyczna']);
@@ -275,8 +275,8 @@ export function przygotujWykresSalda(miesiace) {
  */
 export function walidujSymulator({ kosztyMiesieczne, czasTrwaniaMies, poduszkaGotowki } = {}) {
   return zbierzBledy({
-    kosztyMiesieczne: bladKwoty(kosztyMiesieczne),
+    kosztyMiesieczne: bladKwoty(bezJednostkiLiczbowej(kosztyMiesieczne)),
     czasTrwaniaMies: bladLiczby(czasTrwaniaMies, { min: 1, max: 120, calkowita: true }),
-    poduszkaGotowki: bladKwoty(poduszkaGotowki),
+    poduszkaGotowki: bladKwoty(bezJednostkiLiczbowej(poduszkaGotowki)),
   });
 }

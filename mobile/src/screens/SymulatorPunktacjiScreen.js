@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
+import { bezJednostkiLiczbowej } from '../lib/walidacjaLiczb';
 import Screen from '../components/Screen';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
@@ -13,8 +14,6 @@ import { symuluj, walidujKryteria, maBladKryterium, KIERUNKI } from '../lib/symu
  * pozacenowe zamiast schodzić z ceną. Cała arytmetyka w lib/symulatorPunktacji.js.
  */
 
-const oczysc = (t) => t.replace(/[^0-9., ]/g, '');
-
 /** Kompaktowe, etykietowane pole liczbowe (trójka w rzędzie) z komunikatem błędu jak w TextField. */
 function Pole({ styles, kolory, etykieta, value, onChangeText, error }) {
   return (
@@ -23,7 +22,7 @@ function Pole({ styles, kolory, etykieta, value, onChangeText, error }) {
       <TextInput
         style={[styles.poleInput, error && styles.poleInputBlad]}
         value={value}
-        onChangeText={(t) => onChangeText(oczysc(t))}
+        onChangeText={(t) => onChangeText(bezJednostkiLiczbowej(t))}
         placeholder="0"
         placeholderTextColor={kolory.textMuted}
         keyboardType="decimal-pad"
@@ -68,16 +67,22 @@ export default function SymulatorPunktacjiScreen({ route }) {
       {/* Wynik — hero (przy błędnych polach nie pokazujemy sumy liczonej z niepełnych danych) */}
       {maBledy ? (
         <Text style={styles.bladInfo}>Popraw pola oznaczone na czerwono — wtedy policzymy Twój wynik.</Text>
+      ) : wynik.kompletnych === 0 ? (
+        <Text style={styles.wstep}>Uzupełnij wartości w co najmniej jednym kryterium, aby obliczyć punkty.</Text>
       ) : (
         <View style={styles.hero}>
-          <Text style={styles.heroEt}>Twój wynik</Text>
+          <Text style={styles.heroEt}>{wynik.kompletnych < kryteria.length ? 'Wynik częściowy' : 'Twój wynik'}</Text>
           <Text style={styles.heroKwota}>
             {String(wynik.sumaPkt).replace('.', ',')} / {String(wynik.sumaWag).replace('.', ',')} pkt
           </Text>
           <View style={styles.heroPasekTlo}>
             <View style={[styles.heroPasek, { width: `${Math.min(100, wynik.procent)}%` }]} />
           </View>
-          <Text style={styles.heroPod}>{String(wynik.procent).replace('.', ',')}% możliwych punktów</Text>
+          <Text style={styles.heroPod}>
+            {wynik.kompletnych < kryteria.length
+              ? `Uwzględnione kryteria: ${wynik.kompletnych} z ${kryteria.length}`
+              : `${String(wynik.procent).replace('.', ',')}% możliwych punktów`}
+          </Text>
         </View>
       )}
 
