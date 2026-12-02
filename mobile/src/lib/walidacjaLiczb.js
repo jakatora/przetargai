@@ -32,18 +32,22 @@ function komunikatNiejednoznaczny(tekst) {
   return `Niejednoznaczny zapis „${tekst}" — wpisz ${bezKropek} (bez kropki) albo ${ulamek} (z przecinkiem)`;
 }
 
+/** Przy wklejaniu kwoty lub procentu usuń jedynie jednostkę po liczbie. */
+export function bezJednostkiLiczbowej(tekst) {
+  return String(tekst ?? '').replace(/(\d)\s*(?:zł|PLN|%)\s*$/i, '$1');
+}
+
 /**
- * Klasyfikuje pole po wstępnym oczyszczeniu (cyfry/przecinek/kropka/spacja/minus —
- * tak jak ekrany czyszczą wejście). Przecinek = separator dziesiętny, spacje = tysiące.
+ * Klasyfikuje cały wpis. Przecinek = separator dziesiętny, spacje = tysiące.
  * @returns {{pusty: boolean, liczba: number|null, niejednoznaczny?: boolean}}
  *   liczba=null gdy tekst nie jest liczbą albo jest niejednoznaczny („1.200").
  */
 export function analizujPole(x) {
-  const oczyszczone = String(x ?? '').replace(/[^0-9.,\- ]/g, '');
-  const bezSpacji = oczyszczone.replace(/\s/g, '');
+  const bezSpacji = String(x ?? '').replace(/\s/g, '');
   if (bezSpacji === '') return { pusty: true, liczba: null };
   if (TYSIACE_Z_KROPKA.test(bezSpacji)) return { pusty: false, liczba: null, niejednoznaczny: true };
-  const n = Number(bezSpacji.replace(/,/g, '.'));
+  const n = /^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(bezSpacji)
+    ? Number(bezSpacji.replace(',', '.')) : NaN;
   return { pusty: false, liczba: Number.isFinite(n) ? n : null, niejednoznaczny: false };
 }
 

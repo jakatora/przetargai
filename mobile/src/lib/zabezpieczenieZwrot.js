@@ -21,7 +21,7 @@
  *    PL pod polami zamiast cichego pomijania pola w payloadzie (np. „1.200,50" → stawka domyślna).
  */
 
-import { bladKwoty, bladProcentu, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
+import { bezJednostkiLiczbowej, bladKwoty, bladProcentu, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
 
 /** Skończona liczba albo 0 (null/undefined/NaN/ujemne → 0 — pesymistycznie dla kwot). */
 function liczba(v) {
@@ -181,7 +181,7 @@ export function podsumujPorownanie(porownanie) {
  */
 export function walidujZabezpieczenie({ kwota, procentZatrzymany, stopaRoczna } = {}) {
   return zbierzBledy({
-    kwota: bladKwoty(kwota),
+    kwota: bladKwoty(bezJednostkiLiczbowej(kwota)),
     procentZatrzymany: bladProcentu(procentZatrzymany, { max: 30, etykieta: 'Zatrzymanie na rękojmię' }),
     stopaRoczna: bladProcentu(stopaRoczna, { max: 100, etykieta: 'Stopa odsetek' }),
   });
@@ -197,7 +197,7 @@ export function walidujZabezpieczenie({ kwota, procentZatrzymany, stopaRoczna } 
  */
 export function walidujPorownanie({ kwota, lata, prowizjaGwarancjiRocznaProc, kosztKapitaluRocznyProc } = {}) {
   return zbierzBledy({
-    kwota: bladKwoty(kwota),
+    kwota: bladKwoty(bezJednostkiLiczbowej(kwota)),
     lata: bladLiczby(lata, { min: 0, max: 30 }),
     prowizjaGwarancjiRocznaProc: bladProcentu(prowizjaGwarancjiRocznaProc, { max: 20, etykieta: 'Prowizja gwarancji' }),
     kosztKapitaluRocznyProc: bladProcentu(kosztKapitaluRocznyProc, { max: 100, etykieta: 'Koszt kapitału' }),

@@ -76,7 +76,8 @@ export function policzOdsetki({ kwota, terminPlatnosci, dataZaplaty, stawkaRoczn
     // zapłata w (przesuniętym) terminie → brak rekompensaty.
     rekompensataEUR: k > 0 && dniOpoznienia > 0 ? rekompensataEUR(k) : null,
     terminPrzesunietyNa,
-    maDane: k > 0 && terminMs !== null && zaplataMs !== null,
+    maDane: k > 0 && terminMs !== null && zaplataMs !== null
+      && (dniOpoznienia === 0 || String(stawkaRoczna ?? '').trim() !== ''),
     bladDaty: Boolean(bladDaty),
   };
 }

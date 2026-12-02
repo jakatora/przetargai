@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
+import { bezJednostkiLiczbowej } from '../lib/walidacjaLiczb';
 import Screen from '../components/Screen';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
@@ -16,8 +17,6 @@ import { wczytajKontroleOferty, zapiszKontroleOferty } from '../lib/kontrolaOfer
  * Błąd rachunkowy = poprawa albo odrzucenie. Cała arytmetyka w lib/sprawdzarkaCeny.js.
  */
 
-const oczysc = (t) => t.replace(/[^0-9., ]/g, '');
-
 /** Kompaktowe pole liczbowe z komunikatem błędu jak w TextField. */
 function Pole({ styles, kolory, etykieta, value, onChangeText, flex, error }) {
   return (
@@ -26,7 +25,7 @@ function Pole({ styles, kolory, etykieta, value, onChangeText, flex, error }) {
       <TextInput
         style={[styles.poleInput, error && styles.poleInputBlad]}
         value={value}
-        onChangeText={(t) => onChangeText(oczysc(t))}
+        onChangeText={(t) => onChangeText(bezJednostkiLiczbowej(t))}
         placeholder="0"
         placeholderTextColor={kolory.textMuted}
         keyboardType="decimal-pad"

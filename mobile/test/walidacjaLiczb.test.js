@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analizujPole,
+  bezJednostkiLiczbowej,
   bladKwoty,
   bladProcentu,
   bladLiczby,
@@ -69,4 +70,15 @@ test('bladLiczby: liczba całkowita (dni, sztuki) i zakres', () => {
 test('zbierzBledy: pomija null, liczy maBledy', () => {
   assert.deepEqual(zbierzBledy({ a: null, b: null }), { bledy: {}, maBledy: false });
   assert.deepEqual(zbierzBledy({ a: 'zle', b: null }), { bledy: { a: 'zle' }, maBledy: true });
+});
+
+test('wklejone dane zachowują znak i nie sklejają różnych liczb w jeden wynik', () => {
+  for (const zapis of ['-100', '-100 zł']) {
+    assert.equal(bladKwoty(bezJednostkiLiczbowej(zapis)), 'Kwota nie może być ujemna');
+  }
+  for (const zapis of ['12a34', 'od 10 do 20 zł', '1e3', '0x10', 'brak']) {
+    assert.ok(bladKwoty(bezJednostkiLiczbowej(zapis)), zapis);
+  }
+  assert.equal(analizujPole(bezJednostkiLiczbowej('1 234,56 PLN')).liczba, 1234.56);
+  assert.equal(analizujPole(bezJednostkiLiczbowej('0%')).liczba, 0);
 });

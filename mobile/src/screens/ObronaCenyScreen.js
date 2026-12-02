@@ -71,7 +71,7 @@ export default function ObronaCenyScreen({ route }) {
       {nazwa ? <Text style={styles.postepowanie}>{nazwa}</Text> : null}
 
       {/* ── Werdykt ── */}
-      {wynik ? (
+      {wynik && naLiczbe(cena) > 0 ? (
         <View style={[styles.werdykt, { backgroundColor: t.tlo, borderColor: t.tekst }]}>
           <Text style={[styles.werdyktText, { color: t.tekst }]}>{werdyktObrony(wynik)}</Text>
         </View>

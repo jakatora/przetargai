@@ -16,7 +16,7 @@
  */
 
 import { naDzienUTC, formatujDate, czyDzienWolny, MS_DZIEN } from './terminKio.js';
-import { bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
+import { analizujPole, bladLiczby, zbierzBledy } from './walidacjaLiczb.js';
 
 export const TRYBY = [
   { wartosc: 'kalendarzowe', etykieta: 'Dni kalendarzowe' },
@@ -41,8 +41,8 @@ const DNI_TYG = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', '
 export function obliczTermin({ dataZdarzenia, dni, tryb = 'kalendarzowe' } = {}) {
   const startMs = naDzienUTC(dataZdarzenia);
   if (startMs === null) return { ok: false, powod: 'brak_daty' };
-  const n = Number(dni);
-  if (!Number.isInteger(n) || n < 1) return { ok: false, powod: 'zla_liczba' };
+  const n = analizujPole(dni).liczba;
+  if (!Number.isInteger(n) || n < 1 || n > DNI_MAX) return { ok: false, powod: 'zla_liczba' };
 
   if (tryb === 'robocze') {
     let ms = startMs;

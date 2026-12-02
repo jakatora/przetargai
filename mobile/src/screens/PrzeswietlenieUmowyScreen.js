@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text } from 'react-native';
+import { analizujPole, bladLiczby } from '../lib/walidacjaLiczb';
 import Screen from '../components/Screen';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
@@ -80,17 +81,16 @@ export default function PrzeswietlenieUmowyScreen() {
   const [flagi, setFlagi] = useState(null); // null = jeszcze nie prześwietlono
 
   const trescPusta = !tekst.trim();
+  const miesiace = analizujPole(miesiaceTekst).liczba;
+  const bladMiesiecy = bladLiczby(miesiaceTekst) || (miesiace === 0 ? 'Podaj liczbę większą od zera' : null);
 
   async function przeswietl() {
-    if (trescPusta || busy) return;
+    if (trescPusta || bladMiesiecy || busy) return;
     setBusy(true);
     setBlad(null);
     try {
-      // `miesiace` wysyłamy tylko gdy podano poprawną dodatnią liczbę — inaczej
-      // pomijamy pole (backend potraktuje brak klauzuli jako „uwagę", nie „naruszenie").
-      const miesiace = Number.parseInt(miesiaceTekst, 10);
       const payload = { tekst: tekst.trim() };
-      if (Number.isFinite(miesiace) && miesiace > 0) payload.miesiace = miesiace;
+      if (miesiace !== null) payload.miesiace = miesiace;
 
       const dane = await api.analizujUmowe(payload);
       setFlagi(Array.isArray(dane?.flagi) ? dane.flagi : []);
@@ -128,17 +128,18 @@ export default function PrzeswietlenieUmowyScreen() {
       <TextField
         label="Czas trwania umowy (miesiące)"
         value={miesiaceTekst}
-        onChangeText={(v) => setMiesiaceTekst(v.replace(/[^0-9]/g, ''))}
+        onChangeText={setMiesiaceTekst}
+        error={bladMiesiecy}
         placeholder="np. 18"
         hint="Opcjonalnie. Powyżej 6 miesięcy klauzula waloryzacyjna jest obowiązkowa (art. 439 Pzp)."
-        keyboardType="number-pad"
+        keyboardType="decimal-pad"
       />
 
       <Button
         title="Prześwietl umowę"
         onPress={przeswietl}
         loading={busy}
-        disabled={trescPusta}
+        disabled={trescPusta || Boolean(bladMiesiecy)}
       />
 
       {blad ? (

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text } from 'react-native';
+import { bezJednostkiLiczbowej } from '../lib/walidacjaLiczb';
 import Screen from '../components/Screen';
 import TextField from '../components/TextField';
 import { useTheme, useStyle, tworzStyle } from '../context/ThemeContext';
@@ -21,8 +22,6 @@ function Wiersz({ styles, etykieta, kwota, wariant }) {
     </View>
   );
 }
-
-const oczysc = (t) => t.replace(/[^0-9., ]/g, '');
 
 export default function KaryUmowneScreen({ route }) {
   const { kolory } = useTheme();
@@ -53,16 +52,16 @@ export default function KaryUmowneScreen({ route }) {
 
       <Text style={styles.sekcja}>Umowa i kary z projektu umowy</Text>
       <View style={styles.card}>
-        <TextField label="Wartość umowy (zł)" value={wartosc} onChangeText={(t) => setWartosc(oczysc(t))}
+        <TextField label="Wartość umowy (zł)" value={wartosc} onChangeText={(t) => setWartosc(bezJednostkiLiczbowej(t))}
           placeholder="0,00" keyboardType="decimal-pad" hint="Podstawa naliczania kar wg umowy (netto lub brutto — sprawdź w SWZ)."
           error={bledy.wartosc} />
-        <TextField label="Kara za zwłokę (% za każdy dzień)" value={stawka} onChangeText={(t) => setStawka(oczysc(t))}
+        <TextField label="Kara za zwłokę (% za każdy dzień)" value={stawka} onChangeText={(t) => setStawka(bezJednostkiLiczbowej(t))}
           placeholder="np. 0,2" keyboardType="decimal-pad" error={bledy.stawkaZwlokiProc} />
-        <TextField label="Liczba dni zwłoki (scenariusz)" value={dni} onChangeText={(t) => setDni(oczysc(t))}
+        <TextField label="Liczba dni zwłoki (scenariusz)" value={dni} onChangeText={(t) => setDni(bezJednostkiLiczbowej(t))}
           placeholder="np. 14" keyboardType="decimal-pad" error={bledy.dniZwloki} />
-        <TextField label="Kara za odstąpienie (% wartości)" value={odstapienie} onChangeText={(t) => setOdstapienie(oczysc(t))}
+        <TextField label="Kara za odstąpienie (% wartości)" value={odstapienie} onChangeText={(t) => setOdstapienie(bezJednostkiLiczbowej(t))}
           placeholder="np. 10" keyboardType="decimal-pad" error={bledy.odstapienieProc} />
-        <TextField label="Łączny limit kar (% wartości)" value={limit} onChangeText={(t) => setLimit(oczysc(t))}
+        <TextField label="Łączny limit kar (% wartości)" value={limit} onChangeText={(t) => setLimit(bezJednostkiLiczbowej(t))}
           placeholder="np. 20" keyboardType="decimal-pad" hint="Górna granica sumy wszystkich kar. Puste = brak limitu w umowie."
           error={bledy.limitProc} />
       </View>

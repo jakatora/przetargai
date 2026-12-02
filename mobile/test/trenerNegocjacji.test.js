@@ -32,13 +32,13 @@ test('art. 275 pkt 2 → tryb podstawowy wariant 2, negocjacje fakultatywne, ofe
   assert.equal(w.mozliwaOfertaDodatkowa, true);
 });
 
-test('art. 275 pkt 3 → wariant 3, negocjacje obowiązkowe, oferta dodatkowa możliwa', () => {
+test('art. 275 pkt 3 → wariant 3, negocjacje obowiązkowe, po nich oferta ostateczna', () => {
   const w = wykryjTrybNegocjacji(
     'Zamawiający prowadzi postępowanie w trybie podstawowym (art. 275 pkt 3 Pzp).',
   );
   assert.equal(w.wariant, 3);
   assert.equal(w.negocjacje, 'obowiazkowe');
-  assert.equal(w.mozliwaOfertaDodatkowa, true);
+  assert.equal(w.mozliwaOfertaDodatkowa, false);
 });
 
 test('art. 275 pkt 1 → wariant 1: BEZ negocjacji, oferta dodatkowa NIEMOŻLIWA (false dla w1)', () => {
@@ -91,12 +91,12 @@ test('puste / nieczytelne wejście → nic nie wykryto, nigdy nie rzuca', () => 
 
 // ─────────────────────────── (b) wyjaśnienie dla usera ────────────────────────
 
-test('wyjaśnienie wariantu 3: zaproszenie do negocjacji + prawo do oferty dodatkowej + obowiązkowość', () => {
+test('wyjaśnienie wariantu 3: oferta ostateczna po obowiązkowych negocjacjach', () => {
   const wykrycie = wykryjTrybNegocjacji('art. 275 pkt 3 Pzp, tryb podstawowy');
   const wy = wyjasnienieDlaUzytkownika(wykrycie);
   assert.equal(wy.dotyczy, true);
-  assert.match(wy.tresc, /zaproszenie do negocjacji/i);
-  assert.match(wy.tresc, /ofert[ęe] dodatkow/i);
+  assert.match(wy.tresc, /ofertę ostateczną/i);
+  assert.doesNotMatch(wy.tresc, /ofertę dodatkową/i);
   assert.match(wy.tresc, /obowi[ąa]zkow/i);
   assert.ok(typeof wy.tytul === 'string' && wy.tytul.length > 0);
 });
@@ -314,6 +314,6 @@ test('ekran trenera: blokada w kolorze danger i porównanie z czystej funkcji (s
   assert.match(kod, /porownajOfertaDodatkowa\(/);
   assert.match(kod, /normalizujLiczbe/);
   assert.match(kod, /ZELAZNA_ZASADA/);
-  assert.match(kod, /kolory\.danger/, 'blokada art. 296 ust. 3 w kolorze danger');
+  assert.match(kod, /kolory\.danger/, 'blokada art. 296 ust. 2 w kolorze danger');
   assert.ok(!/#[0-9a-fA-F]{6}/.test(kod), 'kolory tylko z motywu');
 });

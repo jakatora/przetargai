@@ -57,7 +57,7 @@ export default function SciezkaDoOfertyScreen({ route, navigation }) {
       <View style={styles.center}>
         <Text style={styles.emptyTitle}>Otwórz ścieżkę z przetargu</Text>
         <Text style={styles.emptyText}>
-          Wejdź w szczegóły konkretnego przetargu i wybierz „Krok po kroku do wygranej".
+          Otwórz zapisany lub dopasowany przetarg. W sekcji „Narzędzia do tej oferty” wybierz „Krok po kroku do oferty”.
         </Text>
       </View>
     );
