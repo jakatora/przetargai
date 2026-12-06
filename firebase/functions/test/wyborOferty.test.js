@@ -41,15 +41,16 @@ test('części, NIP konta i scalanie odczytów', () => {
   assert.deepEqual([po.wykonawcy[0].nazwa, po.przeczytane, po.dokument.id], ['RR-BUD Sp. z o.o.', ['d1', 'd2'], 'd2']);
 });
 
-test('alert: kogo wybrano + termin odwołania; wybrano NIP konta → gratulacje, ton sukces, bez terminu', () => {
+test('alert: kogo wybrano + odesłanie do zawiadomienia; wybrano NIP konta → gratulacje, ton sukces, bez terminu', () => {
   const tender = { id: 'bzp_9', title: 'Przebudowa DW 886', organization: 'PZDW', deadline: '2026-10-16T08:00:00.000Z' };
   const nowe = [{ id: 'd2', nazwa: 'Informacja o wyborze oferty', opublikowano: '2026-10-30T09:00:00.000Z' }];
   const wybor = scalWybor(null, parsujWyborOferty(F.rrbud), nowe[0]);
-  const teraz = Date.parse('2026-10-30T12:00:00Z');
-  const a = alertNowychDokumentow({ tender, nowe, teraz, wybor });
-  assert.match(a.tresc.pl, /\(1\)\. Wybrano ofertę: RR-BUD Sp\. z o\.o\. \(3 oferty\)\. Jeśli złożyłeś ofertę i chcesz się odwołać do KIO, masz 5 dni od przekazania informacji — licząc od publikacji, do 04\.11\.2026\./);
+  const a = alertNowychDokumentow({ tender, nowe, wybor });
+  assert.match(a.tresc.pl, /Wybrano ofertę: RR-BUD Sp\. z o\.o\. \(3 oferty\)\. Jeśli rozważasz odwołanie do KIO, sprawdź zawiadomienie/);
+  assert.match(a.tresc.en, /Selected bid: RR-BUD Sp\. z o\.o\. \(3 bids\)\. If you are considering a KIO appeal, check the buyer’s notification/);
   assert.equal(a.ton, 'ostrzezenie');
-  const moj = alertNowychDokumentow({ tender, nowe, teraz, wybor, nipKonta: '6871977540' });
+  const moj = alertNowychDokumentow({ tender, nowe, wybor, nipKonta: '6871977540' });
   assert.match(moj.tresc.pl, /\(1\)\. Wybrano Twoją ofertę — gratulacje! Informacja/);
+  assert.doesNotMatch(moj.tresc.pl + moj.tresc.en, /KIO/);
   assert.equal(moj.ton, 'sukces');
 });
