@@ -66,17 +66,30 @@ test('podsumowanie zmian na kartę: z całej listy, bez zwykłej dokumentacji �
   assert.equal(podsumowanieZmian([{ id: '1', nazwa: 'SWZ' }, { id: '2', nazwa: 'Informacja z otwarcia ofert' }]), null);
 });
 
-test('wybór oferty: termin odwołania do KIO liczony od publikacji (5 dni), po terminie bez daty', () => {
-  const tender = { id: 'bzp_9', title: 'Dostawa kruszywa', organization: 'Gmina X', deadline: '2026-10-20T08:00:00.000Z' };
-  const wybor = [{ id: 'd1', nazwa: 'Zawiadomienie o wyborze najkorzystniejszej oferty', opublikowano: '2026-11-02T09:00:00.000Z' }];
-  const a = alertNowychDokumentow({ tender, nowe: wybor, teraz: Date.parse('2026-11-02T10:00:00Z') });
-  assert.equal(a.ton, 'ostrzezenie');
-  assert.equal(a.tresc.pl, 'Zamawiający opublikował informację o wyborze oferty (1). Sprawdź, czy wybrano Twoją ofertę. Jeśli złożyłeś ofertę i chcesz się odwołać do KIO, masz 5 dni od przekazania informacji — licząc od publikacji, do 07.11.2026. Zawiadomienie o wyborze najkorzystniejszej oferty');
-  assert.match(a.tresc.en, /until 07\/11\/2026\./);
-  const pozno = alertNowychDokumentow({ tender, nowe: wybor, teraz: Date.parse('2026-11-09T10:00:00Z') });
-  assert.match(pozno.tresc.pl, /Sprawdź, czy wybrano Twoją ofertę\. Zawiadomienie/);
-  const uniewaznienie = alertNowychDokumentow({ tender, nowe: [{ id: 'd2', nazwa: 'Unieważnienie postępowania', opublikowano: '2026-11-02T09:00:00.000Z' }], teraz: Date.parse('2026-11-02T10:00:00Z') });
-  assert.match(uniewaznienie.tresc.pl, /Postępowanie unieważnione — zamawiający może ogłosić je ponownie\. Jeśli złożyłeś ofertę/);
+test('rozstrzygnięcie i unieważnienie: oba języki odsyłają do zawiadomienia, nie wyliczają terminu KIO', () => {
+  const tender = { id: 'bzp_9', title: 'Dostawa kruszywa', organization: 'Gmina X', deadline: '2026-03-26T08:00:00.000Z' };
+  const przypadki = [
+    { nazwa: 'Zawiadomienie o wyborze najkorzystniejszej oferty', pl: /Sprawdź, czy wybrano Twoją ofertę/, en: /Check whether your bid was selected/ },
+    { nazwa: 'Unieważnienie postępowania', pl: /Postępowanie unieważnione/, en: /The procedure was cancelled/ },
+  ];
+  for (const { nazwa, pl, en } of przypadki) {
+    const zPublikacja = (opublikowano) => alertNowychDokumentow({ tender, nowe: [{ id: 'd1', nazwa, opublikowano }] });
+    // Publikacja przy zmianie czasu, przed weekendem lub brak daty nie zmieniają treści alertu.
+    const a = zPublikacja('2026-03-28T22:30:00Z');
+    assert.deepEqual(a, zPublikacja('2026-07-20T09:00:00Z'));
+    assert.deepEqual(a, zPublikacja(null));
+    assert.equal(a.ton, 'ostrzezenie');
+    assert.match(a.tresc.pl, pl);
+    assert.match(a.tresc.en, en);
+    assert.match(a.tresc.pl, /sprawdź zawiadomienie od zamawiającego i właściwy termin/);
+    assert.match(a.tresc.en, /check the buyer’s notification and the applicable deadline/);
+    for (const tresc of Object.values(a.tresc)) {
+      assert.ok(tresc.includes(nazwa));
+      assert.doesNotMatch(tresc, /\b\d+\s*(?:dni|days)\b|\b\d{2}[./]\d{2}[./]\d{4}\b/);
+    }
+    assert.equal(a.pozycje[0].tender_id, tender.id);
+    assert.equal(a.pozycje[0].deadline, tender.deadline, 'zachowuje prawdziwy termin ofert, nie zastępuje go datą KIO');
+  }
 });
 
 test('otwarcie ofert z NIP-em konta w tabeli: „Twoja oferta … N. najtańsza z M”; bez NIP-u — same liczby', () => {
@@ -84,10 +97,10 @@ test('otwarcie ofert z NIP-em konta w tabeli: „Twoja oferta … N. najtańsza 
   const nowe = [{ id: 'd5', nazwa: 'Informacja z otwarcia ofert', opublikowano: '2026-10-30T10:00:00.000Z' }];
   const otwarcie = { kwota: 300000, oferty: 3, cena_min: 185400, cena_max: 290587.5, czesci: false,
     ceny: [185400, 215275, 290587.5], ceny_nip: [{ nip: '6270027029', cena: 215275 }, { nip: '8130333566', cena: 290587.5 }] };
-  const moj = alertNowychDokumentow({ tender, nowe, otwarcie, nipKonta: '627-002-70-29', teraz: Date.parse('2026-10-30T12:00:00Z') });
+  const moj = alertNowychDokumentow({ tender, nowe, otwarcie, nipKonta: '627-002-70-29' });
   assert.match(moj.tresc.pl, /Twoja oferta: 215 275 zł — 2\. najtańsza z 3\./);
   assert.match(moj.tresc.en, /Your bid: PLN 215 275 — 2 of 3 by price\./);
-  const obcy = alertNowychDokumentow({ tender, nowe, otwarcie, nipKonta: '5261040828', teraz: Date.parse('2026-10-30T12:00:00Z') });
+  const obcy = alertNowychDokumentow({ tender, nowe, otwarcie, nipKonta: '5261040828' });
   assert.doesNotMatch(obcy.tresc.pl, /Twoja oferta/);
   assert.match(obcy.tresc.pl, /3 oferty z ceną/);
 });

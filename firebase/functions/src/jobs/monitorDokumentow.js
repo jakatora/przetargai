@@ -63,7 +63,7 @@ const ODSTEP_PZ_MS = 3000;
  * przebiegu (wróci za 2 h); idempotencję daje klucz alertu.
  */
 const DNI_PO_TERMINIE = 14;
-// Zapisane dłużej: wybór oferty przychodzi zwykle 2–6 tygodni po terminie, a od niego biegnie termin odwołania.
+// Zapisane dłużej: wybór oferty przychodzi zwykle 2–6 tygodni po terminie składania ofert.
 const DNI_PO_TERMINIE_ZAPISANYCH = 60;
 
 export async function runMonitorDokumentow({
@@ -164,7 +164,7 @@ export async function runMonitorDokumentow({
       for (const wpis of poPrzetargu.get(t.id) ?? []) {
         const nowe = noweDokumenty(dokumenty, { znane, zapisanoO: wpis.saved_at });
         const nipKonta = wybor?.wykonawcy?.length || otwarcie?.ceny_nip?.length ? (await uzytkownik(wpis.userId))?.company_nip ?? null : null;
-        const alert = alertNowychDokumentow({ tender: t, nowe, zapisany: wpis.zapisany, otwarcie, teraz: Date.parse(teraz), wybor, nipKonta });
+        const alert = alertNowychDokumentow({ tender: t, nowe, zapisany: wpis.zapisany, otwarcie, wybor, nipKonta });
         if (!alert) continue;
         byloNowe = true;
         const { nowy } = await alerty.dodaj(wpis.userId, alert, teraz);
