@@ -20697,9 +20697,39 @@ var import_node_crypto = require("node:crypto");
 var UNIMET_ORIGIN = "https://www.unimet.pl";
 var UNIMET_CORNER_ID = "unimet-corner-mesh-25m";
 var UNIMET_AJAX_PATH = "/module/supercheckout/pl/index.php?fc=module&module=supercheckout&controller=supercheckout";
+var UNIMET_PRODUCTS = [
+  {
+    sourceId: UNIMET_CORNER_ID,
+    productId: 262771,
+    sku: "G-NA 250+SIA",
+    ean: "5900308102411",
+    brand: "Budmat",
+    packageSize: 2.5,
+    unit: "mb",
+    minimum: 25,
+    url: UNIMET_ORIGIN + "/narozniki-6/262771-naroznik-aluminiowy-z-siatka-7070-250cm-5900308102411.html"
+  },
+  {
+    sourceId: "unimet-fixall-290ml",
+    productId: 259045,
+    sku: "SIL FIX 290",
+    ean: "5411183045620",
+    brand: "Soudal",
+    packageSize: 290,
+    unit: "ml",
+    minimum: 1,
+    url: UNIMET_ORIGIN + "/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
+  }
+];
+var UNIMET_HOME_CARRIERS = { "381": "GABARYT", "389": "KURIER STD", "364": "KURIER NST", "366": "P\xD3\u0141 PALETY", "388": "PALETA STD", "370": "PALETA NST" };
+function reviewedUnimetProduct(source) {
+  const item = UNIMET_PRODUCTS.find((item2) => item2.sourceId === source.id);
+  if (!item || source.ean !== item.ean || source.packageSize !== item.packageSize || source.unit !== item.unit || source.store !== "Unimet" || source.brand !== item.brand || source.format !== "unimet" || source.url !== item.url || (source.minimumPackages ?? 1) !== item.minimum || (source.purchaseMultiple ?? 1) !== 1) throw Error("product_package_not_confirmed");
+  return item;
+}
 function confirmUnimetPurchase(raw, source) {
-  if (source.id !== UNIMET_CORNER_ID) return;
-  if (source.ean !== "5900308102411" || source.packageSize !== 2.5 || source.unit !== "mb" || source.store !== "Unimet" || source.brand !== "Budmat" || source.format !== "unimet" || source.url !== "https://www.unimet.pl/narozniki-6/262771-naroznik-aluminiowy-z-siatka-7070-250cm-5900308102411.html" || source.minimumPackages !== 25 || (source.purchaseMultiple ?? 1) !== 1) throw Error("product_package_not_confirmed");
+  if (!UNIMET_PRODUCTS.some((item) => item.sourceId === source.id)) return;
+  const reviewed6 = reviewedUnimetProduct(source);
   const html = clean(raw);
   const forms = elements(html, (a, tag) => tag === "form" && a.id === "add-to-cart-or-refresh");
   if (forms.length !== 1) throw Error("product_package_not_confirmed");
@@ -20707,10 +20737,10 @@ function confirmUnimetPurchase(raw, source) {
   if (attributes.action !== "https://www.unimet.pl/koszyk" || attributes.method !== "post") throw Error("product_package_not_confirmed");
   const product = elements(forms[0], (a, tag) => tag === "input" && a.name === "id_product");
   const quantity = elements(forms[0], (a, tag) => tag === "input" && a.name === "qty" && a.id === "quantity_wanted");
-  if (product.length !== 1 || quantity.length !== 1 || attrs(product[0]).value !== "262771") throw Error("product_package_not_confirmed");
+  if (product.length !== 1 || quantity.length !== 1 || attrs(product[0]).value !== String(reviewed6.productId)) throw Error("product_package_not_confirmed");
   const native = attrs(quantity[0]);
-  if (/^[1-9]\d*$/.test(native.min ?? "") && Number(native.min) !== source.minimumPackages) throw Error("purchase_rules_changed");
-  if (native.min !== "25" || (native.step ?? "1") !== "1") throw Error("product_package_not_confirmed");
+  if (/^[1-9]\d*$/.test(native.min ?? "") && Number(native.min) !== reviewed6.minimum) throw Error("purchase_rules_changed");
+  if (native.min !== String(reviewed6.minimum) || (native.step ?? "1") !== "1") throw Error("product_package_not_confirmed");
 }
 
 // lib/pricing-service/src/delivery-limits.ts
@@ -21040,22 +21070,24 @@ var AnonymousShop = class {
     }
     return data;
   }
-  /** Reviewed strip and anonymous carrier calculation only. No customer, address,
+  /** Reviewed products and anonymous carrier calculation only. No customer, address,
    * consent, validation, order or payment submission is exposed.
-   * source: https://www.unimet.pl/modules/supercheckout/views/js/front/front.js */
+   * source: https://www.unimet.pl/themes/AngarTheme/assets/cache/bottom-a6482b2292.js */
   async unimet(action, args) {
-    if (this.origin !== UNIMET_ORIGIN || !args || !/^[a-f0-9]{32}$/i.test(args.token) || Object.keys(args).some((k) => !["token", "count", "postalCode", "addressId"].includes(k))) throw Error("invalid_cart_action");
+    if (this.origin !== UNIMET_ORIGIN || !args || !/^[a-f0-9]{32}$/i.test(args.token) || Object.keys(args).some((k) => !["token", "count", "productId", "postalCode", "addressId", "carrierId", "carrierCount"].includes(k))) throw Error("invalid_cart_action");
     let path2 = UNIMET_AJAX_PATH, form2 = { ajax: "true", token: args.token };
     if (action === "add") {
-      if (Object.keys(args).length !== 2 || !Number.isSafeInteger(args.count) || args.count < 25 || args.count > MAX_RETAIL_PACKAGES) throw Error("invalid_cart_action");
+      const product = UNIMET_PRODUCTS.find((item) => item.productId === (args.productId ?? 262771));
+      if (Object.keys(args).some((k) => !["token", "count", "productId"].includes(k)) || !product || !Number.isSafeInteger(args.count) || args.count < product.minimum || args.count > MAX_RETAIL_PACKAGES) throw Error("invalid_cart_action");
       path2 = "/koszyk";
-      form2 = { token: args.token, id_product: "262771", id_customization: "0", qty: String(args.count), add: "1", action: "update", ajax: "1" };
+      form2 = { token: args.token, id_product: String(product.productId), id_customization: "0", qty: String(args.count), add: "1", action: "update", ajax: "1" };
     } else if (action === "carriers") {
       if (Object.keys(args).length !== 2 || !/^\d{2}-\d{3}$/.test(args.postalCode ?? "")) throw Error("invalid_cart_action");
       form2 = { ...form2, id_country: "14", id_state: "0", postcode: args.postalCode, vat_number: "", id_address_delivery: "", method: "loadCarriers" };
     } else if (action === "carrier") {
-      if (Object.keys(args).length !== 2 || !/^\d{1,12}$/.test(args.addressId ?? "")) throw Error("invalid_cart_action");
-      form2 = { ...form2, delivery_available: "3", ["delivery_option[" + args.addressId + "]"]: "381,", method: "updateCarrier" };
+      const carrierId = args.carrierId ?? "381", carrierCount = args.carrierCount ?? 3;
+      if (Object.keys(args).some((k) => !["token", "addressId", "carrierId", "carrierCount"].includes(k)) || !/^\d{1,12}$/.test(args.addressId ?? "") || !Object.hasOwn(UNIMET_HOME_CARRIERS, carrierId) || !Number.isSafeInteger(carrierCount) || carrierCount < 1 || carrierCount > 32 || args.carrierId === void 0 !== (args.carrierCount === void 0)) throw Error("invalid_cart_action");
+      form2 = { ...form2, delivery_available: String(carrierCount), ["delivery_option[" + args.addressId + "]"]: carrierId + ",", method: "updateCarrier" };
     } else if (action === "cart" || action === "payments") {
       if (Object.keys(args).length !== 1) throw Error("invalid_cart_action");
       form2.method = action === "cart" ? "loadCart" : "loadPayment";
@@ -21068,7 +21100,7 @@ var AnonymousShop = class {
       if (url2.origin !== this.origin) throw Error("invalid_redirect");
       if (this.origin === UNIMET_ORIGIN) {
         const read = method === "GET" && [
-          "/narozniki-6/262771-naroznik-aluminiowy-z-siatka-7070-250cm-5900308102411.html",
+          ...UNIMET_PRODUCTS.map((item) => new URL(item.url).pathname),
           "/zam%C3%B3wienie",
           "/module/supercheckout/supercheckout",
           "/koszyk?action=show"
@@ -22587,7 +22619,7 @@ var RETAIL_SOURCES = [
     "format": "sewera",
     "url": "https://sklep.sewera.pl/soudal-akryl-bialy-280ml-p10680"
   },
-  // source: https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
+  // source: https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html
   {
     "id": "unimet-fixall-290ml",
     "ean": "5411183045620",
@@ -22598,7 +22630,7 @@ var RETAIL_SOURCES = [
     "unit": "ml",
     "store": "Unimet",
     "format": "unimet",
-    "url": "https://www.unimet.pl/uszczelniacze-58/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
+    "url": "https://www.unimet.pl/uszczelniacze-59/259045-uszczelniacz-hybrydowy-fix-all-high-tack-bialy-290ml-5411183045620.html"
   },
   // source: https://www.unimet.pl/pozostale-18/3744291-zestaw-przylaczeniowo-mocujacy-wc-5901095514395.html
   {
@@ -29070,25 +29102,46 @@ function state(html) {
   return value2;
 }
 async function quoteUnimet(order, postalCode, fetchImpl) {
-  if (order.store !== "Unimet" || !/^\d{2}-\d{3}$/.test(postalCode) || order.lines.length !== 1 || order.lines[0].packages.length !== 1) throw Error("invalid_basket");
-  const line2 = order.lines[0], pack = line2.packages[0], source = RETAIL_SOURCES.find((s) => s.id === UNIMET_CORNER_ID);
-  if (!source || line2.product.id !== "remont-" + source.ean || line2.unit !== source.unit || pack.offerId !== source.id || pack.store !== source.store || pack.url !== source.url || pack.packageSize !== source.packageSize || pack.minimumPackages !== 25 || (pack.purchaseMultiple ?? 1) !== 1 || !Number.isSafeInteger(pack.count) || pack.count < 25 || pack.count > MAX_RETAIL_PACKAGES || !Number.isSafeInteger(pack.unitPriceGrosze) || pack.unitPriceGrosze < 1 || !Number.isSafeInteger(pack.lineCostGrosze) || pack.lineCostGrosze !== pack.count * pack.unitPriceGrosze || order.materialsGrosze !== pack.lineCostGrosze) throw Error("invalid_basket");
+  if (order.store !== "Unimet" || !/^\d{2}-\d{3}$/.test(postalCode) || order.lines.length < 1 || order.lines.length > UNIMET_PRODUCTS.length) throw Error("invalid_basket");
+  const seen = /* @__PURE__ */ new Set();
+  const items = order.lines.map((line2) => {
+    if (line2.packages.length !== 1) throw Error("invalid_basket");
+    const pack = line2.packages[0], source = RETAIL_SOURCES.find((s) => s.id === pack.offerId);
+    if (!source || !UNIMET_PRODUCTS.some((p) => p.sourceId === source.id) || seen.has(source.id)) throw Error("invalid_basket");
+    const product = reviewedUnimetProduct(source);
+    seen.add(source.id);
+    if (line2.product.id !== "remont-" + source.ean || line2.unit !== source.unit || pack.store !== source.store || pack.url !== source.url || pack.packageSize !== source.packageSize || (pack.minimumPackages ?? 1) !== product.minimum || (pack.purchaseMultiple ?? 1) !== 1 || !Number.isSafeInteger(pack.count) || pack.count < product.minimum || pack.count > MAX_RETAIL_PACKAGES || !Number.isSafeInteger(pack.unitPriceGrosze) || pack.unitPriceGrosze < 1 || !Number.isSafeInteger(pack.lineCostGrosze) || pack.lineCostGrosze !== pack.count * pack.unitPriceGrosze) throw Error("invalid_basket");
+    return { pack, source, product };
+  });
+  const expected = items.reduce((sum, item) => sum + item.pack.lineCostGrosze, 0);
+  if (!Number.isSafeInteger(expected) || order.materialsGrosze !== expected) throw Error("invalid_basket");
   const client = new AnonymousShop(UNIMET_ORIGIN, fetchImpl, AbortSignal.timeout(45e3), 24);
-  const page = await client.text(source.url), observation = parseRetailPage(page, source, /* @__PURE__ */ new Date());
-  if (observation.priceGrosze !== pack.unitPriceGrosze) throw Error("price_changed");
-  const first = state(page);
-  if (!Array.isArray(first.cart?.products) || first.cart.products.length || first.cart.products_count !== 0) throw Error("basket_not_confirmed");
-  const form2 = one19(elements(clean(page), (a, t) => t === "form" && a.id === "add-to-cart-or-refresh"));
-  const token3 = attrs14(one19(elements(form2, (a, t) => t === "input" && a.name === "token"))).value;
-  const expected = order.materialsGrosze;
-  const confirmCart4 = (cart) => {
-    if (!Array.isArray(cart?.products) || cart.products.length !== 1 || cart.products_count !== pack.count || !Array.isArray(cart.discounts) || cart.discounts.length || !Array.isArray(cart.vouchers?.added) || cart.vouchers.added.length || cart.subtotals?.discounts !== null) throw Error("basket_not_confirmed");
-    const p = cart.products[0];
-    if (String(p.id) !== "262771" || String(p.id_product) !== "262771" || String(p.id_product_attribute) !== "0" || p.reference !== "G-NA 250+SIA" || p.ean13 !== source.ean || p.name.trim() !== source.name || p.quantity !== pack.count || String(p.minimal_quantity) !== "25" || money13(p.price) !== pack.unitPriceGrosze || money13(p.price_amount) !== pack.unitPriceGrosze || money13(p.total) !== expected || numericMoney(cart.subtotals.products.value, cart.subtotals.products.amount) !== expected) throw Error("basket_not_confirmed");
+  const tokens = [];
+  for (const { source, pack } of items) {
+    const page = await client.text(source.url), observation = parseRetailPage(page, source, /* @__PURE__ */ new Date());
+    if (observation.priceGrosze !== pack.unitPriceGrosze) throw Error("price_changed");
+    const first = state(page);
+    if (!Array.isArray(first.cart?.products) || first.cart.products.length || first.cart.products_count !== 0) throw Error("basket_not_confirmed");
+    const form2 = one19(elements(clean(page), (a, t) => t === "form" && a.id === "add-to-cart-or-refresh"));
+    tokens.push(attrs14(one19(elements(form2, (a, t) => t === "input" && a.name === "token"))).value);
+  }
+  const confirmCart4 = (cart, addedItems = items) => {
+    const subtotal = addedItems.reduce((sum, item) => sum + item.pack.lineCostGrosze, 0);
+    if (!Array.isArray(cart?.products) || cart.products.length !== addedItems.length || cart.products_count !== addedItems.reduce((sum, item) => sum + item.pack.count, 0) || !Array.isArray(cart.discounts) || cart.discounts.length || !Array.isArray(cart.vouchers?.added) || cart.vouchers.added.length || cart.subtotals?.discounts !== null) throw Error("basket_not_confirmed");
+    for (const { product, source, pack } of addedItems) {
+      const matches = cart.products.filter((p2) => String(p2.id) === String(product.productId));
+      if (matches.length !== 1) throw Error("basket_not_confirmed");
+      const p = matches[0];
+      if (String(p.id_product) !== String(product.productId) || String(p.id_product_attribute) !== "0" || p.reference?.trim() !== product.sku || p.ean13 !== source.ean || p.name?.trim() !== source.name || p.quantity !== pack.count || String(p.cart_quantity) !== String(pack.count) || p.url !== source.url || p.has_discount !== false || p.pack !== false || String(p.minimal_quantity) !== String(product.minimum) || money13(p.price) !== pack.unitPriceGrosze || money13(p.price_amount) !== pack.unitPriceGrosze || money13(p.total) !== pack.lineCostGrosze) throw Error("basket_not_confirmed");
+      if (!Number.isSafeInteger(p.stock_quantity) || p.stock_quantity < pack.count || p.availability !== "available" || p.allow_oosp !== 0) throw Error("insufficient_stock");
+    }
+    if (numericMoney(cart.subtotals.products.value, cart.subtotals.products.amount) !== subtotal) throw Error("basket_not_confirmed");
   };
-  const added = await client.unimet("add", { token: token3, count: pack.count });
-  if (added.success !== true || added.errors !== "" || String(added.id_product) !== "262771" || String(added.id_product_attribute) !== "0") throw Error("basket_not_confirmed");
-  confirmCart4(added.cart);
+  for (const [index2, { product, pack }] of items.entries()) {
+    const added = await client.unimet("add", { token: tokens[index2], count: pack.count, productId: product.productId });
+    if (added.success !== true || added.errors !== "" || String(added.id_product) !== String(product.productId) || String(added.id_product_attribute) !== "0") throw Error("basket_not_confirmed");
+    confirmCart4(added.cart, items.slice(0, index2 + 1));
+  }
   const checkout = await client.text("/zam%C3%B3wienie"), current2 = state(checkout);
   confirmCart4(current2.cart);
   const countries = one19(elements(clean(checkout), (a, t) => t === "select" && a.name === "shipping_address[id_country]"));
@@ -29098,15 +29151,22 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
   const carriers = await client.unimet("carriers", { token: nativeToken, postalCode });
   if (carriers.hasError !== false || carriers.shipping_error?.length || typeof carriers.html !== "string") throw Error("no_home_delivery");
   const safe = clean(carriers.html), inputs = elements(safe, (a, t) => t === "input" && a.class?.split(/\s+/).includes("supercheckout_shipping_option"));
-  if (inputs.length !== 3) throw Error("no_home_delivery");
-  const option = attrs14(one19(inputs.filter((n) => attrs14(n).value === "381,"), "no_home_delivery"));
-  const addressId = option.name?.match(/^delivery_option\[(\d{1,12})\]$/)?.[1];
-  if (!addressId || option.type !== "radio") throw Error("no_home_delivery");
-  const label = one19(elements(safe, (a, t) => t === "label" && a.for === option.id), "no_home_delivery");
-  const price2 = one19(elements(label, (a) => Boolean(a.class?.split(/\s+/).includes("shippingPrice"))), "no_home_delivery");
-  if (text2(label.replace(price2, "")) !== "GABARYT") throw Error("no_home_delivery");
-  const cost = money13(text2(price2).replace(/ brutto$/, ""));
-  const selected = await client.unimet("carrier", { token: nativeToken, addressId });
+  if (!inputs.length || inputs.length > 32) throw Error("no_home_delivery");
+  const options = inputs.map((node) => ({ ...attrs14(node), .../\sdisabled(?:\s|=|\/?>)/i.test(node) ? { disabled: "" } : {} })), addresses = new Set(options.map((option) => option.name));
+  if (addresses.size !== 1 || new Set(options.map((option) => option.value)).size !== options.length) throw Error("no_home_delivery");
+  const home2 = options.flatMap((option) => {
+    const carrierId2 = option.value?.match(/^(\d+),$/)?.[1], addressId2 = option.name?.match(/^delivery_option\[(\d{1,12})\]$/)?.[1];
+    if (!carrierId2 || !Object.hasOwn(UNIMET_HOME_CARRIERS, carrierId2) || "disabled" in option) return [];
+    if (!addressId2 || option.type !== "radio") throw Error("no_home_delivery");
+    const label = one19(elements(safe, (a, t) => t === "label" && a.for === option.id), "no_home_delivery");
+    const price2 = one19(elements(label, (a) => Boolean(a.class?.split(/\s+/).includes("shippingPrice"))), "no_home_delivery");
+    const carrier2 = text2(label.replace(price2, ""));
+    if (carrier2 !== UNIMET_HOME_CARRIERS[carrierId2]) throw Error("no_home_delivery");
+    return [{ carrierId: carrierId2, carrier: carrier2, addressId: addressId2, cost: money13(text2(price2).replace(/ brutto$/, "")) }];
+  }).sort((a, b) => a.cost - b.cost);
+  if (!home2.length) throw Error("no_home_delivery");
+  const { carrierId, carrier, addressId, cost } = home2[0];
+  const selected = await client.unimet("carrier", { token: nativeToken, addressId, carrierId, carrierCount: inputs.length });
   if (selected.hasError !== false || selected.errors?.length) throw Error("basket_not_confirmed");
   const summary = await client.unimet("cart", { token: nativeToken }), payments = await client.unimet("payments", { token: nativeToken });
   if (summary.redirect !== false || typeof summary.html !== "string" || typeof payments.html !== "string") throw Error("basket_not_confirmed");
@@ -29115,8 +29175,12 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
   if (numericMoney(final.subtotals.shipping.value, final.subtotals.shipping.amount) !== cost || numericMoney(final.totals.total.value, final.totals.total.amount) !== expected + cost || numericMoney(final.totals.total_including_tax.value, final.totals.total_including_tax.amount) !== expected + cost) throw Error("basket_not_confirmed");
   const html = clean(summary.html), value2 = (id) => text2(one19(elements(html, (a) => a.id === id)));
   if (money13(value2("supercehckout_total_products_value")) !== expected || money13(value2("supercehckout_total_shipping_value")) !== cost || money13(value2("total_price")) !== expected + cost) throw Error("basket_not_confirmed");
-  const quantity = attrs14(one19(elements(html, (a, t) => t === "input" && a.class?.split(/\s+/).includes("quantitybox"))));
-  if (quantity.name !== `quantity_262771_0_${addressId}_0` || quantity.value !== String(pack.count)) throw Error("basket_not_confirmed");
+  const quantities2 = elements(html, (a, t) => t === "input" && a.class?.split(/\s+/).includes("quantitybox")).map(attrs14);
+  if (quantities2.length !== items.length) throw Error("basket_not_confirmed");
+  for (const { product, pack } of items) {
+    const quantity = quantities2.filter((q) => q.name === `quantity_${product.productId}_0_${addressId}_0`);
+    if (quantity.length !== 1 || quantity[0].value !== String(pack.count)) throw Error("basket_not_confirmed");
+  }
   const payment = clean(payments.html), bank = attrs14(one19(elements(payment, (a, t) => t === "input" && a["data-module-name"] === "ps_checkpayment")));
   const bankLabel = one19(elements(payment, (a, t) => t === "label" && a.for === bank.id));
   if (bank.name !== "payment_method" || bank.value !== "payment-option-1" || text2(bankLabel) !== "Przelew tradycyjny") throw Error("no_prepaid_payment");
@@ -29126,7 +29190,7 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
   const now = /* @__PURE__ */ new Date();
   return { quote: {
     costGrosze: cost,
-    carrier: "GABARYT",
+    carrier,
     payment: "Przelew tradycyjny",
     checkedAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + 6e5).toISOString(),
@@ -29134,7 +29198,7 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto34.createHash)("sha256").update(JSON.stringify({ ean: source.ean, count: pack.count, price: pack.unitPriceGrosze, postalCode, carriers, selected, summary, total: expected + cost })).digest("hex")
+    evidenceSha256: (0, import_node_crypto34.createHash)("sha256").update(JSON.stringify({ items: items.map(({ source, pack }) => ({ ean: source.ean, count: pack.count, price: pack.unitPriceGrosze })), postalCode, carriers, selected, summary, total: expected + cost })).digest("hex")
   } };
 }
 
