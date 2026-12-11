@@ -20595,6 +20595,23 @@ var CERESIT_PRIMER_SOURCES = [
   // source: https://buduj24.pl/produkt/15394,ceresit-grunt-gleboko-penetrujacy-ct17-transparent-10l
   { "id": "buduj24-ceresit-ct17-transparent-10l", "ean": "5900089218677", "name": "CERESIT Grunt g\u0142\u0119boko penetruj\u0105cy CT17 TRANSPARENT 10L", "brand": "Ceresit", "category": "primer", "packageSize": 10, "unit": "l", "store": "Buduj24", "format": "buduj24", "productId": 15394, "variant": ["10L"], "packageDescription": "10L", "url": "https://buduj24.pl/produkt/15394,ceresit-grunt-gleboko-penetrujacy-ct17-transparent-10l", "imageUrl": "https://buduj24.pl/files/_product/15394/5900089218677_1.webp", "pickupRequiresConfirmation": true }
 ];
+var SEWERA_PRIMER_SOURCES = [{
+  id: "sewera-ceresit-ct17-transparent-10l",
+  ean: "5900089218677",
+  name: "Grunt g\u0142\u0119boko penetruj\u0105cy CT17 Transparent 10l Ceresit",
+  brand: "Ceresit",
+  category: "primer",
+  packageSize: 10,
+  unit: "l",
+  store: "Sewera",
+  format: "sewera",
+  retailUnit: "SZT",
+  variant: ["10l"],
+  url: "https://sklep.sewera.pl/grunt-gleboko-penetrujacy-ct17-transparent-10l-ceresit-p19739",
+  imageUrl: "https://sklep.sewera.pl/photo/318119/grunt-gleboko-penetrujacy-ct17-transparent-10l-ceresit.webp",
+  dispatchDepartment: { id: "4", name: "Tarnowskie G\xF3ry" },
+  pickupRequiresConfirmation: true
+}];
 var KOWALCZYK_PRIMER_REVIEWS = [{
   sourceId: "kowalczyk-ceresit-ct17-profi-5l",
   id: 35872,
@@ -23181,6 +23198,7 @@ var RETAIL_SOURCES = [
   ...ETAK_SOURCES,
   ...KNAUF_PLASTER_SOURCES,
   ...CERESIT_PRIMER_SOURCES,
+  ...SEWERA_PRIMER_SOURCES,
   ...KOWALCZYK_PRIMER_SOURCES,
   ...ELMAS_SOURCES
 ];
@@ -23485,6 +23503,7 @@ function isReviewedSkuSource(source) {
 }
 function isReviewedSeweraDispatchSource(source) {
   if (isReviewedSkuSource(source)) return true;
+  if (source.id === "sewera-ceresit-ct17-transparent-10l") return source.ean === "5900089218677" && source.skuIdentity === void 0 && source.store === "Sewera" && source.format === "sewera" && source.retailUnit === "SZT" && source.url === "https://sklep.sewera.pl/grunt-gleboko-penetrujacy-ct17-transparent-10l-ceresit-p19739" && source.name === "Grunt g\u0142\u0119boko penetruj\u0105cy CT17 Transparent 10l Ceresit" && source.brand === "Ceresit" && source.category === "primer" && source.packageSize === 10 && source.unit === "l" && source.variant?.join("|") === "10l" && (source.purchaseMultiple ?? 1) === 1 && (source.minimumPackages ?? 1) === 1 && source.dispatchDepartment?.id === "4" && source.dispatchDepartment.name === "Tarnowskie G\xF3ry";
   if (source.id === "sewera-osakryl-4kg") return source.ean === "5903518039515" && source.skuIdentity === void 0 && source.store === "Sewera" && source.format === "sewera" && source.retailUnit === "SZT" && source.url === "https://sklep.sewera.pl/klej-do-wykladzin-osakryl-uniwersalny-4kg-tytan-p21233" && source.name === "Klej do wyk\u0142adzin Osakryl uniwersalny 4kg Tytan" && source.brand === "Tytan" && source.category === "adhesive" && source.packageSize === 4 && source.unit === "kg" && source.dispatchDepartment?.id === "4" && source.dispatchDepartment.name === "Tarnowskie G\xF3ry";
   const hanger = {
     "sewera-rigips-hanger-es6075": { ean: "5905637101074", size: "75", url: "https://sklep.sewera.pl/wieszak-es-6075-prosty-rigips-p13734", branch: "1", name: "Katowice" },
