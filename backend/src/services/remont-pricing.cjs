@@ -22,6 +22,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var shared_backend_exports = {};
 __export(shared_backend_exports, {
   RETAIL_SOURCES: () => RETAIL_SOURCES,
+  catalogReadinessProblems: () => catalogReadinessProblems,
   createRemontService: () => createRemontService,
   parseRetailPage: () => parseRetailPage
 });
@@ -20027,7 +20028,80 @@ var BRUSH_SOURCES = [{
   pickupRequiresConfirmation: true,
   url: "https://sklep.sewera.pl/pedzel-angielski-50mm-kraus-p22518",
   imageUrl: "https://sklep.sewera.pl/photo/359076/pedzel-angielski-50mm-kraus.webp"
+}, {
+  id: "sewera-kraus-l19-brush",
+  ean: "5904178021308",
+  name: "P\u0119dzel \u0142awkowiec 190mm Kraus",
+  brand: "Kraus",
+  category: "paint-brush",
+  packageSize: 1,
+  unit: "szt",
+  store: "Sewera",
+  format: "sewera",
+  retailUnit: "SZT",
+  variant: ["190 mm"],
+  pickupRequiresConfirmation: true,
+  url: "https://sklep.sewera.pl/pedzel-lawkowiec-190mm-kraus-p22550",
+  imageUrl: "https://sklep.sewera.pl/photo/359210/pedzel-lawkowiec-190mm-kraus.webp"
 }];
+
+// artifacts/api-server/src/lib/hand-tool-sources.ts
+var HAND_TOOL_SOURCES = [
+  // source: https://sklep.sewera.pl/miara-zwijana-5m-x-19mm-gumowana-stalco-p20547
+  // source: https://stalco.pl/media/katalogi/KATALOG_STALCO_2026_PL.pdf
+  {
+    id: "sewera-stalco-s010124205-tape-measure",
+    ean: "5905947919611",
+    name: "Miara zwijana 5m x 19mm gumowana Stalco",
+    brand: "Stalco",
+    category: "tape-measure",
+    packageSize: 1,
+    unit: "szt",
+    retailUnit: "SZT",
+    store: "Sewera",
+    format: "sewera",
+    variant: ["5m", "19mm"],
+    pickupRequiresConfirmation: true,
+    url: "https://sklep.sewera.pl/miara-zwijana-5m-x-19mm-gumowana-stalco-p20547",
+    imageUrl: "https://sklep.sewera.pl/photo/292162/miara-zwijana-5m-x-19mm-gumowana-stalco.webp"
+  },
+  // source: https://sklep.sewera.pl/kuweta-malarska-37x34-cm-hardy-p6310
+  // source: https://hardy.pl/product/resource?prid=909
+  {
+    id: "sewera-hardy-0146-323734k-tray",
+    ean: "5905061980771",
+    name: "Kuweta malarska 37x34 cm Hardy",
+    brand: "Hardy",
+    category: "paint-tray",
+    packageSize: 1,
+    unit: "szt",
+    retailUnit: "SZT",
+    store: "Sewera",
+    format: "sewera",
+    variant: ["37x34"],
+    pickupRequiresConfirmation: true,
+    url: "https://sklep.sewera.pl/kuweta-malarska-37x34-cm-hardy-p6310",
+    imageUrl: "https://sklep.sewera.pl/photo/308205/kuweta-malarska-37x34-cm-hardy.webp"
+  },
+  // source: https://sklep.sewera.pl/wyciskacz-do-kartuszy-szkieletowy-310ml-tytan-p18099
+  // source: https://tytan.com/pl/produkt/akcesoria/wyciskacz-mechaniczny-szkieletowy-do-kartuszy/
+  {
+    id: "sewera-tytan-10003240-caulk-gun",
+    ean: "5903518042997",
+    name: "Wyciskacz do kartuszy szkieletowy 310ml Tytan",
+    brand: "Tytan",
+    category: "caulk-gun",
+    packageSize: 1,
+    unit: "szt",
+    retailUnit: "SZT",
+    store: "Sewera",
+    format: "sewera",
+    variant: ["310ml"],
+    pickupRequiresConfirmation: true,
+    url: "https://sklep.sewera.pl/wyciskacz-do-kartuszy-szkieletowy-310ml-tytan-p18099",
+    imageUrl: "https://sklep.sewera.pl/photo/256251/wyciskacz-do-kartuszy-szkieletowy-310ml-tytan.webp"
+  }
+];
 
 // artifacts/api-server/src/lib/retail-microdata.ts
 var TAG = /<\/?([a-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
@@ -21506,76 +21580,25 @@ function confirmKnaufFinishSource(source) {
 // artifacts/api-server/src/lib/retail-catalog.ts
 var RETAIL_SOURCES = [
   ...BRUSH_SOURCES,
-  ...[
+  ...HAND_TOOL_SOURCES,
+  // source: https://b2b.hardy.pl/hardy-walek-malarski-maxprofi-szer-18-cm-wys-runa-12-mm-z-raczka?c=257
+  // source: https://sklep.sewera.pl/walek-maxprofi-18cm-raczka-11mm-hardy-p12761
   {
-    "id": "sewera-stalco-s010124205-tape-measure",
-    "ean": "5905947919611",
-    "name": "Miara zwijana 5m x 19mm gumowana Stalco",
-    "brand": "Stalco",
-    "category": "tape-measure",
-    "packageSize": 1,
-    "unit": "szt",
-    "retailUnit": "SZT",
-    "store": "Sewera",
-    "format": "sewera",
-    "variant": [
-      "5m",
-      "19mm"
-    ],
-    "pickupRequiresConfirmation": true,
-    "url": "https://sklep.sewera.pl/miara-zwijana-5m-x-19mm-gumowana-stalco-p20547",
-    "imageUrl": "https://sklep.sewera.pl/photo/292162/miara-zwijana-5m-x-19mm-gumowana-stalco.webp"
+    id: "sewera-hardy-maxprofi-18cm",
+    ean: "5905061052744",
+    name: "Wa\u0142ek malarski Maxprofi 18cm runo 12mm Hardy",
+    brand: "Hardy",
+    category: "paint-roller",
+    packageSize: 1,
+    unit: "szt",
+    store: "Sewera",
+    format: "sewera",
+    retailUnit: "SZT",
+    variant: ["Maxprofi", "18cm", "12mm"],
+    pickupRequiresConfirmation: true,
+    url: "https://sklep.sewera.pl/walek-maxprofi-18cm-raczka-11mm-hardy-p12761",
+    imageUrl: "https://sklep.sewera.pl/photo/309526/walek-malarski-maxprofi-18cm-runo-12mm-hardy.webp"
   },
-  {
-    "id": "sewera-hardy-0146-323734k-tray",
-    "ean": "5905061980771",
-    "name": "Kuweta malarska 37x34 cm Hardy",
-    "brand": "Hardy",
-    "category": "paint-tray",
-    "packageSize": 1,
-    "unit": "szt",
-    "retailUnit": "SZT",
-    "store": "Sewera",
-    "format": "sewera",
-    "variant": [
-      "37x34"
-    ],
-    "pickupRequiresConfirmation": true,
-    "url": "https://sklep.sewera.pl/kuweta-malarska-37x34-cm-hardy-p6310",
-    "imageUrl": "https://sklep.sewera.pl/photo/308205/kuweta-malarska-37x34-cm-hardy.webp"
-  },
-  {
-    "id": "sewera-tytan-10003240-caulk-gun",
-    "ean": "5903518042997",
-    "name": "Wyciskacz do kartuszy szkieletowy 310ml Tytan",
-    "brand": "Tytan",
-    "category": "caulk-gun",
-    "packageSize": 1,
-    "unit": "szt",
-    "retailUnit": "SZT",
-    "store": "Sewera",
-    "format": "sewera",
-    "variant": [
-      "310ml"
-    ],
-    "pickupRequiresConfirmation": true,
-    "url": "https://sklep.sewera.pl/wyciskacz-do-kartuszy-szkieletowy-310ml-tytan-p18099",
-    "imageUrl": "https://sklep.sewera.pl/photo/256251/wyciskacz-do-kartuszy-szkieletowy-310ml-tytan.webp"
-  }
-],
-  {
-  id:'sewera-kraus-l19-brush',ean:'5904178021308',
-  name:'Pędzel ławkowiec 190mm Kraus',brand:'Kraus',category:'paint-brush',
-  packageSize:1,unit:'szt',store:'Sewera',format:'sewera',retailUnit:'SZT',
-  variant:['190 mm'],pickupRequiresConfirmation:true,
-  url:'https://sklep.sewera.pl/pedzel-lawkowiec-190mm-kraus-p22550',
-  imageUrl:'https://sklep.sewera.pl/photo/359210/pedzel-lawkowiec-190mm-kraus.webp',
-},
-  { id:'sewera-hardy-maxprofi-18cm',ean:'5905061052744',name:'Wałek malarski Maxprofi 18cm runo 12mm Hardy',
-    brand:'Hardy',category:'paint-roller',packageSize:1,unit:'szt',store:'Sewera',format:'sewera',retailUnit:'SZT',
-    variant:['Maxprofi','18cm','12mm'],pickupRequiresConfirmation:true,
-    url:'https://sklep.sewera.pl/walek-maxprofi-18cm-raczka-11mm-hardy-p12761',
-    imageUrl:'https://sklep.sewera.pl/photo/309526/walek-malarski-maxprofi-18cm-runo-12mm-hardy.webp' },
   ...CERESIT_VIVA_SOURCES,
   ...RIGIPS_CORNER_SOURCES,
   ...HIPPER_PAINT_SOURCES,
@@ -26554,7 +26577,7 @@ function confirmTopbodenProduct(product, source, count = source.purchaseMultiple
   const path2 = photo?.resized?.gallery?.webp;
   if (typeof path2 !== "string" || !path2.includes(source.ean)) throw Error("product_photo_not_confirmed");
   const imageUrl = new URL(path2, "https://topboden.pl");
-  if (imageUrl.origin !== "https://topboden.pl") throw Error("product_photo_not_confirmed");
+  if (!["https://topboden.pl", "https://pim.decora.pl"].includes(imageUrl.origin) || imageUrl.username || imageUrl.password) throw Error("product_photo_not_confirmed");
   return { name: product.name, priceGrosze, imageUrl: imageUrl.href };
 }
 async function readTopbodenProduct(source, fetchImpl, count = source.purchaseMultiple ?? 1, signal = AbortSignal.timeout(12e3)) {
@@ -26577,11 +26600,11 @@ async function readTopbodenProduct(source, fetchImpl, count = source.purchaseMul
     }
   }).filter((item) => item?.["@type"] === "Product");
   const reviewedNativePack = underlay || source.apiPurchaseUnit === "opk." || ["topboden-strongman-300ml", "topboden-aquaprotec-vapour-10m2", "topboden-arbiton-izo-floor-tape-25m"].includes(source.id);
-  const accessoryIdentity = reviewedNativePack && records.length === 1 && typeof product.metaTitle === "string" && product.metaTitle.length > 0 && card.metaTitle === product.metaTitle && records[0].name === product.metaTitle && records[0].brand === source.brand && typeof records[0].image === "string" && records[0].image.includes(source.ean);
+  const accessoryIdentity = reviewedNativePack && records.length === 1 && (records[0].name === product.name || typeof product.metaTitle === "string" && product.metaTitle.length > 0 && card.metaTitle === product.metaTitle && records[0].name === product.metaTitle) && records[0].brand === source.brand && typeof records[0].image === "string" && records[0].image.includes(source.ean);
   if (records.length !== 1 || !(reviewedNativePack ? accessoryIdentity : records[0].name?.startsWith(product.name))) throw Error("product_identity_not_confirmed");
   const offer = records[0].offers;
   if (offer?.priceCurrency !== "PLN" || parsePriceToGrosze(offer.price) !== confirmed.priceGrosze || !/\/InStock$/.test(String(offer.availability))) throw Error("retailer_gross_price_not_confirmed");
-  return { ...confirmed, product, validUntil: offer.priceValidUntil ?? null, evidenceSha256: (0, import_node_crypto16.createHash)("sha256").update(JSON.stringify([product, html])).digest("hex") };
+  return { ...confirmed, imageUrl: primary.imageUrl, product, validUntil: offer.priceValidUntil ?? null, evidenceSha256: (0, import_node_crypto16.createHash)("sha256").update(JSON.stringify([product, html])).digest("hex") };
 }
 
 // artifacts/api-server/src/lib/prestashop-product.ts
@@ -30187,6 +30210,7 @@ function createRemontService(options = {}) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   RETAIL_SOURCES,
+  catalogReadinessProblems,
   createRemontService,
   parseRetailPage
 });
