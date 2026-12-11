@@ -30220,7 +30220,9 @@ function createRemontService(options = {}) {
         packageSize: String(source.packageSize),
         packageUnit: source.unit,
         technicalParameters: null,
-        imageUrl: observation.imageUrl,
+        // Reviewed photo corrections must also apply to previously cached prices.
+        // Keep the original observation and its price/timestamp evidence untouched.
+        imageUrl: source.imageUrl ?? observation.imageUrl,
         productUrl: source.url,
         createdAt: new Date(observation.observedAt),
         updatedAt: new Date(observation.observedAt)
