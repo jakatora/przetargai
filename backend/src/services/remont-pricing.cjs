@@ -20595,6 +20595,34 @@ var CERESIT_PRIMER_SOURCES = [
   // source: https://buduj24.pl/produkt/15394,ceresit-grunt-gleboko-penetrujacy-ct17-transparent-10l
   { "id": "buduj24-ceresit-ct17-transparent-10l", "ean": "5900089218677", "name": "CERESIT Grunt g\u0142\u0119boko penetruj\u0105cy CT17 TRANSPARENT 10L", "brand": "Ceresit", "category": "primer", "packageSize": 10, "unit": "l", "store": "Buduj24", "format": "buduj24", "productId": 15394, "variant": ["10L"], "packageDescription": "10L", "url": "https://buduj24.pl/produkt/15394,ceresit-grunt-gleboko-penetrujacy-ct17-transparent-10l", "imageUrl": "https://buduj24.pl/files/_product/15394/5900089218677_1.webp", "pickupRequiresConfirmation": true }
 ];
+var KOWALCZYK_PRIMER_REVIEWS = [{
+  sourceId: "kowalczyk-ceresit-ct17-profi-5l",
+  id: 35872,
+  ean: "5900089617050",
+  size: 5,
+  unit: "l",
+  brand: "Ceresit",
+  category: "primer",
+  name: "Ceresit CT 17 Grunt g\u0142\u0119boko penetruj\u0105cy bezrozpuszczalnikowy 5l (2003777)",
+  path: "/ceresit-ct-17-grunt-gleboko-penetrujacy-5l-op-2003777.html",
+  photo: "/5/9/5900089617050.png"
+}];
+var KOWALCZYK_PRIMER_SOURCES = KOWALCZYK_PRIMER_REVIEWS.map((review2) => ({
+  id: review2.sourceId,
+  productId: review2.id,
+  ean: review2.ean,
+  name: review2.name,
+  brand: review2.brand,
+  category: review2.category,
+  packageSize: review2.size,
+  unit: review2.unit,
+  store: "E-Kowalczyk",
+  format: "kowalczyk-magento",
+  retailerSku: review2.ean,
+  url: "https://sklep-kowalczyk.pl" + review2.path,
+  imageUrl: "https://sklep-kowalczyk.pl/media/catalog/product/cache/d24a34bded6d2df740ef66d66d2112c9" + review2.photo,
+  pickupRequiresConfirmation: true
+}));
 function confirmCeresitPrimerSource(source) {
   const reviewed6 = CERESIT_PRIMER_SOURCES.find((row) => row.id === source.id);
   const keys = ["id", "ean", "name", "brand", "category", "packageSize", "unit", "store", "format", "productId", "packageDescription", "url", "imageUrl"];
@@ -20969,7 +20997,7 @@ var AnonymousShop = class {
     if (!this.magentoCartId) throw Error("invalid_cart_session");
     path2 += "/" + this.magentoCartId;
     if (action === "add") {
-      if (!["5906675303024", "5906675107622", "5905400530032", ...KOWALCZYK_PLASTER_REVIEWS.map((r) => r.ean)].includes(args.sku ?? "") || !Number.isSafeInteger(args.count) || args.count < 1 || args.count > MAX_RETAIL_PACKAGES || args.postalCode !== void 0 || Object.keys(args).length !== 2) throw Error("invalid_cart_action");
+      if (!["5906675303024", "5906675107622", "5905400530032", ...KOWALCZYK_PLASTER_REVIEWS.map((r) => r.ean), ...KOWALCZYK_PRIMER_REVIEWS.map((r) => r.ean)].includes(args.sku ?? "") || !Number.isSafeInteger(args.count) || args.count < 1 || args.count > MAX_RETAIL_PACKAGES || args.postalCode !== void 0 || Object.keys(args).length !== 2) throw Error("invalid_cart_action");
       path2 += "/items";
       body = { cartItem: { sku: args.sku, qty: args.count, quote_id: this.magentoCartId } };
     } else if (action === "estimate" || action === "calculate") {
@@ -23153,6 +23181,7 @@ var RETAIL_SOURCES = [
   ...ETAK_SOURCES,
   ...KNAUF_PLASTER_SOURCES,
   ...CERESIT_PRIMER_SOURCES,
+  ...KOWALCZYK_PRIMER_SOURCES,
   ...ELMAS_SOURCES
 ];
 var RETAIL_NAME_ALIASES = {
@@ -26337,6 +26366,7 @@ var import_node_crypto14 = require("node:crypto");
 var ORIGIN6 = "https://sklep-kowalczyk.pl";
 var reviews = [
   ...KOWALCZYK_PLASTER_REVIEWS,
+  ...KOWALCZYK_PRIMER_REVIEWS,
   // source: https://sklep-kowalczyk.pl/koelner-wkret-samowiercacy-fosfatowy-tex-3-5x9-5mm-1000-szt-ws-3595.html
   { id: 35759, ean: "5906675303024", size: 1e3, unit: "szt", brand: "Koelner", category: "drywall-accessory", name: "KOELNER Wkr\u0119t samowierc\u0105cy fosfatowy TEX 3,5x9,5mm 1000 szt (WS-3595)", path: "/koelner-wkret-samowiercacy-fosfatowy-tex-3-5x9-5mm-1000-szt-ws-3595.html", photo: "/5/9/5906675303024.png" },
   // source: https://sklep-kowalczyk.pl/rawlplug-koelner-kolek-szybkiego-montazu-6x40-z-kolnierzem-200szt-op-fx-06k040.html
