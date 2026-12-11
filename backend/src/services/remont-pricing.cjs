@@ -159,13 +159,13 @@ function is(value2, type) {
       `Class "${type.name ?? "<unknown>"}" doesn't look like a Drizzle entity. If this is incorrect and the class is provided by Drizzle, please report this as a bug.`
     );
   }
-  let cls13 = Object.getPrototypeOf(value2).constructor;
-  if (cls13) {
-    while (cls13) {
-      if (entityKind in cls13 && cls13[entityKind] === type[entityKind]) {
+  let cls14 = Object.getPrototypeOf(value2).constructor;
+  if (cls14) {
+    while (cls14) {
+      if (entityKind in cls14 && cls14[entityKind] === type[entityKind]) {
         return true;
       }
-      cls13 = Object.getPrototypeOf(cls13);
+      cls14 = Object.getPrototypeOf(cls14);
     }
   }
   return false;
@@ -6660,7 +6660,7 @@ function az_default() {
 }
 
 // node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one22, few, many) {
+function getBelarusianPlural(count, one23, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
@@ -6668,7 +6668,7 @@ function getBelarusianPlural(count, one22, few, many) {
     return many;
   }
   if (lastDigit === 1) {
-    return one22;
+    return one23;
   }
   if (lastDigit >= 2 && lastDigit <= 4) {
     return few;
@@ -9806,7 +9806,7 @@ function pt_default() {
 }
 
 // node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one22, few, many) {
+function getRussianPlural(count, one23, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
@@ -9814,7 +9814,7 @@ function getRussianPlural(count, one22, few, many) {
     return many;
   }
   if (lastDigit === 1) {
-    return one22;
+    return one23;
   }
   if (lastDigit >= 2 && lastDigit <= 4) {
     return few;
@@ -13884,17 +13884,17 @@ function superRefine(fn) {
   });
   return ch;
 }
-function _instanceof(cls13, params = {
-  error: `Input not instance of ${cls13.name}`
+function _instanceof(cls14, params = {
+  error: `Input not instance of ${cls14.name}`
 }) {
   const inst = new ZodCustom({
     type: "custom",
     check: "custom",
-    fn: (data) => data instanceof cls13,
+    fn: (data) => data instanceof cls14,
     abort: true,
     ...util_exports.normalizeParams(params)
   });
-  inst._zod.bag.Class = cls13;
+  inst._zod.bag.Class = cls14;
   return inst;
 }
 var stringbool = (...args) => _stringbool({
@@ -19691,9 +19691,9 @@ var ZodFirstPartyTypeKind;
   ZodFirstPartyTypeKind2["ZodPipeline"] = "ZodPipeline";
   ZodFirstPartyTypeKind2["ZodReadonly"] = "ZodReadonly";
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
-var instanceOfType = (cls13, params = {
-  message: `Input not instance of ${cls13.name}`
-}) => custom2((data) => data instanceof cls13, params);
+var instanceOfType = (cls14, params = {
+  message: `Input not instance of ${cls14.name}`
+}) => custom2((data) => data instanceof cls14, params);
 var stringType = ZodString2.create;
 var numberType = ZodNumber2.create;
 var nanType = ZodNaN2.create;
@@ -20062,6 +20062,18 @@ function confirmBatSource(source) {
   const reviewed6 = BAT_SOURCES.find((s) => s.id === source.id);
   const keys = ["id", "ean", "name", "brand", "category", "packageSize", "unit", "store", "format", "retailerSku", "productUuid", "apiPurchaseUnit", "url", "pickupRequiresConfirmation", "imageUrl"];
   if (!reviewed6 || keys.some((k) => source[k] !== reviewed6[k]) || source.variant?.join("|") !== reviewed6.variant?.join("|") || (source.minimumPackages ?? 1) !== 1 || (source.purchaseMultiple ?? 1) !== 1 || source.skuIdentity !== void 0) throw Error("product_package_not_confirmed");
+}
+
+// artifacts/api-server/src/lib/arsen-source.ts
+var ARSEN_ORIGIN = "https://www.arsen.pl";
+var ARSEN_COURIER = "flexible_shipping_single:7";
+var ARSEN_NATIVE_IMAGE = ARSEN_ORIGIN + "/app/uploads/2025/05/d9d7bac4_large.jpg";
+var ARSEN_DULUX = { id: "arsen-dulux-easycare-white-9l", ean: "5904078198759", name: "Farba plamoodporna do \u015Bcian Dulux EasyCare nieskazitelna biel 9 l", brand: "Dulux", category: "paint", packageSize: 9, unit: "l", store: "Arsen", format: "arsen-woo", productId: 6408, retailerSku: "086091", variant: ["easycare", "nieskazitelna biel", "9 l"], pickupRequiresConfirmation: true, url: ARSEN_ORIGIN + "/produkt/farba-plamoodporna-do-scian-dulux-easycare-nieskazitelna-biel-9-l/", imageUrl: "https://lobo.pl/environment/cache/images/productGfx_58351_500_500/DULUX-EASYCARE-NIESKAZITELNA-BIEL-9L.webp" };
+var ARSEN_SOURCES = [ARSEN_DULUX];
+function confirmArsenSource(source) {
+  if (source.format !== "arsen-woo" && !source.id.startsWith("arsen-")) return;
+  const expected = ARSEN_SOURCES.find((s) => s.id === source.id);
+  if (!expected || !["id", "ean", "name", "brand", "category", "packageSize", "unit", "store", "format", "productId", "retailerSku", "url", "imageUrl", "pickupRequiresConfirmation"].every((k) => source[k] === expected[k]) || source.variant?.join("|") !== expected.variant?.join("|") || (source.minimumPackages ?? 1) !== 1 || (source.purchaseMultiple ?? 1) !== 1 || source.skuIdentity !== void 0) throw Error("product_package_not_confirmed");
 }
 
 // artifacts/api-server/src/lib/hand-tool-sources.ts
@@ -20796,7 +20808,7 @@ var AnonymousShop = class {
   cookies = /* @__PURE__ */ new Map();
   calls = 0;
   storeCartToken = null;
-  fugiCartNonce = null;
+  storeCartNonce = null;
   skyshopCartId = null;
   magentoCartId = null;
   async json(path2, body) {
@@ -20983,7 +20995,15 @@ var AnonymousShop = class {
    * Reviewed cart reads/additions, IRBUD/Pati/Budshop country+postcode and courier selection
    * only. Contact/address lines, checkout and order routes remain forbidden. */
   async cartJson(path2, body) {
-    const courierId = this.origin === "https://irbudsklep.pl" ? "flexible_shipping_single:3" : this.origin === "https://patiartstudio.pl" ? "flexible_shipping_single:7" : null;
+    if (this.origin === ARSEN_ORIGIN) {
+      const read = path2 === "/wp-json/wc/store/v1/cart" && body === void 0;
+      const add2 = path2 === "/wp-json/wc/store/v1/cart/add-item" && body && Object.keys(body).sort().join(",") === "id,quantity" && body.id === ARSEN_DULUX.productId && Number.isSafeInteger(body.quantity) && body.quantity >= 1 && body.quantity <= MAX_RETAIL_PACKAGES;
+      const address2 = body?.shipping_address;
+      const destination4 = path2 === "/wp-json/wc/store/v1/cart/update-customer" && body && Object.keys(body).join(",") === "shipping_address" && address2 && typeof address2 === "object" && Object.keys(address2).sort().join(",") === "country,postcode" && address2.country === "PL" && typeof address2.postcode === "string" && /^\d{2}-\d{3}$/.test(address2.postcode);
+      const select = path2 === "/wp-json/wc/store/v1/cart/select-shipping-rate" && body && Object.keys(body).sort().join(",") === "package_id,rate_id" && body.package_id === 0 && body.rate_id === ARSEN_COURIER;
+      if (!read && !add2 && !destination4 && !select) throw Error("invalid_cart_route");
+    }
+    const courierId = this.origin === "https://irbudsklep.pl" ? "flexible_shipping_single:3" : this.origin === "https://patiartstudio.pl" ? "flexible_shipping_single:7" : this.origin === ARSEN_ORIGIN ? ARSEN_COURIER : null;
     const budshopRate = body?.rate_id;
     const multi = typeof budshopRate === "string" && budshopRate.startsWith("wsds_simple_dimensional:3:multi_") ? budshopRate.slice("wsds_simple_dimensional:3:multi_".length) : "";
     const budshopCourier = budshopRate === "wsds_simple_dimensional:3:medium_parcel_dhl" || budshopRate === "wsds_simple_dimensional:3:large_parcel_dhl" || multi.length > 0 && /^(?:medium_parcel|large_parcel)(?:_(?:medium_parcel|large_parcel))+$/u.test(multi) && (multi.match(/(?:medium_parcel|large_parcel)/gu)?.length ?? 0) <= MAX_BUDSHOP_COURIER_PARCELS;
@@ -20993,9 +21013,9 @@ var AnonymousShop = class {
     const fugiCourier = this.origin === "https://fugi.pl" && ["flexible_shipping_single:15", "flexible_shipping_single:22"].includes(body?.rate_id);
     const shipping = path2 === "/wp-json/wc/store/v1/cart/select-shipping-rate" && body && Object.keys(body).sort().join(",") === "package_id,rate_id" && body.package_id === 0 && (courierId && body.rate_id === courierId || this.origin === "https://budshop24.pl" && budshopCourier || fugiCourier);
     const address = body?.shipping_address;
-    const destination2 = path2 === "/wp-json/wc/store/v1/cart/update-customer" && (courierId || this.origin === "https://budshop24.pl" || this.origin === "https://fugi.pl") && body && Object.keys(body).join(",") === "shipping_address" && address && typeof address === "object" && Object.keys(address).sort().join(",") === "country,postcode" && address.country === "PL" && typeof address.postcode === "string" && /^\d{2}-\d{3}$/.test(address.postcode);
-    if (!["/wp-json/wc/store/v1/cart", "/wp-json/wc/store/v1/cart/add-item"].includes(path2) && !shipping && !destination2) throw Error("invalid_cart_route");
-    if (body && (!this.storeCartToken || this.origin === "https://fugi.pl" && !this.fugiCartNonce)) throw Error("cart_session_not_confirmed");
+    const destination3 = path2 === "/wp-json/wc/store/v1/cart/update-customer" && (courierId || this.origin === "https://budshop24.pl" || this.origin === "https://fugi.pl") && body && Object.keys(body).join(",") === "shipping_address" && address && typeof address === "object" && Object.keys(address).sort().join(",") === "country,postcode" && address.country === "PL" && typeof address.postcode === "string" && /^\d{2}-\d{3}$/.test(address.postcode);
+    if (!["/wp-json/wc/store/v1/cart", "/wp-json/wc/store/v1/cart/add-item"].includes(path2) && !shipping && !destination3) throw Error("invalid_cart_route");
+    if (body && (!this.storeCartToken || (this.origin === "https://fugi.pl" || this.origin === ARSEN_ORIGIN) && !this.storeCartNonce)) throw Error("cart_session_not_confirmed");
     const raw = await this.read(path2, body ? JSON.stringify(body) : void 0, true, true);
     if (!this.storeCartToken) throw Error("cart_session_not_confirmed");
     return JSON.parse(raw);
@@ -21132,6 +21152,11 @@ var AnonymousShop = class {
         const write = method === "POST" && unimetAction && ["/koszyk", UNIMET_AJAX_PATH].includes(url2.pathname + url2.search);
         if (!read && !write) throw Error("invalid_cart_route");
       }
+      if (this.origin === ARSEN_ORIGIN) {
+        const read = method === "GET" && ([ARSEN_DULUX.url, ARSEN_ORIGIN + "/wp-json/wc/store/v1/products/" + ARSEN_DULUX.productId].includes(url2.href) || storeCart && url2.href === ARSEN_ORIGIN + "/wp-json/wc/store/v1/cart");
+        const write = method === "POST" && json3 && storeCart && ["/wp-json/wc/store/v1/cart/add-item", "/wp-json/wc/store/v1/cart/update-customer", "/wp-json/wc/store/v1/cart/select-shipping-rate"].includes(url2.pathname) && !url2.search;
+        if (!read && !write) throw Error("invalid_cart_route");
+      }
       if (this.origin === "https://fugi.pl") {
         const read = method === "GET" && (FUGI_SOURCES.some((s) => url2.href === s.url || url2.href === "https://fugi.pl/wp-json/wc/store/v1/products/" + s.productId) || storeCart && url2.href === "https://fugi.pl/wp-json/wc/store/v1/cart");
         const write = method === "POST" && json3 && storeCart && ["/wp-json/wc/store/v1/cart/add-item", "/wp-json/wc/store/v1/cart/update-customer", "/wp-json/wc/store/v1/cart/select-shipping-rate"].includes(url2.pathname) && !url2.search;
@@ -21157,7 +21182,7 @@ var AnonymousShop = class {
           Cookie: cookie,
           ...this.origin === "https://izosystems.pl" ? { "Accept-Language": "pl-PL" } : {},
           ...storeCart && this.storeCartToken ? { "Cart-Token": this.storeCartToken } : {},
-          ...storeCart && this.origin === "https://fugi.pl" && this.fugiCartNonce ? { Nonce: this.fugiCartNonce } : {},
+          ...storeCart && (this.origin === "https://fugi.pl" || this.origin === ARSEN_ORIGIN) && this.storeCartNonce ? { Nonce: this.storeCartNonce } : {},
           ...modnaCsrf ? { "X-CSRF-Token": modnaCsrf, "X-Requested-With": "XMLHttpRequest", Origin: this.origin, Referer: this.origin + "/" } : {},
           ...payload || forcePost ? { "Content-Type": storeCart || rawJson ? "application/json" : "application/x-www-form-urlencoded" } : {}
         }
@@ -21194,14 +21219,14 @@ var AnonymousShop = class {
         throw Error("invalid_response");
       }
       if (storeCart) {
-        if (this.origin === "https://fugi.pl") {
+        if (this.origin === "https://fugi.pl" || this.origin === ARSEN_ORIGIN) {
           const nonce = r.headers.get("Nonce");
           if (nonce !== null) {
             if (!/^[a-f0-9]{10}$/.test(nonce)) {
               await r.body?.cancel();
               throw Error("invalid_cart_session");
             }
-            this.fugiCartNonce = nonce;
+            this.storeCartNonce = nonce;
           }
         }
         const token3 = r.headers.get("Cart-Token");
@@ -21708,6 +21733,7 @@ var RETAIL_SOURCES = [
   ...RIGIPS_CORNER_SOURCES,
   ...HIPPER_PAINT_SOURCES,
   ...BAT_SOURCES,
+  ...ARSEN_SOURCES,
   ...KOWALCZYK_PLASTER_SOURCES,
   ...FUGI_SOURCES,
   ...ALNAR_SOURCES,
@@ -23611,15 +23637,15 @@ function retailProductName(source) {
 function confirmRetailSkuProduct(html, product, source) {
   if (!isReviewedSkuSource(source) || isReviewedIrbudSource(source)) throw Error("retailer_sku_source_not_reviewed");
   const safe = clean(html), sku = source.skuIdentity;
-  const one22 = (rows) => {
+  const one23 = (rows) => {
     if (rows.length !== 1) throw Error("retailer_sku_identity_not_confirmed");
     return rows[0];
   };
-  const primary = one22(elements(safe, (attributes) => /\/Product$/.test(attributes.itemtype ?? "")));
-  const canonical = one22(elements(safe, (attributes) => attributes.rel === "canonical"));
+  const primary = one23(elements(safe, (attributes) => /\/Product$/.test(attributes.itemtype ?? "")));
+  const canonical = one23(elements(safe, (attributes) => attributes.rel === "canonical"));
   if (attrs(canonical).href !== source.url || product.name !== source.name || product.gtin13 !== sku.pageBarcode || labelled(primary, "Kod producenta:", "strong") !== sku.manufacturerSku || labelled(primary, "Producent:", "strong") !== "PACK-CENTER KO\u0141ODZIEJ I WSP\xD3LNICY SP.J.") throw Error("retailer_sku_identity_not_confirmed");
   if (/\/OutOfStock$/.test(String(product.offers?.availability))) throw Error("retailer_out_of_stock");
-  const form2 = one22(elements(primary, (attributes) => attributes.name === "add_to_basket_pid"));
+  const form2 = one23(elements(primary, (attributes) => attributes.name === "add_to_basket_pid"));
   if (attrs(form2).value !== sku.merchantProductId) throw Error("retailer_sku_identity_not_confirmed");
   const { gtin13: _barcode, gtin: _gtin, gtin14: _gtin14, ...verified } = product;
   return { ...verified, sku: sku.manufacturerSku };
@@ -24124,8 +24150,8 @@ function withOrderPartitions(atomic, limited, allowOptional = () => true) {
     } else {
       limited();
       const quoted = await readIndependentCarts(Array.from({ length: Math.min(count, 8) }, (_, i) => i), async (i) => {
-        const one22 = await read([i]), rest = await read(Array.from({ length: count }, (_, j) => j).filter((j) => j !== i));
-        return one22 && rest ? [...one22, ...rest] : null;
+        const one23 = await read([i]), rest = await read(Array.from({ length: count }, (_, j) => j).filter((j) => j !== i));
+        return one23 && rest ? [...one23, ...rest] : null;
       });
       for (const parts of quoted) if (parts && total(parts) < total(best)) best = parts;
     }
@@ -25121,8 +25147,8 @@ async function quoteThroughRelay(order, postalCode, fetchImpl = fetch, secret = 
   const result = await requestRelay({ version: 1, action: "quote", basket: order, postalCode }, fetchImpl, secret);
   if ("quote" in result) {
     const receipt = Date.now(), checked = Date.parse(result.quote?.checkedAt), expires = Date.parse(result.quote?.expiresAt), duration3 = expires - checked;
-    const destination2 = order.store === "Buduj24" ? result.quote?.basis === "retailer_basket_national" && result.quote.destinationScope === "PL" && result.quote.postalCode === void 0 && result.quote.sourceUrl === "https://buduj24.pl/cart" && result.quote.cartPricing === void 0 && result.quote.materialsRoundingGrosze === void 0 && /^[a-f0-9]{64}$/.test(result.quote.evidenceSha256 ?? "") : result.quote?.postalCode === postalCode && result.quote?.destinationScope === "postal_code";
-    if (!destination2 || !Number.isSafeInteger(result.quote.costGrosze) || result.quote.costGrosze < 0 || !Number.isFinite(checked) || !Number.isFinite(expires) || expires <= receipt || checked > receipt + 5e3 || duration3 <= 0 || duration3 > 6e5) throw Error("quote_unavailable");
+    const destination3 = order.store === "Buduj24" ? result.quote?.basis === "retailer_basket_national" && result.quote.destinationScope === "PL" && result.quote.postalCode === void 0 && result.quote.sourceUrl === "https://buduj24.pl/cart" && result.quote.cartPricing === void 0 && result.quote.materialsRoundingGrosze === void 0 && /^[a-f0-9]{64}$/.test(result.quote.evidenceSha256 ?? "") : result.quote?.postalCode === postalCode && result.quote?.destinationScope === "postal_code";
+    if (!destination3 || !Number.isSafeInteger(result.quote.costGrosze) || result.quote.costGrosze < 0 || !Number.isFinite(checked) || !Number.isFinite(expires) || expires <= receipt || checked > receipt + 5e3 || duration3 <= 0 || duration3 > 6e5) throw Error("quote_unavailable");
     if ((result.quote.cartPricing !== void 0 || result.quote.materialsRoundingGrosze !== void 0) && quotedMaterialsGrosze(order, result.quote) === null) throw Error("quote_unavailable");
     if (order.store === "eTak" && (result.quote.sourceUrl !== "https://etak.eu/pl/basketedit.html" || result.quote.basis !== "retailer_basket_postcode" || !Number.isSafeInteger(result.quote.materialsRoundingGrosze) || result.quote.cartPricing !== void 0)) throw Error("quote_unavailable");
     if (checked > receipt) {
@@ -25140,7 +25166,7 @@ async function readThroughRelay(source, fetchImpl = fetch, secret = process.env.
 }
 
 // artifacts/api-server/src/lib/etak-delivery.ts
-var import_node_crypto20 = require("node:crypto");
+var import_node_crypto21 = require("node:crypto");
 
 // artifacts/api-server/src/lib/bat-product.ts
 var one4 = (items, reason) => {
@@ -25190,12 +25216,133 @@ function readBatProduct(raw, source) {
   } };
 }
 
+// artifacts/api-server/src/lib/arsen.ts
+var import_node_crypto5 = require("node:crypto");
+var one5 = (items, reason = "product_identity_not_confirmed") => {
+  if (items.length !== 1) throw Error(reason);
+  return items[0];
+};
+var attrs4 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var cls2 = (a, key) => a.class?.split(/\s+/).includes(key) ?? false;
+var section = (html, key) => one5(elements(html, (a) => cls2(a, key)));
+var cents = (value2) => {
+  if (typeof value2 !== "string" || !/^\d+$/.test(value2) || !Number.isSafeInteger(Number(value2))) throw Error("invalid_money");
+  return Number(value2);
+};
+var pln = (p) => {
+  if (p?.currency_code !== "PLN" || p.currency_minor_unit !== 2) throw Error("retailer_currency_not_confirmed");
+};
+function inspectArsenCard(raw, source) {
+  confirmArsenSource(source);
+  const main = one5(elements(clean(raw), (a2, t) => t === "article" && cls2(a2, "single-product-container") && cls2(a2, "post-" + source.productId)));
+  const summary = section(main, "single-product-container__summary");
+  if (text2(section(summary, "product_title")) !== source.name || text2(section(summary, "product-brand")) !== source.brand || text2(section(summary, "product-isbn")) !== "Nr katalogowy: " + source.ean) throw Error("product_identity_not_confirmed");
+  if (text2(section(summary, "product-stock")) !== "Dost\u0119pno\u015B\u0107: w magazynie") throw Error("retailer_out_of_stock");
+  const priceNode = one5(elements(section(summary, "price"), (_, t) => t === "bdi"), "retailer_gross_price_mismatch");
+  const visible = text2(priceNode.replace(/&#(?:122|x7a);/gi, "z").replace(/&#(?:322|x142);/gi, "\u0142")).match(/^(\d[\d\s]*(?:[.,]\d{2})?)\s*zł$/);
+  const price2 = visible ? parsePriceToGrosze(visible[1]) : null;
+  if (!price2) throw Error("retailer_gross_price_mismatch");
+  const form2 = one5(elements(summary, (a2, t) => t === "form" && cls2(a2, "cart"))), a = attrs4(form2), button = one5(elements(form2, (a2, t) => t === "button" && a2.name === "add-to-cart"));
+  if (a.action !== source.url || a.method !== "post" || attrs4(button).value !== String(source.productId) || /\sdisabled(?:\s|=|>)/i.test(button) || text2(button) !== "Dodaj do koszyka") throw Error("purchase_rules_changed");
+  const quantity = attrs4(one5(elements(form2, (a2, t) => t === "input" && a2.name === "quantity"))), stock = Number(quantity.max);
+  if (quantity.type !== "number" || quantity.min !== "1" || quantity.step !== "1" || quantity.value !== "1" || !/^\d+$/.test(quantity.max ?? "") || !Number.isSafeInteger(stock) || stock < 1 || stock > MAX_RETAIL_PACKAGES) throw Error("purchase_rules_changed");
+  const products = [...raw.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
+    const value2 = JSON.parse(m[1]);
+    return Array.isArray(value2["@graph"]) ? value2["@graph"] : [value2];
+  }).filter((p) => p["@type"] === "Product");
+  if (products.length !== 1) throw Error("product_identity_not_confirmed");
+  const product = products[0], offer = product.offers?.[0], spec = offer?.priceSpecification?.[0];
+  if (product.name !== source.name || product.gtin !== source.ean || product.sku !== source.retailerSku || product.url !== source.url || product.brand?.name !== source.brand || product.image !== ARSEN_NATIVE_IMAGE || product.offers?.length !== 1 || offer.url !== source.url || offer.availability !== "https://schema.org/InStock") throw Error("product_identity_not_confirmed");
+  if (offer.priceCurrency !== "PLN" || parsePriceToGrosze(offer.price) !== price2 || offer.priceSpecification?.length !== 1 || spec?.priceCurrency !== "PLN" || spec?.valueAddedTaxIncluded !== true || parsePriceToGrosze(spec.price) !== price2) throw Error("retailer_gross_price_mismatch");
+  return { priceGrosze: price2, maxPackages: stock };
+}
+function confirmArsenProduct(product, source, card) {
+  confirmArsenSource(source);
+  if (product?.id !== source.productId || product.name !== source.name || product.sku !== source.retailerSku || product.permalink !== source.url || product.type !== "simple" || product.variation !== "" || product.has_options !== false || product.brands?.length !== 1 || product.brands[0].name !== source.brand) throw Error("product_identity_not_confirmed");
+  if (product.is_in_stock !== true || product.is_purchasable !== true || product.is_on_backorder !== false) throw Error("retailer_out_of_stock");
+  const size = product.attributes?.filter((a) => a.taxonomy === "pa_pojemnosc");
+  if (size?.length !== 1 || size[0].terms?.length !== 1 || size[0].terms[0].name !== "9 l") throw Error("product_package_not_confirmed");
+  pln(product.prices);
+  const price2 = cents(product.prices.price);
+  if (price2 !== card.priceGrosze || cents(product.prices.regular_price) !== price2 || cents(product.prices.sale_price) !== price2 || product.on_sale !== false) throw Error("price_changed");
+  const q = product.add_to_cart;
+  if (q?.minimum !== 1 || q.multiple_of !== 1 || q.maximum !== card.maxPackages || product.images?.[0]?.src !== ARSEN_NATIVE_IMAGE) throw Error("purchase_rules_changed");
+  return { ...card, imageUrl: source.imageUrl };
+}
+async function productWithClient(source, client) {
+  const raw = await client.text(source.url), card = inspectArsenCard(raw, source), api = await client.json("/wp-json/wc/store/v1/products/" + source.productId), p = confirmArsenProduct(api, source, card);
+  return { ...p, raw, api };
+}
+async function readArsenProduct(source, fetchImpl) {
+  confirmArsenSource(source);
+  const client = new AnonymousShop(ARSEN_ORIGIN, fetchImpl, AbortSignal.timeout(15e3), 4), p = await productWithClient(source, client);
+  return { ...p, stockPackages: p.maxPackages, product: { "@type": "Product", name: source.name, brand: source.brand, gtin13: source.ean, image: p.imageUrl, offers: { "@type": "Offer", price: (p.priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } }, evidenceSha256: (0, import_node_crypto5.createHash)("sha256").update(JSON.stringify([p.raw, p.api])).digest("hex") };
+}
+var destination = (value2, postcode) => {
+  if (value2?.country !== "PL" || value2.postcode !== postcode || ["state", "city", "address_1", "address_2"].some((k) => value2[k] !== "")) throw Error("destination_not_confirmed");
+};
+function confirmArsenCart(cart, count, price2, postcode, selectedCost) {
+  if (!cart || !Array.isArray(cart.items) || cart.items.length !== 1 || cart.items_count !== count || cart.coupons?.length || cart.fees?.length || cart.errors?.length) throw Error("basket_not_confirmed");
+  const item = cart.items[0], source = ARSEN_DULUX;
+  if (item.id !== source.productId || item.name !== source.name || item.sku !== source.retailerSku || item.quantity !== count || !/^\w{32}$/.test(item.key ?? "") || item.variation?.length || item.show_backorder_badge === true) throw Error("basket_not_confirmed");
+  pln(item.prices);
+  pln(item.totals);
+  if (cents(item.prices.price) !== price2 || cents(item.prices.regular_price) !== price2 || cents(item.prices.sale_price) !== price2 || cents(item.totals.line_total) + cents(item.totals.line_total_tax) !== count * price2 || cents(item.totals.line_subtotal) + cents(item.totals.line_subtotal_tax) !== count * price2) throw Error("price_changed");
+  const q = item.quantity_limits;
+  if (q?.minimum !== 1 || q.multiple_of !== 1 || q.editable !== true || !Number.isSafeInteger(q.maximum) || q.maximum < count) throw Error("insufficient_stock");
+  const totals = cart.totals;
+  pln(totals);
+  if (cents(totals.total_items) + cents(totals.total_items_tax) !== count * price2 || ["total_fees", "total_fees_tax", "total_discount", "total_discount_tax"].some((k) => cents(totals[k]) !== 0)) throw Error("basket_not_confirmed");
+  const shipping = cents(totals.total_shipping) + cents(totals.total_shipping_tax);
+  if (cents(totals.total_price) !== count * price2 + shipping || selectedCost !== void 0 && shipping !== selectedCost) throw Error("basket_not_confirmed");
+  if (postcode) destination(cart.shipping_address, postcode);
+  if (!cart.payment_methods?.includes("bacs")) throw Error("no_prepaid_payment");
+}
+function courier(cart, postcode, selected = false) {
+  if (cart.needs_shipping !== true || cart.has_calculated_shipping !== true || !Array.isArray(cart.shipping_rates) || cart.shipping_rates.length !== 1) throw Error("no_home_delivery");
+  const group = cart.shipping_rates[0];
+  if (group.package_id !== 0) throw Error("no_home_delivery");
+  destination(group.destination, postcode);
+  if (!Array.isArray(group.items) || group.items.length !== 1 || group.items[0].key !== cart.items[0].key || group.items[0].name !== cart.items[0].name || group.items[0].quantity !== cart.items[0].quantity) throw Error("basket_not_confirmed");
+  const rates2 = group.shipping_rates;
+  if (!Array.isArray(rates2)) throw Error("no_home_delivery");
+  const matching = rates2.filter((r) => r.rate_id === ARSEN_COURIER && r.method_id === "flexible_shipping_single" && r.instance_id === 7 && ["Kurier", "Kurier (Bezp\u0142atnie)"].includes(r.name));
+  if (matching.length !== 1) throw Error("no_home_delivery");
+  const rate = matching[0];
+  pln(rate);
+  const cost = cents(rate.price) + cents(rate.taxes);
+  if (cost === 0 !== (rate.name === "Kurier (Bezp\u0142atnie)") || selected && (rates2.filter((r) => r.selected === true).length !== 1 || rate.selected !== true)) throw Error("no_home_delivery");
+  return { rate, cost };
+}
+async function quoteArsen(order, postalCode, fetchImpl) {
+  const source = ARSEN_DULUX, line2 = order.lines[0], pack = line2?.packages?.[0];
+  if (order.store !== "Arsen" || !/^\d{2}-\d{3}$/.test(postalCode) || order.lines.length !== 1 || line2.packages.length !== 1 || line2.product.id !== "remont-" + source.ean || line2.unit !== source.unit || pack.offerId !== source.id || pack.store !== source.store || pack.url !== source.url || pack.packageSize !== 9 || !Number.isSafeInteger(pack.count) || pack.count < 1 || pack.count > MAX_RETAIL_PACKAGES || !Number.isSafeInteger(pack.unitPriceGrosze) || pack.unitPriceGrosze < 1 || pack.lineCostGrosze !== pack.count * pack.unitPriceGrosze || order.materialsGrosze !== pack.lineCostGrosze) throw Error("invalid_basket");
+  const client = new AnonymousShop(ARSEN_ORIGIN, fetchImpl, AbortSignal.timeout(2e4), 10), p = await productWithClient(source, client);
+  if (p.priceGrosze !== pack.unitPriceGrosze) throw Error("price_changed");
+  if (p.maxPackages < pack.count) throw Error("insufficient_stock");
+  const empty = await client.cartJson("/wp-json/wc/store/v1/cart");
+  if (!Array.isArray(empty.items) || empty.items.length || empty.items_count !== 0) throw Error("basket_not_confirmed");
+  const added = await client.cartJson("/wp-json/wc/store/v1/cart/add-item", { id: source.productId, quantity: pack.count });
+  confirmArsenCart(added, pack.count, p.priceGrosze);
+  const located = await client.cartJson("/wp-json/wc/store/v1/cart/update-customer", { shipping_address: { country: "PL", postcode: postalCode } });
+  confirmArsenCart(located, pack.count, p.priceGrosze, postalCode);
+  const chosen = courier(located, postalCode);
+  const selected = await client.cartJson("/wp-json/wc/store/v1/cart/select-shipping-rate", { package_id: 0, rate_id: ARSEN_COURIER });
+  const final = await client.cartJson("/wp-json/wc/store/v1/cart");
+  for (const state2 of [selected, final]) {
+    confirmArsenCart(state2, pack.count, p.priceGrosze, postalCode, chosen.cost);
+    if (courier(state2, postalCode, true).cost !== chosen.cost) throw Error("basket_not_confirmed");
+  }
+  const now = /* @__PURE__ */ new Date();
+  return { quote: { costGrosze: chosen.cost, carrier: chosen.rate.name, payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ARSEN_ORIGIN + "/koszyk/", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto5.createHash)("sha256").update(JSON.stringify([p.raw, p.api, added, located, selected, final])).digest("hex") } };
+}
+
 // artifacts/api-server/src/lib/elmas-product.ts
-var one5 = (rows, reason = "product_identity_ambiguous") => {
+var one6 = (rows, reason = "product_identity_ambiguous") => {
   if (rows.length !== 1) throw Error(reason);
   return rows[0];
 };
-var cls2 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
+var cls3 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
 var money2 = (value2) => {
   if (typeof value2 !== "number" || !Number.isFinite(value2)) throw Error("retailer_gross_price_mismatch");
   const amount8 = parsePriceToGrosze(String(value2));
@@ -25207,7 +25354,7 @@ function readElmasNativeCard(p, source) {
   if (p?._id !== source.retailerSku || p.name !== source.name || p.url !== new URL(source.url).pathname || p.manufacturer?.name !== source.brand || p.mainCategory?.name !== item.mainCategory || p.preorder !== false || p.personalization?.length !== 0 || (p.components?.length ?? 0) !== 0 || p.type !== void 0 && p.type !== "normal") throw Error("product_identity_not_confirmed");
   if ([p.gtin13, p.gtin, p.ean].some((code) => code !== void 0 && code !== source.ean)) throw Error("product_ean_not_confirmed");
   if (!Array.isArray(p.variants)) throw Error("purchase_rules_changed");
-  const v = one5(p.variants);
+  const v = one6(p.variants);
   if (v.hash !== ELMAS_VARIANT || v.weight !== item.weight || (p.price?.pricedUnit ?? 1) !== 1 || (p.price?.quantityFactor ?? 1) !== 1 || p.price?.unit !== void 0 && !["szt", "szt."].includes(p.price.unit)) throw Error("retailer_unit_not_confirmed");
   if (!Number.isSafeInteger(v.count) || !Number.isSafeInteger(v.locked) || v.locked < 0 || v.count - v.locked < 1) throw Error("retailer_out_of_stock");
   if (p.price?.currency !== "PLN" || p.price?.vat !== 23) throw Error("retailer_gross_price_mismatch");
@@ -25220,18 +25367,18 @@ function readElmasNativeCard(p, source) {
 }
 function readElmasProduct(raw, source) {
   const item = confirmElmasSource(source);
-  const state2 = JSON.parse(one5([...raw.matchAll(/<script>__state__=\s*([\s\S]*?)<\/script>/g)]).at(1).trim().replace(/;$/, "")), p = state2.product;
+  const state2 = JSON.parse(one6([...raw.matchAll(/<script>__state__=\s*([\s\S]*?)<\/script>/g)]).at(1).trim().replace(/;$/, "")), p = state2.product;
   const { priceGrosze, nettoGrosze, maxPackages, imageUrl } = readElmasNativeCard(p, source);
-  const html = clean(raw), primary = one5(elements(html, (a) => cls2(a, "product-conf") && a["data-p-id"] === source.retailerSku)), name = text2(one5(elements(primary, (_a, t) => t === "h1"))), code = text2(one5(elements(primary, (a) => cls2(a, "code"))));
-  if (name !== source.name || code !== "Kod produktu: " + source.ean || text2(one5(elements(primary, (a) => cls2(a, "producer")))) !== "Producent: " + source.brand) throw Error("product_ean_not_confirmed");
-  const description = one5(elements(html, (a) => cls2(a, "product-description"))), descriptionText = text2(description.replace(/<\/?(?:b|strong|em|i|span)\b[^>]*>/gi, ""));
+  const html = clean(raw), primary = one6(elements(html, (a) => cls3(a, "product-conf") && a["data-p-id"] === source.retailerSku)), name = text2(one6(elements(primary, (_a, t) => t === "h1"))), code = text2(one6(elements(primary, (a) => cls3(a, "code"))));
+  if (name !== source.name || code !== "Kod produktu: " + source.ean || text2(one6(elements(primary, (a) => cls3(a, "producer")))) !== "Producent: " + source.brand) throw Error("product_ean_not_confirmed");
+  const description = one6(elements(html, (a) => cls3(a, "product-description"))), descriptionText = text2(description.replace(/<\/?(?:b|strong|em|i|span)\b[^>]*>/gi, ""));
   if (!item.packageChecks.every((check2) => check2.test(descriptionText))) throw Error("product_package_not_confirmed");
-  const regular = text2(one5(elements(primary, (a) => cls2(a, "regular"))));
+  const regular = text2(one6(elements(primary, (a) => cls3(a, "regular"))));
   if (!/^\d+\.\d{2} PLN$/.test(regular) || parsePriceToGrosze(regular.replace(" PLN", "")) !== priceGrosze) throw Error("retailer_gross_price_mismatch");
   const products = [...raw.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
     const x = JSON.parse(m[1]);
     return Array.isArray(x["@graph"]) ? x["@graph"] : [x];
-  }).filter((x) => x["@type"] === "Product"), schema = one5(products);
+  }).filter((x) => x["@type"] === "Product"), schema = one6(products);
   if (schema.name !== p.name || schema.mpn !== void 0 && schema.mpn !== source.retailerSku || schema.brand?.name !== source.brand || schema.offers?.url !== source.url || schema.offers?.priceCurrency !== "PLN" || schema.offers?.availability !== "InStock" || money2(schema.offers.price) !== priceGrosze || [schema.gtin13, schema.gtin, schema.ean].some((code2) => code2 !== void 0 && code2 !== source.ean)) throw Error("product_identity_not_confirmed");
   if (schema.image !== imageUrl) throw Error("product_image_not_confirmed");
   return { priceGrosze, nettoGrosze, maxPackages, imageUrl, product: { "@type": "Product", name: item.catalogueName, brand: source.brand, gtin13: source.ean, image: imageUrl, description: item.description, offers: { "@type": "Offer", url: source.url, price: (priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock" } } };
@@ -25294,16 +25441,16 @@ function readEtakCard(html, source) {
 }
 
 // artifacts/api-server/src/lib/dekorator.ts
-var import_node_crypto5 = require("node:crypto");
+var import_node_crypto6 = require("node:crypto");
 var origin = "https://dekoratormarket.pl";
 var sourceId2 = "dekorator-arbiton-secura-thermo-6m2";
-var one6 = (values, reason = "basket_not_confirmed") => {
+var one7 = (values, reason = "basket_not_confirmed") => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
-var attrs4 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var cls3 = (a, n) => a.class?.split(/\s+/).includes(n) ?? false;
-var element = (html, id) => one6(elements(html, (a) => a.id === id));
+var attrs5 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var cls4 = (a, n) => a.class?.split(/\s+/).includes(n) ?? false;
+var element = (html, id) => one7(elements(html, (a) => a.id === id));
 var has = (html, name) => new RegExp("\\s" + name + "(?:\\s|=|>)").test(html.match(/^<[^>]+>/)?.[0] ?? "");
 var amount = (html) => {
   const text6 = text2(html).replace(/\u00a0/g, " "), m = text6.match(/^([\d ]+),(\d{2}) zł$/);
@@ -25319,37 +25466,37 @@ function reviewed(source) {
 function readDekoratorProduct(raw, source) {
   reviewed(source);
   const html = clean(raw), product = element(html, "RamkaProduktu");
-  if (attrs4(product).itemtype !== "https://schema.org/Product") throw Error("product_identity_not_confirmed");
+  if (attrs5(product).itemtype !== "https://schema.org/Product") throw Error("product_identity_not_confirmed");
   const prop = (scope, name2) => {
-    const node = one6(elements(scope, (a) => a.itemprop === name2));
-    return attrs4(node).content ?? text2(node);
+    const node = one7(elements(scope, (a) => a.itemprop === name2));
+    return attrs5(node).content ?? text2(node);
   };
-  const name = text2(one6(elements(product, (_a, t) => t === "h1"))), ean = prop(element(product, "KodEan"), "gtin13");
-  const brand = prop(one6(elements(product, (a) => a.itemprop === "brand")), "name");
+  const name = text2(one7(elements(product, (_a, t) => t === "h1"))), ean = prop(element(product, "KodEan"), "gtin13");
+  const brand = prop(one7(elements(product, (a) => a.itemprop === "brand")), "name");
   if (name !== source.name || ean !== source.ean || brand !== "ARBITON" || prop(product, "productID") !== "1367") throw Error("product_identity_not_confirmed");
   if (text2(element(product, "Dostepnosc")) !== "Dost\u0119pno\u015B\u0107: Dost\u0119pny") throw Error("retailer_out_of_stock");
   const coverage = elements(product, (_a, t) => t === "tr").filter((n) => text2(n).startsWith("Ilo\u015B\u0107 m2 w opakowaniu "));
-  if (text2(one6(coverage)) !== "Ilo\u015B\u0107 m2 w opakowaniu 6,00") throw Error("product_package_not_confirmed");
-  const offer = one6(elements(product, (a) => a.itemprop === "offers"));
-  if (attrs4(offer).itemtype !== "https://schema.org/Offer" || prop(offer, "priceCurrency") !== "PLN" || prop(offer, "url") !== source.url || prop(offer, "availability") !== "https://schema.org/InStock") throw Error("retailer_out_of_stock");
-  const price2 = one6(elements(offer, (a) => a.itemprop === "price")), gross3 = amount(price2), declared = attrs4(price2).content;
+  if (text2(one7(coverage)) !== "Ilo\u015B\u0107 m2 w opakowaniu 6,00") throw Error("product_package_not_confirmed");
+  const offer = one7(elements(product, (a) => a.itemprop === "offers"));
+  if (attrs5(offer).itemtype !== "https://schema.org/Offer" || prop(offer, "priceCurrency") !== "PLN" || prop(offer, "url") !== source.url || prop(offer, "availability") !== "https://schema.org/InStock") throw Error("retailer_out_of_stock");
+  const price2 = one7(elements(offer, (a) => a.itemprop === "price")), gross3 = amount(price2), declared = attrs5(price2).content;
   if (!/^\d+\.\d{2}$/.test(declared ?? "") || Math.round(Number(declared) * 100) !== gross3 || text2(element(product, "CenaGlownaProduktuBrutto")) !== "Cena: " + text2(price2) + " / szt.") throw Error("retailer_gross_price_mismatch");
-  const meta2 = (name2) => attrs4(one6(elements(html, (a, t) => t === "meta" && a.property === name2))).content;
+  const meta2 = (name2) => attrs5(one7(elements(html, (a, t) => t === "meta" && a.property === name2))).content;
   if (meta2("product:price:currency") !== "PLN" || meta2("product:retailer_item_id") !== "1367" || meta2("product:availability") !== "in stock" || meta2("og:url") !== source.url || meta2("product:price:amount") !== declared) throw Error("product_identity_not_confirmed");
   const image = meta2("og:image");
   if (image !== origin + "/images/securathermominia.png") throw Error("product_identity_not_confirmed");
-  const quantity = attrs4(one6(elements(element(product, "FormKartaProduktu"), (a, t) => t === "input" && a.name === "ilosc")));
+  const quantity = attrs5(one7(elements(element(product, "FormKartaProduktu"), (a, t) => t === "input" && a.name === "ilosc")));
   if (!/^ilosc_\d+_1367$/.test(quantity.id ?? "") || quantity.min !== "1" || quantity.step !== "1" || quantity.value !== "1") throw Error("purchase_rules_changed");
-  const variant = attrs4(element(product, "InputWybraneCechy_" + quantity.id.replace("ilosc_", "")));
+  const variant = attrs5(element(product, "InputWybraneCechy_" + quantity.id.replace("ilosc_", "")));
   if (variant.value !== "") throw Error("purchase_rules_changed");
   return { "@type": "Product", name, brand, gtin13: ean, image, offers: { "@type": "Offer", price: declared, priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } };
 }
 function confirmDekoratorSummary(html, materials) {
-  const rows = elements(clean(html), (a) => cls3(a, "ListaTblPodsumowania"));
+  const rows = elements(clean(html), (a) => cls4(a, "ListaTblPodsumowania"));
   if (rows.length !== 3) throw Error("basket_not_confirmed");
   const read = (i, label, priceClass) => {
-    const row = rows[i], values = elements(row, (a) => cls3(a, priceClass));
-    const price2 = amount(one6(values));
+    const row = rows[i], values = elements(row, (a) => cls4(a, priceClass));
+    const price2 = amount(one7(values));
     if (text2(row) !== label + " " + text2(values[0])) throw Error("basket_not_confirmed");
     return price2;
   };
@@ -25360,27 +25507,27 @@ function confirmDekoratorSummary(html, materials) {
 }
 function confirmDekoratorCart(raw, count, packPrice) {
   const html = clean(raw), cart = element(html, "TrescKoszyka"), source = RETAIL_SOURCES.find((s) => s.id === sourceId2);
-  const table = one6(elements(cart, (a, t) => t === "table" && cls3(a, "Koszyk"))), rows = elements(table, (_a, t) => t === "tr").filter((n) => elements(n, (a, t) => t === "input" && cls3(a, "InputPrzeliczKoszyk")).length);
-  const row = one6(rows), input2 = attrs4(one6(elements(row, (a, t) => t === "input" && cls3(a, "InputPrzeliczKoszyk"))));
+  const table = one7(elements(cart, (a, t) => t === "table" && cls4(a, "Koszyk"))), rows = elements(table, (_a, t) => t === "tr").filter((n) => elements(n, (a, t) => t === "input" && cls4(a, "InputPrzeliczKoszyk")).length);
+  const row = one7(rows), input2 = attrs5(one7(elements(row, (a, t) => t === "input" && cls4(a, "InputPrzeliczKoszyk"))));
   if (!/^ilosc_\d+_1367$/.test(input2.id ?? "") || Number(input2.value) !== count || input2.min !== "1" || input2.step !== "1") throw Error("basket_not_confirmed");
-  if (elements(table, (a, t) => t === "input" && cls3(a, "InputPrzeliczKoszyk")).length !== 1) throw Error("basket_not_confirmed");
-  const link = one6(elements(one6(elements(row, (_a, t) => t === "h3")), (_a, t) => t === "a"));
-  if (attrs4(link).href !== source.url || text2(link) !== source.name) throw Error("basket_not_confirmed");
-  const prices = elements(row, (a) => cls3(a, "CenaAktualna"));
+  if (elements(table, (a, t) => t === "input" && cls4(a, "InputPrzeliczKoszyk")).length !== 1) throw Error("basket_not_confirmed");
+  const link = one7(elements(one7(elements(row, (_a, t) => t === "h3")), (_a, t) => t === "a"));
+  if (attrs5(link).href !== source.url || text2(link) !== source.name) throw Error("basket_not_confirmed");
+  const prices = elements(row, (a) => cls4(a, "CenaAktualna"));
   if (prices.length !== 2 || amount(prices[0]) !== packPrice || amount(prices[1]) !== packPrice * count) throw Error("price_changed");
-  if (amount(one6(elements(table, (a) => cls3(a, "Suma")))) !== packPrice * count) throw Error("basket_not_confirmed");
+  if (amount(one7(elements(table, (a) => cls4(a, "Suma")))) !== packPrice * count) throw Error("basket_not_confirmed");
   const country2 = element(cart, "kraj_dostawy"), countries = elements(country2, (_a, t) => t === "option").filter((n) => has(n, "selected"));
-  if (attrs4(one6(countries)).value !== "PL" || text2(countries[0]) !== "Polska") throw Error("no_home_delivery");
+  if (attrs5(one7(countries)).value !== "PL" || text2(countries[0]) !== "Polska") throw Error("no_home_delivery");
   const checked = (name) => {
-    const node = one6(elements(cart, (a, t) => t === "input" && a.type === "radio" && a.name === name).filter((n) => has(n, "checked")), "no_home_delivery");
+    const node = one7(elements(cart, (a, t) => t === "input" && a.type === "radio" && a.name === name).filter((n) => has(n, "checked")), "no_home_delivery");
     if (has(node, "disabled")) throw Error("no_home_delivery");
-    return attrs4(node);
+    return attrs5(node);
   };
   const shipping = checked("rodzaj_wysylki"), payment = checked("rodzaj_platnosci");
   if (shipping.id !== "rodzaj_wysylki_1" || shipping.value !== "1" || shipping.wysylka !== "wysylka_standard" || payment.id !== "rodzaj_platnosci_1" || payment.value !== "1" || payment.wysylka !== "platnosc_przelew") throw Error("no_home_delivery");
   for (const [id, label] of [[shipping.id, "Kurier PODK\u0141ADY I LISTWY"], [payment.id, "Przelew bankowy"]]) {
-    const node = one6(elements(cart, (a, t) => t === "label" && a.for === id));
-    if (attrs4(node)["aria-label"] !== label || text2(one6(elements(node, (a) => cls3(a, "RodzajNazwa")))) !== label) throw Error("no_home_delivery");
+    const node = one7(elements(cart, (a, t) => t === "label" && a.for === id));
+    if (attrs5(node)["aria-label"] !== label || text2(one7(elements(node, (a) => cls4(a, "RodzajNazwa")))) !== label) throw Error("no_home_delivery");
   }
   if (elements(cart, (a, t) => t === "input" && a.type === "checkbox").some((n) => has(n, "checked"))) throw Error("basket_not_confirmed");
   const cost = confirmDekoratorSummary(element(cart, "podsumowanie_zamowienia"), packPrice * count), rate = text2(element(element(cart, "rodzaj_wysylki"), "CenaWysylki1"));
@@ -25414,20 +25561,20 @@ async function quoteDekorator(order, fetchImpl) {
   const cart = await client.text("/koszyk.html"), costGrosze = confirmDekoratorCart(cart, pack.count, pack.unitPriceGrosze);
   if (confirmDekoratorSummary(shipment.podsumowanie, order.materialsGrosze) !== costGrosze || confirmDekoratorSummary(payment.podsumowanie, order.materialsGrosze) !== costGrosze) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze, carrier: "Kurier PODK\u0141ADY I LISTWY", payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin + "/koszyk.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto5.createHash)("sha256").update(raw + cart + JSON.stringify([check2, shipment, payment])).digest("hex") } };
+  return { quote: { costGrosze, carrier: "Kurier PODK\u0141ADY I LISTWY", payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin + "/koszyk.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto6.createHash)("sha256").update(raw + cart + JSON.stringify([check2, shipment, payment])).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/alnar.ts
-var import_node_crypto6 = require("node:crypto");
+var import_node_crypto7 = require("node:crypto");
 var origin2 = "https://alnar.pl";
 var sourceId3 = ALNAR_SOURCE.id;
-var one7 = (values, reason = "basket_not_confirmed") => {
+var one8 = (values, reason = "basket_not_confirmed") => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
-var attrs5 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var cls4 = (a, n) => a.class?.split(/\s+/).includes(n) ?? false;
-var element2 = (html, id) => one7(elements(html, (a) => a.id === id));
+var attrs6 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var cls5 = (a, n) => a.class?.split(/\s+/).includes(n) ?? false;
+var element2 = (html, id) => one8(elements(html, (a) => a.id === id));
 var has2 = (html, name) => new RegExp("\\s" + name + "(?:\\s|=|>)").test(html.match(/^<[^>]+>/)?.[0] ?? "");
 var amount2 = (html) => {
   const text6 = text2(html).replace(/\u00a0/g, " "), m = text6.match(/^([\d ]+),(\d{2}) zł$/);
@@ -25439,59 +25586,59 @@ var amount2 = (html) => {
 function readAlnarProduct(raw, source) {
   confirmAlnarSource(source);
   const html = clean(raw), product = element2(html, "RamkaProduktu");
-  if (attrs5(product).itemtype !== "https://schema.org/Product") throw Error("product_identity_not_confirmed");
+  if (attrs6(product).itemtype !== "https://schema.org/Product") throw Error("product_identity_not_confirmed");
   const prop = (scope, name2) => {
-    const node = one7(elements(scope, (a) => a.itemprop === name2));
-    return attrs5(node).content ?? text2(node);
+    const node = one8(elements(scope, (a) => a.itemprop === name2));
+    return attrs6(node).content ?? text2(node);
   };
-  const name = text2(one7(elements(product, (_a, t) => t === "h1"))), ean = prop(element2(product, "KodEan"), "gtin13");
-  const brand = prop(one7(elements(product, (a) => a.itemprop === "brand")), "name");
+  const name = text2(one8(elements(product, (_a, t) => t === "h1"))), ean = prop(element2(product, "KodEan"), "gtin13");
+  const brand = prop(one8(elements(product, (a) => a.itemprop === "brand")), "name");
   if (name !== source.name || ean !== source.ean || brand !== "WOLFCRAFT" || prop(product, "mpn") !== "WF6931000" || prop(product, "productID") !== "6949") throw Error("product_identity_not_confirmed");
   if (text2(element2(product, "Dostepnosc")) !== "Dost\u0119pno\u015B\u0107: Dost\u0119pny") throw Error("retailer_out_of_stock");
-  const offer = one7(elements(product, (a) => a.itemprop === "offers"));
-  if (attrs5(offer).itemtype !== "https://schema.org/Offer" || prop(offer, "priceCurrency") !== "PLN" || prop(offer, "url") !== source.url || prop(offer, "availability") !== "https://schema.org/InStock") throw Error("retailer_out_of_stock");
-  const price2 = one7(elements(offer, (a) => a.itemprop === "price")), gross3 = amount2(price2), declared = attrs5(price2).content;
+  const offer = one8(elements(product, (a) => a.itemprop === "offers"));
+  if (attrs6(offer).itemtype !== "https://schema.org/Offer" || prop(offer, "priceCurrency") !== "PLN" || prop(offer, "url") !== source.url || prop(offer, "availability") !== "https://schema.org/InStock") throw Error("retailer_out_of_stock");
+  const price2 = one8(elements(offer, (a) => a.itemprop === "price")), gross3 = amount2(price2), declared = attrs6(price2).content;
   if (!/^\d+\.\d{2}$/.test(declared ?? "") || Math.round(Number(declared) * 100) !== gross3 || text2(element2(product, "CenaGlownaProduktuBrutto")) !== "Cena brutto: " + text2(price2)) throw Error("retailer_gross_price_mismatch");
-  const meta2 = (name2) => attrs5(one7(elements(html, (a, t) => t === "meta" && a.property === name2))).content;
+  const meta2 = (name2) => attrs6(one8(elements(html, (a, t) => t === "meta" && a.property === name2))).content;
   if (meta2("product:price:currency") !== "PLN" || meta2("product:retailer_item_id") !== "6949" || meta2("product:availability") !== "in stock" || meta2("og:url") !== source.url || meta2("product:price:amount") !== declared) throw Error("product_identity_not_confirmed");
   const image = meta2("og:image");
   if (image !== ALNAR_SOURCE.imageUrl) throw Error("product_identity_not_confirmed");
   const deposit = element2(product, "CenaKaucja");
-  if ((attrs5(deposit).style ?? "").replace(/\s/g, "") !== "display:none" || text2(deposit) !== "+ kaucja") throw Error("purchase_rules_changed");
-  const quantity = attrs5(one7(elements(element2(product, "FormKartaProduktu"), (a, t) => t === "input" && a.name === "ilosc")));
+  if ((attrs6(deposit).style ?? "").replace(/\s/g, "") !== "display:none" || text2(deposit) !== "+ kaucja") throw Error("purchase_rules_changed");
+  const quantity = attrs6(one8(elements(element2(product, "FormKartaProduktu"), (a, t) => t === "input" && a.name === "ilosc")));
   if (!/^ilosc_\d+_6949$/.test(quantity.id ?? "") || quantity.min !== "1" || quantity.step !== "1" || quantity.value !== "1") throw Error("purchase_rules_changed");
-  const variant = attrs5(element2(product, "InputWybraneCechy_" + quantity.id.replace("ilosc_", "")));
+  const variant = attrs6(element2(product, "InputWybraneCechy_" + quantity.id.replace("ilosc_", "")));
   if (variant.value !== "") throw Error("purchase_rules_changed");
   return { "@type": "Product", name, brand, mpn: "WF6931000", gtin13: ean, image, offers: { "@type": "Offer", price: declared, priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } };
 }
 function confirmAlnarCart(raw, count, packPrice) {
   const html = clean(raw), cart = element2(html, "TrescKoszyka"), source = ALNAR_SOURCE;
-  const table = one7(elements(cart, (a, t) => t === "table" && cls4(a, "Koszyk"))), rows = elements(table, (_a, t) => t === "tr").filter((n) => elements(n, (a, t) => t === "input" && cls4(a, "InputPrzeliczKoszyk")).length);
-  const row = one7(rows), input2 = attrs5(one7(elements(row, (a, t) => t === "input" && cls4(a, "InputPrzeliczKoszyk"))));
+  const table = one8(elements(cart, (a, t) => t === "table" && cls5(a, "Koszyk"))), rows = elements(table, (_a, t) => t === "tr").filter((n) => elements(n, (a, t) => t === "input" && cls5(a, "InputPrzeliczKoszyk")).length);
+  const row = one8(rows), input2 = attrs6(one8(elements(row, (a, t) => t === "input" && cls5(a, "InputPrzeliczKoszyk"))));
   if (!/^ilosc_\d+_6949$/.test(input2.id ?? "") || Number(input2.value) !== count || input2.min !== "1" || input2.step !== "1") throw Error("basket_not_confirmed");
-  if (elements(table, (a, t) => t === "input" && cls4(a, "InputPrzeliczKoszyk")).length !== 1) throw Error("basket_not_confirmed");
-  const link = one7(elements(one7(elements(row, (_a, t) => t === "h3")), (_a, t) => t === "a"));
-  if (attrs5(link).href !== source.url || text2(link) !== source.name) throw Error("basket_not_confirmed");
+  if (elements(table, (a, t) => t === "input" && cls5(a, "InputPrzeliczKoszyk")).length !== 1) throw Error("basket_not_confirmed");
+  const link = one8(elements(one8(elements(row, (_a, t) => t === "h3")), (_a, t) => t === "a"));
+  if (attrs6(link).href !== source.url || text2(link) !== source.name) throw Error("basket_not_confirmed");
   const grossAmount = (scope) => {
-    const gross3 = one7(elements(scope, (a) => cls4(a, "Brutto"))), label = one7(elements(gross3, (_a, t) => t === "small"));
+    const gross3 = one8(elements(scope, (a) => cls5(a, "Brutto"))), label = one8(elements(gross3, (_a, t) => t === "small"));
     if (text2(label) !== "brutto" || !text2(gross3).endsWith(" brutto")) throw Error("retailer_gross_price_mismatch");
     return amount2(text2(gross3).slice(0, -7));
   };
-  const prices = elements(row, (a) => cls4(a, "Cena"));
+  const prices = elements(row, (a) => cls5(a, "Cena"));
   if (prices.length !== 2 || grossAmount(prices[0]) !== packPrice || grossAmount(prices[1]) !== packPrice * count) throw Error("price_changed");
-  if (grossAmount(one7(elements(table, (a) => cls4(a, "Suma")))) !== packPrice * count) throw Error("basket_not_confirmed");
+  if (grossAmount(one8(elements(table, (a) => cls5(a, "Suma")))) !== packPrice * count) throw Error("basket_not_confirmed");
   const country2 = element2(cart, "kraj_dostawy"), countries = elements(country2, (_a, t) => t === "option").filter((n) => has2(n, "selected"));
-  if (attrs5(one7(countries)).value !== "PL" || text2(countries[0]) !== "Polska") throw Error("no_home_delivery");
+  if (attrs6(one8(countries)).value !== "PL" || text2(countries[0]) !== "Polska") throw Error("no_home_delivery");
   const checked = (name) => {
-    const node = one7(elements(cart, (a, t) => t === "input" && a.type === "radio" && a.name === name).filter((n) => has2(n, "checked")), "no_home_delivery");
+    const node = one8(elements(cart, (a, t) => t === "input" && a.type === "radio" && a.name === name).filter((n) => has2(n, "checked")), "no_home_delivery");
     if (has2(node, "disabled")) throw Error("no_home_delivery");
-    return attrs5(node);
+    return attrs6(node);
   };
   const shipping = checked("rodzaj_wysylki"), payment = checked("rodzaj_platnosci");
   if (shipping.id !== "rodzaj_wysylki_14" || shipping.value !== "14" || shipping.wysylka !== "wysylka_standard" || payment.id !== "rodzaj_platnosci_1" || payment.value !== "1" || payment.wysylka !== "platnosc_przelew") throw Error("no_home_delivery");
   for (const [id, label] of [[shipping.id, "Kurier po przedp\u0142acie"], [payment.id, "Przelew bankowy"]]) {
-    const node = one7(elements(cart, (a, t) => t === "label" && a.for === id));
-    if (attrs5(node)["aria-label"] !== label || text2(one7(elements(node, (a) => cls4(a, "RodzajNazwa")))) !== label) throw Error("no_home_delivery");
+    const node = one8(elements(cart, (a, t) => t === "label" && a.for === id));
+    if (attrs6(node)["aria-label"] !== label || text2(one8(elements(node, (a) => cls5(a, "RodzajNazwa")))) !== label) throw Error("no_home_delivery");
   }
   if (elements(cart, (a, t) => t === "input" && a.type === "checkbox").some((n) => has2(n, "checked"))) throw Error("basket_not_confirmed");
   const cost = confirmDekoratorSummary(element2(cart, "podsumowanie_zamowienia"), packPrice * count), rate = text2(element2(element2(cart, "rodzaj_wysylki"), "CenaWysylki14"));
@@ -25530,49 +25677,49 @@ async function quoteAlnar(order, fetchImpl) {
     if (text2(shipment.wysylka_free) !== "Zam\xF3wienia powy\u017Cej 299,00 z\u0142 s\u0105 wysy\u0142ane na nasz koszt na terenie Polski. Do darmowej wysy\u0142ki brakuje Ci: " + remaining + " z\u0142") throw Error("purchase_rules_changed");
   } else if (text2(shipment.wysylka_free) !== "") throw Error("purchase_rules_changed");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze, carrier: "Kurier po przedp\u0142acie", payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin2 + "/koszyk.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto6.createHash)("sha256").update(raw + cart + JSON.stringify([check2, shipment, payment])).digest("hex") } };
+  return { quote: { costGrosze, carrier: "Kurier po przedp\u0142acie", payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin2 + "/koszyk.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto7.createHash)("sha256").update(raw + cart + JSON.stringify([check2, shipment, payment])).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/fugi.ts
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var ORIGIN2 = "https://fugi.pl";
-var one8 = (values, reason = "basket_not_confirmed") => {
+var one9 = (values, reason = "basket_not_confirmed") => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
-var attrs6 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var cls5 = (a, key) => a.class?.split(/\s+/).includes(key) ?? false;
-var cents = (s) => {
+var attrs7 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var cls6 = (a, key) => a.class?.split(/\s+/).includes(key) ?? false;
+var cents2 = (s) => {
   if (typeof s !== "string" || !/^\d+$/.test(s) || !Number.isSafeInteger(Number(s))) throw Error("invalid_money");
   return Number(s);
 };
-var pln = (p) => {
+var pln2 = (p) => {
   if (p?.currency_code !== "PLN" || p.currency_minor_unit !== 2) throw Error("retailer_currency_not_confirmed");
 };
 var gross = (t) => {
-  pln(t);
-  return cents(t.line_total) + cents(t.line_total_tax);
+  pln2(t);
+  return cents2(t.line_total) + cents2(t.line_total_tax);
 };
 var COURIERS = { "flexible_shipping_single:15": "Kurier GLS &#8211; przedp\u0142ata", "flexible_shipping_single:22": "Kurier Inpost &#8211; przedp\u0142ata" };
 function inspectFugiCard(raw, source) {
   confirmFugiSource(source);
-  const main = one8(elements(clean(raw), (a) => a.id === "product-" + source.productId), "product_identity_not_confirmed");
-  const summary = one8(elements(main, (a) => cls5(a, "summary") && cls5(a, "entry-summary")), "product_identity_not_confirmed");
-  if (text2(one8(elements(summary, (a) => cls5(a, "product_title")))) !== source.name) throw Error("product_identity_not_confirmed");
-  const meta2 = one8(elements(summary, (a) => cls5(a, "product_meta")), "product_identity_not_confirmed");
-  if (text2(one8(elements(meta2, (a) => cls5(a, "sku")))) !== source.retailerSku) throw Error("product_identity_not_confirmed");
+  const main = one9(elements(clean(raw), (a) => a.id === "product-" + source.productId), "product_identity_not_confirmed");
+  const summary = one9(elements(main, (a) => cls6(a, "summary") && cls6(a, "entry-summary")), "product_identity_not_confirmed");
+  if (text2(one9(elements(summary, (a) => cls6(a, "product_title")))) !== source.name) throw Error("product_identity_not_confirmed");
+  const meta2 = one9(elements(summary, (a) => cls6(a, "product_meta")), "product_identity_not_confirmed");
+  if (text2(one9(elements(meta2, (a) => cls6(a, "sku")))) !== source.retailerSku) throw Error("product_identity_not_confirmed");
   const ean = text2(meta2).match(/(?:^|\s)GTIN:\s*(\d{13})(?:\s|$)/)?.[1];
   if (ean !== source.ean) throw Error("product_ean_not_confirmed");
-  const price2 = text2(one8(elements(summary, (a) => cls5(a, "price"))).replace(/&#(?:122|x7a);/gi, "z").replace(/&#(?:322|x142);/gi, "\u0142"));
+  const price2 = text2(one9(elements(summary, (a) => cls6(a, "price"))).replace(/&#(?:122|x7a);/gi, "z").replace(/&#(?:322|x142);/gi, "\u0142"));
   const m = price2.match(/^(\d+)\.(\d{2}) zł z VAT$/);
   if (!m) throw Error("retailer_gross_price_mismatch");
   const amount8 = Number(m[1]) * 100 + Number(m[2]);
   if (!Number.isSafeInteger(amount8) || amount8 < 1) throw Error("invalid_money");
-  const stock = one8(elements(summary, (a) => cls5(a, "stock")), "retailer_stock_not_confirmed");
-  if (!cls5(attrs6(stock), "in-stock") || cls5(attrs6(stock), "out-of-stock")) throw Error("retailer_out_of_stock");
-  const form2 = one8(elements(summary, (a, t) => t === "form" && cls5(a, "cart"))), add2 = one8(elements(form2, (a) => a.name === "add-to-cart"));
-  if (attrs6(add2).value !== String(source.productId) || /\sdisabled(?:\s|=|>)/i.test(add2)) throw Error("purchase_rules_changed");
-  const quantity = attrs6(one8(elements(form2, (a) => a.name === "quantity")));
+  const stock = one9(elements(summary, (a) => cls6(a, "stock")), "retailer_stock_not_confirmed");
+  if (!cls6(attrs7(stock), "in-stock") || cls6(attrs7(stock), "out-of-stock")) throw Error("retailer_out_of_stock");
+  const form2 = one9(elements(summary, (a, t) => t === "form" && cls6(a, "cart"))), add2 = one9(elements(form2, (a) => a.name === "add-to-cart"));
+  if (attrs7(add2).value !== String(source.productId) || /\sdisabled(?:\s|=|>)/i.test(add2)) throw Error("purchase_rules_changed");
+  const quantity = attrs7(one9(elements(form2, (a) => a.name === "quantity")));
   if (quantity.min !== "1" || quantity.step !== "1" || quantity.value !== "1") throw Error("purchase_rules_changed");
   return { priceGrosze: amount8 };
 }
@@ -25580,24 +25727,24 @@ function confirmFugiProduct(product, source, cardPrice) {
   confirmFugiSource(source);
   if (product?.id !== source.productId || product.name !== source.name || product.sku !== source.retailerSku || product.permalink !== source.url || product.type !== "simple" || product.variation !== void 0 && product.variation !== "" || product.has_options !== false) throw Error("product_identity_not_confirmed");
   if (product.is_in_stock !== true || product.is_purchasable !== true || product.is_on_backorder === true) throw Error("retailer_out_of_stock");
-  pln(product.prices);
-  const amount8 = cents(product.prices.price);
-  if (amount8 !== cardPrice || cents(product.prices.regular_price) !== amount8 || cents(product.prices.sale_price) !== amount8 || product.on_sale === true) throw Error("price_changed");
+  pln2(product.prices);
+  const amount8 = cents2(product.prices.price);
+  if (amount8 !== cardPrice || cents2(product.prices.regular_price) !== amount8 || cents2(product.prices.sale_price) !== amount8 || product.on_sale === true) throw Error("price_changed");
   const limits = product.add_to_cart;
   if (limits?.minimum !== 1 || limits.multiple_of !== 1 || !Number.isSafeInteger(limits.maximum) || limits.maximum < 1) throw Error("purchase_rules_changed");
   if (product.images?.[0]?.src !== source.imageUrl || new URL(source.imageUrl).origin !== ORIGIN2) throw Error("product_image_not_confirmed");
   return { priceGrosze: amount8, maxPackages: Math.min(limits.maximum, MAX_RETAIL_PACKAGES), imageUrl: source.imageUrl };
 }
-async function productWithClient(source, client) {
+async function productWithClient2(source, client) {
   const raw = await client.text(source.url), card = inspectFugiCard(raw, source), product = await client.json("/wp-json/wc/store/v1/products/" + source.productId), p = confirmFugiProduct(product, source, card.priceGrosze);
   return { ...p, raw, api: product, product: { "@type": "Product", name: source.name, brand: source.brand, gtin13: source.ean, description: product.description, image: p.imageUrl, offers: { "@type": "Offer", price: (p.priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } } };
 }
 async function readFugiProduct(source, fetchImpl) {
   confirmFugiSource(source);
-  const p = await productWithClient(source, new AnonymousShop(ORIGIN2, fetchImpl, AbortSignal.timeout(15e3), 4));
-  return { ...p, evidenceSha256: (0, import_node_crypto7.createHash)("sha256").update(p.raw + JSON.stringify(p.api)).digest("hex") };
+  const p = await productWithClient2(source, new AnonymousShop(ORIGIN2, fetchImpl, AbortSignal.timeout(15e3), 4));
+  return { ...p, evidenceSha256: (0, import_node_crypto8.createHash)("sha256").update(p.raw + JSON.stringify(p.api)).digest("hex") };
 }
-function destination(value2, postcode) {
+function destination2(value2, postcode) {
   if (!value2 || value2.country !== "PL" || value2.postcode !== postcode || Object.entries(value2).some(([k, v]) => !["country", "postcode"].includes(k) && v !== "")) throw Error("country_not_confirmed");
 }
 function confirmFugiCart(cart, wanted, postcode, selectedCost) {
@@ -25608,30 +25755,30 @@ function confirmFugiCart(cart, wanted, postcode, selectedCost) {
     const w = wanted.find((w2) => w2.source.productId === item.id);
     if (!w || seen.has(item.id) || item.name !== w.source.name || item.sku !== w.source.retailerSku || item.quantity !== w.count || item.show_backorder_badge === true || item.variation?.length) throw Error("basket_not_confirmed");
     seen.add(item.id);
-    pln(item.prices);
-    if (cents(item.prices.price) !== w.price || cents(item.prices.regular_price) !== w.price || cents(item.prices.sale_price) !== w.price || gross(item.totals) !== w.count * w.price || cents(item.totals.line_subtotal) + cents(item.totals.line_subtotal_tax) !== w.count * w.price) throw Error("price_changed");
+    pln2(item.prices);
+    if (cents2(item.prices.price) !== w.price || cents2(item.prices.regular_price) !== w.price || cents2(item.prices.sale_price) !== w.price || gross(item.totals) !== w.count * w.price || cents2(item.totals.line_subtotal) + cents2(item.totals.line_subtotal_tax) !== w.count * w.price) throw Error("price_changed");
     const limits = item.quantity_limits;
     if (limits?.minimum !== 1 || limits.multiple_of !== 1 || limits.editable !== true || !Number.isSafeInteger(limits.maximum) || limits.maximum < w.count) throw Error("insufficient_stock");
     materials += w.count * w.price;
   }
   const totals = cart.totals;
-  pln(totals);
-  if (cents(totals.total_items) + cents(totals.total_items_tax) !== materials) throw Error("basket_not_confirmed");
-  for (const key of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"]) if (cents(totals[key]) !== 0) throw Error("basket_not_confirmed");
-  const shipping = cents(totals.total_shipping) + cents(totals.total_shipping_tax);
-  if (cents(totals.total_price) !== materials + shipping || selectedCost !== void 0 && shipping !== selectedCost) throw Error("basket_not_confirmed");
-  if (postcode) destination(cart.shipping_address, postcode);
+  pln2(totals);
+  if (cents2(totals.total_items) + cents2(totals.total_items_tax) !== materials) throw Error("basket_not_confirmed");
+  for (const key of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"]) if (cents2(totals[key]) !== 0) throw Error("basket_not_confirmed");
+  const shipping = cents2(totals.total_shipping) + cents2(totals.total_shipping_tax);
+  if (cents2(totals.total_price) !== materials + shipping || selectedCost !== void 0 && shipping !== selectedCost) throw Error("basket_not_confirmed");
+  if (postcode) destination2(cart.shipping_address, postcode);
   if (!cart.payment_methods?.includes("bacs")) throw Error("no_prepaid_payment");
   return { materials, shipping };
 }
 function rates(cart, postcode) {
   if (cart.has_calculated_shipping !== true || cart.needs_shipping !== true || !Array.isArray(cart.shipping_rates) || cart.shipping_rates.length !== 1 || cart.shipping_rates[0].package_id !== 0) throw Error("no_home_delivery");
   const group = cart.shipping_rates[0];
-  destination(group.destination, postcode);
+  destination2(group.destination, postcode);
   if (!Array.isArray(group.shipping_rates)) throw Error("no_home_delivery");
   return group.shipping_rates.filter((r) => Object.hasOwn(COURIERS, r.rate_id) && r.method_id === "flexible_shipping_single" && r.name === COURIERS[r.rate_id]).map((r) => {
-    pln(r);
-    const cost = cents(r.price) + cents(r.taxes);
+    pln2(r);
+    const cost = cents2(r.price) + cents2(r.taxes);
     if (cost <= 0) throw Error("no_home_delivery");
     return { ...r, cost };
   });
@@ -25650,7 +25797,7 @@ async function quoteFugi(order, postalCode, fetchImpl) {
   if (!Number.isSafeInteger(materials) || materials !== order.materialsGrosze) throw Error("invalid_basket");
   const client = new AnonymousShop(ORIGIN2, fetchImpl, AbortSignal.timeout(2e4), 24), evidence = [];
   for (const w of wanted) {
-    const p = await productWithClient(w.source, client);
+    const p = await productWithClient2(w.source, client);
     if (p.priceGrosze !== w.price) throw Error("price_changed");
     if (p.maxPackages < w.count) throw Error("insufficient_stock");
     evidence.push(p.raw, p.api);
@@ -25677,18 +25824,18 @@ async function quoteFugi(order, postalCode, fetchImpl) {
     if (chosen.length !== 1 || chosen[0].rate_id !== rate.rate_id || chosen[0].cost !== rate.cost) throw Error("basket_not_confirmed");
   }
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze: rate.cost, carrier: rate.name.replace("&#8211;", "\u2013"), payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN2 + "/koszyk/", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto7.createHash)("sha256").update(JSON.stringify([...evidence, located, selected, final])).digest("hex") } };
+  return { quote: { costGrosze: rate.cost, carrier: rate.name.replace("&#8211;", "\u2013"), payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN2 + "/koszyk/", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto8.createHash)("sha256").update(JSON.stringify([...evidence, located, selected, final])).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/integra.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 var INTEGRA_ORIGIN = "https://integra-bielinscy.pl";
 var POLICY = "/content/1-koszty-dostawy";
 var PRODUCTS2 = {
   1614: { ean: "5902801422652", slug: "1614-uchwyt-meblowy-nyxa-c-128-l-138-czarny-mat-5902801422652.html", name: "Uchwyt meblowy NYXA C-128 / L-138 czarny mat" },
   1613: { ean: "5902801422737", slug: "1613-uchwyt-meblowy-nyxa-c-128-l-138-zloto-szczotkowane-5902801422737.html", name: "Uchwyt meblowy NYXA C-128 / L-138 z\u0142oto szczotkowane" }
 };
-var one9 = (values) => {
+var one10 = (values) => {
   if (values.length !== 1) throw Error("product_identity_not_confirmed");
   return values[0];
 };
@@ -25720,9 +25867,9 @@ function money3(value2) {
   return n;
 }
 function equalMoney(text6, numeric2) {
-  const cents6 = money3(text6);
-  if (typeof numeric2 !== "number" || !Number.isFinite(numeric2) || Math.abs(numeric2 * 100 - cents6) > 1e-3) throw Error("invalid_money");
-  return cents6;
+  const cents7 = money3(text6);
+  if (typeof numeric2 !== "number" || !Number.isFinite(numeric2) || Math.abs(numeric2 * 100 - cents7) > 1e-3) throw Error("invalid_money");
+  return cents7;
 }
 function country(context) {
   if (context.country?.id !== 14 || context.country?.iso_code !== "PL" || context.currency?.iso_code !== "PLN") throw Error("country_not_confirmed");
@@ -25730,16 +25877,16 @@ function country(context) {
 function integraProductPage(html, source) {
   const variant = reviewed2(source), safe = clean(html), context = integraContext(html);
   country(context);
-  const element5 = one9(elements(safe, (a2) => a2.id === "product-details" && Boolean(a2["data-product"]))), p = JSON.parse(attrs(element5.slice(0, element5.indexOf(">") + 1))["data-product"]);
+  const element5 = one10(elements(safe, (a2) => a2.id === "product-details" && Boolean(a2["data-product"]))), p = JSON.parse(attrs(element5.slice(0, element5.indexOf(">") + 1))["data-product"]);
   const priceGrosze = equalMoney(p.price, p.price_amount);
   if (p.id !== source.productId || p.id_product !== source.productId || Number(p.id_product_attribute) !== 0 || p.name !== variant.name || p.manufacturer_name !== "GTV" || p.pack !== 0 || p.is_virtual !== "0" || p.available_for_order !== "1" || p.minimal_quantity !== "1" || p.allow_oosp !== 0 || !Number.isSafeInteger(p.quantity) || p.quantity < 1) throw Error("product_unavailable");
   if (p.quantity_discounts?.length || Number(p.additional_shipping_cost) !== 0 || Number(p.ecotax) !== 0) throw Error("purchase_rules_changed");
   const imageUrl = p.cover?.bySize?.home_default?.url;
   if (typeof imageUrl !== "string" || !imageUrl.startsWith(INTEGRA_ORIGIN + "/") || !imageUrl.endsWith(".jpg")) throw Error("product_identity_not_confirmed");
-  const form2 = one9(elements(safe, (a2, t) => t === "form" && a2.id === "add-to-cart-or-refresh")), a = attrs(form2.slice(0, form2.indexOf(">") + 1));
+  const form2 = one10(elements(safe, (a2, t) => t === "form" && a2.id === "add-to-cart-or-refresh")), a = attrs(form2.slice(0, form2.indexOf(">") + 1));
   if (a.action !== INTEGRA_ORIGIN + "/koszyk" || a.method !== "post") throw Error("invalid_cart_route");
-  const token3 = attrs(one9(elements(form2, (a2, t) => t === "input" && a2.name === "token"))).value;
-  const id = attrs(one9(elements(form2, (a2, t) => t === "input" && a2.name === "id_product"))).value;
+  const token3 = attrs(one10(elements(form2, (a2, t) => t === "input" && a2.name === "token"))).value;
+  const id = attrs(one10(elements(form2, (a2, t) => t === "input" && a2.name === "id_product"))).value;
   if (!token3 || id !== String(source.productId)) throw Error("invalid_cart_route");
   const weights = elements(safe, (a2, t) => t === "meta" && a2.property === "product:weight:value"), units2 = elements(safe, (a2, t) => t === "meta" && a2.property === "product:weight:units");
   const kg = weights.length === 1 && units2.length === 1 && attrs(units2[0]).content === "kg" ? Number(attrs(weights[0]).content) : NaN;
@@ -25773,12 +25920,12 @@ async function readIntegraProduct(source, fetchImpl) {
   const context = integraContext(await client.text("/koszyk?action=show"));
   country(context);
   const proof = confirmIntegraCart(context.cart, /* @__PURE__ */ new Map([[source.productId, { source, count: 1, priceGrosze: page.priceGrosze }]]));
-  return { ...page, evidenceSha256: (0, import_node_crypto8.createHash)("sha256").update(JSON.stringify([proof, page.imageUrl])).digest("hex") };
+  return { ...page, evidenceSha256: (0, import_node_crypto9.createHash)("sha256").update(JSON.stringify([proof, page.imageUrl])).digest("hex") };
 }
 function integraTariff(html, materials, grams) {
-  const safe = clean(html), main = one9(elements(safe, (a) => a.id === "content")), text6 = text2(main);
-  const section = text6.match(/Kurier InPost (.*?)Kurier DPD/);
-  if (!section || !/maksymalnej długości 1,2 m i wadze do 30 kg/.test(section[1]) || !/do 49\.99 zł - 14\.95 zł od 50\.00 do 99\.99 zł - 8\.95 zł od 100\.00 do 149\.00 zł - 4\.95 zł od 150 zł - GRATIS/.test(section[1])) throw Error("delivery_tariff_changed");
+  const safe = clean(html), main = one10(elements(safe, (a) => a.id === "content")), text6 = text2(main);
+  const section2 = text6.match(/Kurier InPost (.*?)Kurier DPD/);
+  if (!section2 || !/maksymalnej długości 1,2 m i wadze do 30 kg/.test(section2[1]) || !/do 49\.99 zł - 14\.95 zł od 50\.00 do 99\.99 zł - 8\.95 zł od 100\.00 do 149\.00 zł - 4\.95 zł od 150 zł - GRATIS/.test(section2[1])) throw Error("delivery_tariff_changed");
   if (!Number.isSafeInteger(grams) || grams <= 0 || grams > 3e4) throw Error("delivery_weight_not_confirmed");
   if (!Number.isSafeInteger(materials) || materials <= 0) throw Error("invalid_money");
   if (materials <= 4999) return 1495;
@@ -25808,20 +25955,20 @@ async function quoteIntegra(order, fetchImpl) {
   const proof = confirmIntegraCart(context.cart, expected);
   if (proof.total !== materials) throw Error("basket_not_confirmed");
   const policy = await client.text(POLICY), costGrosze = integraTariff(policy, materials, grams), checkedAt = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze, carrier: "Kurier InPost", payment: "Przedp\u0142ata", checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: INTEGRA_ORIGIN + POLICY, basis: "retailer_tariff_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto8.createHash)("sha256").update(JSON.stringify({ proof, policy, grams, costGrosze })).digest("hex") } };
+  return { quote: { costGrosze, carrier: "Kurier InPost", payment: "Przedp\u0142ata", checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: INTEGRA_ORIGIN + POLICY, basis: "retailer_tariff_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto9.createHash)("sha256").update(JSON.stringify({ proof, policy, grams, costGrosze })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/mlazienka.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 var origin3 = "https://www.mlazienka.pl";
 var sourceId4 = "mlazienka-cersanit-ovida-50";
-var one10 = (nodes, reason = "basket_not_confirmed") => {
+var one11 = (nodes, reason = "basket_not_confirmed") => {
   if (nodes.length !== 1) throw Error(reason);
   return nodes[0];
 };
-var attrs7 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var cls6 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
-var element3 = (html, id) => one10(elements(html, (a) => a.id === id));
+var attrs8 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var cls7 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
+var element3 = (html, id) => one11(elements(html, (a) => a.id === id));
 var has3 = (node, key) => new RegExp("\\s" + key + "(?:\\s|=|>)").test(node.match(/^<[^>]+>/)?.[0] ?? "");
 var money4 = (value2) => {
   if (typeof value2 !== "string" && typeof value2 !== "number" || typeof value2 === "string" && !/^\d+(?:[.,]\d{1,2})?$/.test(value2)) throw Error("basket_not_confirmed");
@@ -25830,7 +25977,7 @@ var money4 = (value2) => {
   return n;
 };
 var amount3 = (html) => {
-  const row = one10(elements(html, (a2) => cls6(a2, "price-row"))), a = attrs7(row), s = text2(row).replace(/\s/g, "");
+  const row = one11(elements(html, (a2) => cls7(a2, "price-row"))), a = attrs8(row), s = text2(row).replace(/\s/g, "");
   if (a["data-currency"] !== "z\u0142" || !/^\d+,\d{2}zł$/.test(s)) throw Error("basket_not_confirmed");
   const n = money4(s.replace("z\u0142", ""));
   if (a["data-price"] && money4(a["data-price"]) !== n) throw Error("basket_not_confirmed");
@@ -25845,46 +25992,46 @@ function confirmMlazienkaCard(raw, source) {
   const observed = parseRetailPage(raw, { ...source, format: "jsonld" }, /* @__PURE__ */ new Date());
   const products = [...raw.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].flatMap((m) => [JSON.parse(m[1])].flat()).filter((p) => p?.["@type"] === "Product");
   if (!products.length || products.some((p) => p.gtin13 !== source.ean || p.sku !== source.retailerSku || p.name !== observed.name || p.brand?.name !== "Cersanit" || p.offers?.url !== source.url || p.offers?.priceCurrency !== "PLN" || money4(p.offers?.price) !== observed.priceGrosze || !/\/InStock$/.test(p.offers?.availability ?? ""))) throw Error("product_identity_not_confirmed");
-  const html = clean(raw), title = one10(elements(html, (_a, t) => t === "h1"));
+  const html = clean(raw), title = one11(elements(html, (_a, t) => t === "h1"));
   if (text2(title) !== observed.name) throw Error("product_identity_not_confirmed");
-  if (text2(one10(elements(html, (a) => cls6(a, "base-info")))) !== "Nr katalogowy: K36031 Dost\u0119pno\u015B\u0107: w magazynie") throw Error("product_unavailable");
-  if (amount3(one10(elements(html, (a) => cls6(a, "pricelist")))) !== observed.priceGrosze) throw Error("price_changed");
-  const form2 = element3(html, "to-cart"), f = attrs7(form2);
+  if (text2(one11(elements(html, (a) => cls7(a, "base-info")))) !== "Nr katalogowy: K36031 Dost\u0119pno\u015B\u0107: w magazynie") throw Error("product_unavailable");
+  if (amount3(one11(elements(html, (a) => cls7(a, "pricelist")))) !== observed.priceGrosze) throw Error("price_changed");
+  const form2 = element3(html, "to-cart"), f = attrs8(form2);
   if (f.method !== "post" || f.action !== origin3 + "/koszyk,dodaj.html") throw Error("basket_not_confirmed");
-  const fields = elements(form2, (_a, t) => t === "input").map(attrs7);
+  const fields = elements(form2, (_a, t) => t === "input").map(attrs8);
   if (fields.length !== 4 || !Object.entries({ product_id: "785642", subcategory_id: "81", form: "1", quantity: "1" }).every(([key, value2]) => fields.filter((a) => a.name === key && a.value === value2 && a.type === "hidden").length === 1)) throw Error("basket_not_confirmed");
   return observed;
 }
 function confirmMlazienkaSummary(raw, materials, cost) {
   const summary = element3(clean(raw), "cart-summary"), cart = element3(summary, "cart-value"), total = element3(summary, "total-value");
-  if (money4(attrs7(cart).value) !== materials || amount3(cart) !== materials || money4(attrs7(total)["data-value"]) !== materials + cost || amount3(total) !== materials + cost) throw Error("basket_not_confirmed");
-  const shipping = one10(elements(summary, (a2) => cls6(a2, "ship-value"))), open = one10([...shipping.matchAll(/<span\b[^>]*\bid="ship-value"[^>]*>/g)].map((m) => m[0]));
+  if (money4(attrs8(cart).value) !== materials || amount3(cart) !== materials || money4(attrs8(total)["data-value"]) !== materials + cost || amount3(total) !== materials + cost) throw Error("basket_not_confirmed");
+  const shipping = one11(elements(summary, (a2) => cls7(a2, "ship-value"))), open = one11([...shipping.matchAll(/<span\b[^>]*\bid="ship-value"[^>]*>/g)].map((m) => m[0]));
   const a = attrs(open);
   if (a.value === void 0 || money4(a.value) !== cost) throw Error("no_home_delivery");
   if (cost === 0 ? text2(shipping) !== "Dostawa i p\u0142atno\u015B\u0107: Gratis!" : amount3(shipping) !== cost) throw Error("no_home_delivery");
 }
 function confirmMlazienkaCart(raw, count, price2, selected = false) {
-  const html = clean(raw), form2 = element3(html, "cart-form"), rows = elements(element3(form2, "cart-products"), (a) => cls6(a, "product-row")), row = one10(rows);
-  if (attrs7(form2).method !== "post" || attrs7(form2)["data-refreshv2"] !== origin3 + "/koszyk,zapiszV2.html") throw Error("basket_not_confirmed");
-  if (attrs7(row)["data-cart-row-id"] !== "785642" || Number(attrs7(form2)["data-total-items"]) !== count) throw Error("basket_not_confirmed");
-  const source = RETAIL_SOURCES.find((s) => s.id === sourceId4), input2 = attrs7(one10(elements(row, (a, t) => t === "input" && cls6(a, "quantity"))));
+  const html = clean(raw), form2 = element3(html, "cart-form"), rows = elements(element3(form2, "cart-products"), (a) => cls7(a, "product-row")), row = one11(rows);
+  if (attrs8(form2).method !== "post" || attrs8(form2)["data-refreshv2"] !== origin3 + "/koszyk,zapiszV2.html") throw Error("basket_not_confirmed");
+  if (attrs8(row)["data-cart-row-id"] !== "785642" || Number(attrs8(form2)["data-total-items"]) !== count) throw Error("basket_not_confirmed");
+  const source = RETAIL_SOURCES.find((s) => s.id === sourceId4), input2 = attrs8(one11(elements(row, (a, t) => t === "input" && cls7(a, "quantity"))));
   if (input2.id !== "quantity-785642" || input2.name !== "items[785642]" || input2["data-product_id"] !== "785642" || Number(input2.value) !== count || Number(input2["data-current-quantity"]) !== count) throw Error("basket_not_confirmed");
-  const product = JSON.parse(input2["data-gtm-product"]), link = one10(elements(row, (a, t) => t === "a" && cls6(a, "product-name")));
-  if (product.id !== 785642 || product.producer !== "Cersanit" || product.name !== source.name || text2(link) !== source.name || attrs7(link).href !== source.url) throw Error("basket_not_confirmed");
-  if (product.availability !== "w magazynie" || product.GA4availability !== "w magazynie" || text2(one10(elements(row, (a) => cls6(a, "product-availability")))) !== "Dost\u0119pno\u015B\u0107: 24h!") throw Error("insufficient_stock");
+  const product = JSON.parse(input2["data-gtm-product"]), link = one11(elements(row, (a, t) => t === "a" && cls7(a, "product-name")));
+  if (product.id !== 785642 || product.producer !== "Cersanit" || product.name !== source.name || text2(link) !== source.name || attrs8(link).href !== source.url) throw Error("basket_not_confirmed");
+  if (product.availability !== "w magazynie" || product.GA4availability !== "w magazynie" || text2(one11(elements(row, (a) => cls7(a, "product-availability")))) !== "Dost\u0119pno\u015B\u0107: 24h!") throw Error("insufficient_stock");
   if (money4(product.price) !== price2 || amount3(element3(row, "value-785642")) !== count * price2) throw Error("price_changed");
-  const alerts = elements(row, (a) => cls6(a, "hurry-alert")), stockText = alerts.length ? text2(one10(alerts)) : void 0;
+  const alerts = elements(row, (a) => cls7(a, "hurry-alert")), stockText = alerts.length ? text2(one11(alerts)) : void 0;
   const stock = stockText === void 0 ? void 0 : stockText === "Pospiesz si\u0119, zosta\u0142a tylko 1 sztuka!" ? 1 : Number(stockText.match(/^Pospiesz się, zostały tylko (\d+) sztuki!$/)?.[1]);
   if (stock !== void 0 && (!Number.isSafeInteger(stock) || stock < count)) throw Error("insufficient_stock");
   if (!selected) return { stock };
   const checked = (name) => {
-    const node = one10(elements(form2, (a, t) => t === "input" && a.type === "radio" && a.name === name).filter((n) => has3(n, "checked")), "no_home_delivery");
+    const node = one11(elements(form2, (a, t) => t === "input" && a.type === "radio" && a.name === name).filter((n) => has3(n, "checked")), "no_home_delivery");
     if (has3(node, "disabled")) throw Error("no_home_delivery");
-    return attrs7(node);
+    return attrs8(node);
   };
   const shipment = checked("shipment"), payment = checked("payment");
-  if (shipment.id !== "input-KUR" || shipment.value !== "1" || payment.id !== "input-PZ" || payment.value !== "15" || attrs7(one10(elements(form2, (a, t) => t === "input" && a.name === "selected-payment"))).value !== "15") throw Error("no_home_delivery");
-  const label = (id) => text2(one10(elements(form2, (a, t) => t === "label" && a.for === id))).replace(/\s*\d[\d\s,.]* zł$/, "").trim();
+  if (shipment.id !== "input-KUR" || shipment.value !== "1" || payment.id !== "input-PZ" || payment.value !== "15" || attrs8(one11(elements(form2, (a, t) => t === "input" && a.name === "selected-payment"))).value !== "15") throw Error("no_home_delivery");
+  const label = (id) => text2(one11(elements(form2, (a, t) => t === "label" && a.for === id))).replace(/\s*\d[\d\s,.]* zł$/, "").trim();
   if (label(shipment.id) !== "Kurier" || label(payment.id) !== "Przelew zwyk\u0142y") throw Error("no_home_delivery");
   const payments = JSON.parse(shipment["data-payments"]);
   if (payments?.PZ?.disabled || payments?.PZ?.cost === void 0) throw Error("no_home_delivery");
@@ -25903,7 +26050,7 @@ async function nativeCart(source, count, client) {
 }
 async function readMlazienkaProduct(source, fetchImpl) {
   const current2 = await nativeCart(source, 1, new AnonymousShop(origin3, fetchImpl, AbortSignal.timeout(15e3), 8));
-  return { ...current2.product, ...current2.stock === void 0 ? {} : { stockPackages: current2.stock }, evidenceSha256: (0, import_node_crypto9.createHash)("sha256").update(current2.raw + current2.cart).digest("hex") };
+  return { ...current2.product, ...current2.stock === void 0 ? {} : { stockPackages: current2.stock }, evidenceSha256: (0, import_node_crypto10.createHash)("sha256").update(current2.raw + current2.cart).digest("hex") };
 }
 async function quoteMlazienka(order, fetchImpl) {
   if (order.store !== "m\u0141azienka" || order.lines.length !== 1 || order.lines[0].unit !== "szt" || order.lines[0].packages.length !== 1) throw Error("invalid_basket");
@@ -25918,11 +26065,11 @@ async function quoteMlazienka(order, fetchImpl) {
   const policy = clean(await client.text("/koszty-dostawy")), policyText = text2(policy);
   if (!/Produkty średnie Umywalki Miski WC Stelaże podtynkowe Zlewozmywaki Przesyłka kurierska 0 , 00 zł/.test(policyText) || !policyText.includes("Koszt dostawy zagranicznej jest uzale\u017Cniony od r\xF3\u017Cnych czynnik\xF3w i jest obliczany indywidualnie.")) throw Error("no_home_delivery");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze, carrier: "Kurier (bez wniesienia)", payment: "Przelew zwyk\u0142y", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin3 + "/koszyk.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto9.createHash)("sha256").update(current2.raw + cart + JSON.stringify(updated) + policy).digest("hex") } };
+  return { quote: { costGrosze, carrier: "Kurier (bez wniesienia)", payment: "Przelew zwyk\u0142y", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin3 + "/koszyk.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto10.createHash)("sha256").update(current2.raw + cart + JSON.stringify(updated) + policy).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/retail-pages.ts
-var import_node_crypto19 = require("node:crypto");
+var import_node_crypto20 = require("node:crypto");
 
 // artifacts/api-server/src/lib/shopify-product.ts
 function confirmShopifyProduct(product, source) {
@@ -25997,14 +26144,14 @@ function confirmRetailIdentity(html, product, source) {
 }
 
 // artifacts/api-server/src/lib/woocommerce-product.ts
-var import_node_crypto10 = require("node:crypto");
-var cls7 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
-var one11 = (values, reason) => {
+var import_node_crypto11 = require("node:crypto");
+var cls8 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
+var one12 = (values, reason) => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
-var attrs8 = (value2) => attrs(value2.match(/^<[^>]+>/)?.[0] ?? "");
-var cents2 = (value2) => {
+var attrs9 = (value2) => attrs(value2.match(/^<[^>]+>/)?.[0] ?? "");
+var cents3 = (value2) => {
   if (typeof value2 !== "string" || !/^\d+$/.test(value2) || !Number.isSafeInteger(Number(value2))) throw Error("invalid_money");
   return Number(value2);
 };
@@ -26013,25 +26160,25 @@ var currency = (value2) => {
 };
 function inspectWooProductCard(html, source) {
   if (!Number.isSafeInteger(source.productId) || source.productId < 1) throw Error("product_id_not_confirmed");
-  const main = one11(elements(clean(html), (a) => a.id === `product-${source.productId}`), "product_id_not_confirmed");
-  const meta2 = one11(elements(main, (a) => cls7(a, "product_meta")), "product_code_not_confirmed");
-  const barcode = text2(one11(elements(meta2, (a) => cls7(a, "hwp-gtin")), "product_code_not_confirmed")).match(/^EAN:\s*(\d{13})$/)?.[1];
+  const main = one12(elements(clean(html), (a) => a.id === `product-${source.productId}`), "product_id_not_confirmed");
+  const meta2 = one12(elements(main, (a) => cls8(a, "product_meta")), "product_code_not_confirmed");
+  const barcode = text2(one12(elements(meta2, (a) => cls8(a, "hwp-gtin")), "product_code_not_confirmed")).match(/^EAN:\s*(\d{13})$/)?.[1];
   if (barcode !== source.ean) throw Error("product_ean_not_confirmed");
-  const sku = text2(one11(elements(meta2, (a) => cls7(a, "sku")), "product_code_not_confirmed"));
+  const sku = text2(one12(elements(meta2, (a) => cls8(a, "sku")), "product_code_not_confirmed"));
   if (!sku || sku.length > 100) throw Error("product_code_not_confirmed");
-  const form2 = one11(elements(main, (a, tag) => tag === "form" && cls7(a, "cart")), "product_id_not_confirmed");
-  const add2 = one11(elements(form2, (a) => a.name === "add-to-cart"), "product_id_not_confirmed");
-  if (attrs8(add2).value !== String(source.productId) || /\sdisabled(?:\s|=|>)/i.test(add2)) throw Error("product_id_not_confirmed");
-  const quantity = attrs8(one11(elements(form2, (a) => a.name === "quantity"), "retailer_unit_not_confirmed"));
+  const form2 = one12(elements(main, (a, tag) => tag === "form" && cls8(a, "cart")), "product_id_not_confirmed");
+  const add2 = one12(elements(form2, (a) => a.name === "add-to-cart"), "product_id_not_confirmed");
+  if (attrs9(add2).value !== String(source.productId) || /\sdisabled(?:\s|=|>)/i.test(add2)) throw Error("product_id_not_confirmed");
+  const quantity = attrs9(one12(elements(form2, (a) => a.name === "quantity"), "retailer_unit_not_confirmed"));
   if (quantity.step !== "1" || quantity.min !== "1") throw Error("retailer_unit_not_confirmed");
-  const stock = one11(elements(main, (a) => cls7(a, "stock")), "retailer_stock_not_confirmed");
-  if (cls7(attrs8(stock), "out-of-stock")) throw Error("retailer_out_of_stock");
-  if (!cls7(attrs8(stock), "in-stock")) throw Error("retailer_stock_not_confirmed");
-  const scope = one11(elements(main, (a) => a["data-widget_type"] === "riode_sproduct_price.default"), "retailer_price_not_confirmed");
-  const price2 = text2(one11(elements(scope, (a) => cls7(a, "price")), "retailer_price_not_confirmed").replace(/&#(?:122|x7a);/gi, "z").replace(/&#(?:322|x142);/gi, "\u0142")).match(/^([\d ,]+)\s*zł$/)?.[1];
+  const stock = one12(elements(main, (a) => cls8(a, "stock")), "retailer_stock_not_confirmed");
+  if (cls8(attrs9(stock), "out-of-stock")) throw Error("retailer_out_of_stock");
+  if (!cls8(attrs9(stock), "in-stock")) throw Error("retailer_stock_not_confirmed");
+  const scope = one12(elements(main, (a) => a["data-widget_type"] === "riode_sproduct_price.default"), "retailer_price_not_confirmed");
+  const price2 = text2(one12(elements(scope, (a) => cls8(a, "price")), "retailer_price_not_confirmed").replace(/&#(?:122|x7a);/gi, "z").replace(/&#(?:322|x142);/gi, "\u0142")).match(/^([\d ,]+)\s*zł$/)?.[1];
   const priceGrosze = price2 ? parsePriceToGrosze(price2) : null;
   if (!priceGrosze) throw Error("retailer_price_not_confirmed");
-  const name = text2(one11(elements(main, (a) => cls7(a, "product_title")), "product_name_not_confirmed"));
+  const name = text2(one12(elements(main, (a) => cls8(a, "product_title")), "product_name_not_confirmed"));
   return { sku, name, priceGrosze };
 }
 async function readWooProduct(source, fetchImpl) {
@@ -26047,50 +26194,50 @@ async function readWooProduct(source, fetchImpl) {
   currency(cart.totals);
   if (cart.shipping_address?.country !== "PL") throw Error("country_not_confirmed");
   if (item.id !== source.productId || item.quantity !== 1 || item.sku !== card.sku || item.name !== card.name || item.show_backorder_badge === true) throw Error("basket_not_confirmed");
-  const totals = item.totals, amount8 = cents2(totals.line_total) + cents2(totals.line_total_tax);
-  if (amount8 !== card.priceGrosze || cents2(item.prices.price) !== amount8 || cents2(totals.line_subtotal) + cents2(totals.line_subtotal_tax) !== amount8) throw Error("retailer_gross_price_mismatch");
+  const totals = item.totals, amount8 = cents3(totals.line_total) + cents3(totals.line_total_tax);
+  if (amount8 !== card.priceGrosze || cents3(item.prices.price) !== amount8 || cents3(totals.line_subtotal) + cents3(totals.line_subtotal_tax) !== amount8) throw Error("retailer_gross_price_mismatch");
   const all = cart.totals;
-  if (cents2(all.total_items) + cents2(all.total_items_tax) !== amount8 || cents2(all.total_discount) !== 0 || cents2(all.total_discount_tax) !== 0 || cents2(all.total_fees) !== 0 || cents2(all.total_fees_tax) !== 0 || cart.coupons?.length || cart.fees?.length) throw Error("basket_not_confirmed");
+  if (cents3(all.total_items) + cents3(all.total_items_tax) !== amount8 || cents3(all.total_discount) !== 0 || cents3(all.total_discount_tax) !== 0 || cents3(all.total_fees) !== 0 || cents3(all.total_fees_tax) !== 0 || cart.coupons?.length || cart.fees?.length) throw Error("basket_not_confirmed");
   const imageUrl = item.images?.[0]?.src;
   if (typeof imageUrl !== "string" || !imageUrl.startsWith("https://")) throw Error("product_photo_not_confirmed");
-  return { name: card.name, priceGrosze: amount8, imageUrl, evidenceSha256: (0, import_node_crypto10.createHash)("sha256").update(JSON.stringify([raw, cart])).digest("hex") };
+  return { name: card.name, priceGrosze: amount8, imageUrl, evidenceSha256: (0, import_node_crypto11.createHash)("sha256").update(JSON.stringify([raw, cart])).digest("hex") };
 }
 
 // artifacts/api-server/src/lib/irbud-woo.ts
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 var ORIGIN3 = "https://irbudsklep.pl";
-var cls8 = (a, s) => a.class?.split(/\s+/).includes(s) ?? false;
-var one12 = (a, reason) => {
+var cls9 = (a, s) => a.class?.split(/\s+/).includes(s) ?? false;
+var one13 = (a, reason) => {
   if (a.length !== 1) throw Error(reason);
   return a[0];
 };
-var attrs9 = (html) => attrs(html.match(/^<[^>]+>/)?.[0] ?? "");
-var cents3 = (s) => {
+var attrs10 = (html) => attrs(html.match(/^<[^>]+>/)?.[0] ?? "");
+var cents4 = (s) => {
   if (typeof s !== "string" || !/^\d+$/.test(s) || !Number.isSafeInteger(Number(s))) throw Error("invalid_money");
   return Number(s);
 };
-var pln2 = (p) => {
+var pln3 = (p) => {
   if (p?.currency_code !== "PLN" || p.currency_minor_unit !== 2) throw Error("retailer_currency_not_confirmed");
 };
 function inspectIrbudCard(html, source) {
   if (!isReviewedIrbudSource(source)) throw Error("retailer_sku_source_not_reviewed");
-  const safe = clean(html), main = one12(elements(safe, (a) => a.id === "product-10911"), "product_identity_ambiguous");
-  const canonical = one12(elements(safe, (a) => a.rel === "canonical"), "product_identity_not_confirmed");
-  if (attrs9(canonical).href !== source.url) throw Error("product_identity_not_confirmed");
-  const names = elements(main, (a) => cls8(a, "product_title")).map(text2);
+  const safe = clean(html), main = one13(elements(safe, (a) => a.id === "product-10911"), "product_identity_ambiguous");
+  const canonical = one13(elements(safe, (a) => a.rel === "canonical"), "product_identity_not_confirmed");
+  if (attrs10(canonical).href !== source.url) throw Error("product_identity_not_confirmed");
+  const names = elements(main, (a) => cls9(a, "product_title")).map(text2);
   if (!names.length || names.some((n) => n !== source.name)) throw Error("product_name_mismatch");
   const text6 = text2(main);
   for (const fact of ["Producent: NORGIPS", "D\u0142ugo\u015B\u0107: 300 cm", "Szeroko\u015B\u0107: 60 mm", "Grubo\u015B\u0107 blachy: 0,6 mm"]) if (!text6.includes(fact)) throw Error("product_variant_mismatch");
-  const forms = elements(main, (a, t) => t === "form" && cls8(a, "cart"));
+  const forms = elements(main, (a, t) => t === "form" && cls9(a, "cart"));
   if (!forms.length) throw Error("product_id_not_confirmed");
   for (const form2 of forms) {
-    if (attrs9(form2).action !== source.url) throw Error("product_id_not_confirmed");
-    const add2 = attrs9(one12(elements(form2, (a) => a.name === "add-to-cart"), "product_id_not_confirmed")), q = attrs9(one12(elements(form2, (a) => a.name === "quantity"), "retailer_unit_not_confirmed"));
+    if (attrs10(form2).action !== source.url) throw Error("product_id_not_confirmed");
+    const add2 = attrs10(one13(elements(form2, (a) => a.name === "add-to-cart"), "product_id_not_confirmed")), q = attrs10(one13(elements(form2, (a) => a.name === "quantity"), "retailer_unit_not_confirmed"));
     if (add2.value !== "10911" || "disabled" in add2 || q.min !== "1" || q.step !== "1") throw Error("retailer_unit_not_confirmed");
   }
-  const prices = elements(main, (a, t) => t === "p" && cls8(a, "price")).map((p) => {
-    const sale = elements(p, (_a, t) => t === "ins"), box = sale.length ? one12(sale, "ambiguous_online_price") : p;
-    const bdi = one12(elements(box, (_a, t) => t === "bdi"), "retailer_price_not_confirmed");
+  const prices = elements(main, (a, t) => t === "p" && cls9(a, "price")).map((p) => {
+    const sale = elements(p, (_a, t) => t === "ins"), box = sale.length ? one13(sale, "ambiguous_online_price") : p;
+    const bdi = one13(elements(box, (_a, t) => t === "bdi"), "retailer_price_not_confirmed");
     const amount8 = text2(bdi).replace(/&#122;/g, "z").replace(/&#322;/g, "\u0142").match(/^([\d ,]+)\s*zł$/)?.[1];
     return amount8 ? parsePriceToGrosze(amount8) : null;
   });
@@ -26100,15 +26247,15 @@ function inspectIrbudCard(html, source) {
 function confirmCart(cart, count, price2, selectedShipping, postalCode = "") {
   if (!Array.isArray(cart.items) || cart.items.length !== 1 || cart.items_count !== count || cart.errors?.length || cart.coupons?.length || cart.fees?.length) throw Error("basket_not_confirmed");
   const item = cart.items[0], t = item.totals, all = cart.totals;
-  pln2(item.prices);
-  pln2(t);
-  pln2(all);
+  pln3(item.prices);
+  pln3(t);
+  pln3(all);
   if (item.id !== 10911 || item.sku !== "" || item.quantity !== count || item.name !== "Profil g\u0142\xF3wny sufitowy CD60 3 MB / 0,6" || item.show_backorder_badge === true || item.quantity_limits?.minimum !== 1 || item.quantity_limits?.multiple_of !== 1 || item.quantity_limits.maximum < count) throw Error("basket_not_confirmed");
   const total = price2 * count;
-  if (!Number.isSafeInteger(total) || cents3(item.prices.price) !== price2 || cents3(t.line_total) + cents3(t.line_total_tax) !== total || cents3(t.line_subtotal) + cents3(t.line_subtotal_tax) !== total || cents3(all.total_items) + cents3(all.total_items_tax) !== total) throw Error("price_changed");
-  for (const k of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"]) if (cents3(all[k]) !== 0) throw Error("basket_not_confirmed");
-  const shipping = cents3(all.total_shipping) + cents3(all.total_shipping_tax);
-  if (cents3(all.total_price) !== total + shipping || selectedShipping !== void 0 && shipping !== selectedShipping) throw Error("basket_not_confirmed");
+  if (!Number.isSafeInteger(total) || cents4(item.prices.price) !== price2 || cents4(t.line_total) + cents4(t.line_total_tax) !== total || cents4(t.line_subtotal) + cents4(t.line_subtotal_tax) !== total || cents4(all.total_items) + cents4(all.total_items_tax) !== total) throw Error("price_changed");
+  for (const k of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"]) if (cents4(all[k]) !== 0) throw Error("basket_not_confirmed");
+  const shipping = cents4(all.total_shipping) + cents4(all.total_shipping_tax);
+  if (cents4(all.total_price) !== total + shipping || selectedShipping !== void 0 && shipping !== selectedShipping) throw Error("basket_not_confirmed");
   if (cart.shipping_address?.country !== "PL" || cart.shipping_address?.postcode !== postalCode || Object.entries(cart.shipping_address).some(([k, v]) => !["country", "postcode"].includes(k) && v !== "")) throw Error("country_not_confirmed");
   return item;
 }
@@ -26124,7 +26271,7 @@ async function prepareIrbudCart(source, count, fetchImpl) {
 }
 async function readIrbudProduct(source, fetchImpl) {
   const p = await prepareIrbudCart(source, 1, fetchImpl);
-  return { ...p, evidenceSha256: (0, import_node_crypto11.createHash)("sha256").update(JSON.stringify(p.evidence)).digest("hex") };
+  return { ...p, evidenceSha256: (0, import_node_crypto12.createHash)("sha256").update(JSON.stringify(p.evidence)).digest("hex") };
 }
 async function quoteIrbud(order, postalCode, fetchImpl) {
   if (order.store !== "IRBUD" || !/^\d{2}-\d{3}$/.test(postalCode) || order.lines.length !== 1 || order.lines[0].packages.length !== 1) throw Error("invalid_basket");
@@ -26140,20 +26287,20 @@ async function quoteIrbud(order, postalCode, fetchImpl) {
   const rates2 = groups[0].shipping_rates.filter((r) => r.rate_id === "flexible_shipping_single:3" && r.method_id === "flexible_shipping_single" && r.name === "Przesy\u0142ka kurierska");
   if (rates2.length !== 1) throw Error("no_home_delivery");
   const rate = rates2[0];
-  pln2(rate);
-  const cost = cents3(rate.price) + cents3(rate.taxes);
+  pln3(rate);
+  const cost = cents4(rate.price) + cents4(rate.taxes);
   if (!Number.isSafeInteger(cost) || cost <= 0) throw Error("no_home_delivery");
   const final = await p.client.cartJson("/wp-json/wc/store/v1/cart/select-shipping-rate", { package_id: 0, rate_id: rate.rate_id });
   confirmCart(final, pack.count, p.priceGrosze, cost, postalCode);
   const chosen = final.shipping_rates?.[0]?.shipping_rates?.filter((r) => r.selected);
-  if (!final.payment_methods?.includes("bacs") || chosen?.length !== 1 || chosen[0].rate_id !== rate.rate_id || cents3(chosen[0].price) + cents3(chosen[0].taxes) !== cost) throw Error("basket_not_confirmed");
+  if (!final.payment_methods?.includes("bacs") || chosen?.length !== 1 || chosen[0].rate_id !== rate.rate_id || cents4(chosen[0].price) + cents4(chosen[0].taxes) !== cost) throw Error("basket_not_confirmed");
   if (!final.has_calculated_shipping || final.shipping_rates?.length !== 1 || final.shipping_rates[0].destination?.country !== "PL" || final.shipping_rates[0].destination?.postcode !== postalCode) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze: cost, carrier: rate.name, payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN3 + "/koszyk/", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto11.createHash)("sha256").update(JSON.stringify([...p.evidence, located, final])).digest("hex") } };
+  return { quote: { costGrosze: cost, carrier: rate.name, payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN3 + "/koszyk/", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto12.createHash)("sha256").update(JSON.stringify([...p.evidence, located, final])).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/pati-woo.ts
-var import_node_crypto12 = require("node:crypto");
+var import_node_crypto13 = require("node:crypto");
 var ORIGIN4 = "https://patiartstudio.pl";
 var PRODUCTS3 = {
   "pati-cersanit-carina-k98-0068": { id: 1550, sku: "K98-0068", ean: "5907720651077", name: "CERSANIT CARINA DESKA DUROPLASTOWA BIA\u0141A K98-0068", url: ORIGIN4 + "/produkt/cersanit-deska-carina-zwykla-k98-0068/", image: ORIGIN4 + "/wp-content/uploads/2021/06/132.jpg", brand: "Cersanit", packageSize: 1, unit: "szt" },
@@ -26163,11 +26310,11 @@ var PRODUCTS3 = {
 };
 var displayName = (value2) => value2.replaceAll("&#215;", "\xD7");
 var SHIPPING_ID = "flexible_shipping_single:7";
-var cents4 = (v) => {
+var cents5 = (v) => {
   if (typeof v !== "string" || !/^\d+$/.test(v) || !Number.isSafeInteger(Number(v))) throw Error("invalid_money");
   return Number(v);
 };
-var pln3 = (v) => {
+var pln4 = (v) => {
   if (v?.currency_code !== "PLN" || v.currency_minor_unit !== 2) throw Error("retailer_currency_not_confirmed");
 };
 function reviewed4(source) {
@@ -26178,8 +26325,8 @@ function reviewed4(source) {
 function inspectPatiProduct(product, source) {
   const p = reviewed4(source);
   if (product?.id !== p.id || product.sku !== p.sku || product.name !== p.name || product.permalink !== p.url || product.type !== "simple" || product.has_options !== false || product.is_purchasable !== true || product.is_in_stock !== true || product.is_on_backorder !== false || product.stock_availability?.class !== "in-stock") throw Error("product_unavailable");
-  pln3(product.prices);
-  const priceGrosze = cents4(product.prices.price);
+  pln4(product.prices);
+  const priceGrosze = cents5(product.prices.price);
   if (priceGrosze <= 0) throw Error("invalid_money");
   const imageUrl = product.images?.[0]?.src;
   if (imageUrl !== p.image) throw Error("product_photo_not_confirmed");
@@ -26199,24 +26346,24 @@ function inspectPatiProduct(product, source) {
 function confirmCart2(cart, expected, postalCode, shipping) {
   const count = [...expected.values()].reduce((n, p) => n + (p.measurement ? 1 : p.count), 0);
   if (!Array.isArray(cart.items) || cart.items.length !== expected.size || cart.items_count !== count || cart.errors?.length || cart.coupons?.length || cart.fees?.length) throw Error("basket_not_confirmed");
-  pln3(cart.totals);
+  pln4(cart.totals);
   const seen = /* @__PURE__ */ new Set();
   let materials = 0;
   for (const item of cart.items) {
     const wanted = expected.get(item.id);
     if (!wanted || seen.has(item.id)) throw Error("basket_not_confirmed");
     seen.add(item.id);
-    pln3(item.prices);
-    pln3(item.totals);
+    pln4(item.prices);
+    pln4(item.totals);
     if (item.sku !== wanted.sku || item.name !== wanted.name || item.quantity !== wanted.count || item.show_backorder_badge === true || item.quantity_limits?.minimum !== 1 || item.quantity_limits?.multiple_of !== 1 || item.quantity_limits?.maximum < wanted.count) throw Error("basket_not_confirmed");
     const line2 = wanted.price * wanted.count;
-    if (!Number.isSafeInteger(line2) || cents4(item.prices.price) !== wanted.price || cents4(item.totals.line_total) + cents4(item.totals.line_total_tax) !== line2 || cents4(item.totals.line_subtotal) + cents4(item.totals.line_subtotal_tax) !== line2) throw Error("price_changed");
+    if (!Number.isSafeInteger(line2) || cents5(item.prices.price) !== wanted.price || cents5(item.totals.line_total) + cents5(item.totals.line_total_tax) !== line2 || cents5(item.totals.line_subtotal) + cents5(item.totals.line_subtotal_tax) !== line2) throw Error("price_changed");
     materials += line2;
   }
-  if (!Number.isSafeInteger(materials) || cents4(cart.totals.total_items) + cents4(cart.totals.total_items_tax) !== materials) throw Error("price_changed");
-  for (const key of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"]) if (cents4(cart.totals[key]) !== 0) throw Error("basket_not_confirmed");
-  const cost = cents4(cart.totals.total_shipping) + cents4(cart.totals.total_shipping_tax);
-  if (cents4(cart.totals.total_price) !== materials + cost || shipping !== void 0 && cost !== shipping) throw Error("basket_not_confirmed");
+  if (!Number.isSafeInteger(materials) || cents5(cart.totals.total_items) + cents5(cart.totals.total_items_tax) !== materials) throw Error("price_changed");
+  for (const key of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"]) if (cents5(cart.totals[key]) !== 0) throw Error("basket_not_confirmed");
+  const cost = cents5(cart.totals.total_shipping) + cents5(cart.totals.total_shipping_tax);
+  if (cents5(cart.totals.total_price) !== materials + cost || shipping !== void 0 && cost !== shipping) throw Error("basket_not_confirmed");
   if (cart.shipping_address?.country !== "PL" || cart.shipping_address.postcode !== postalCode || Object.entries(cart.shipping_address).some(([key, value2]) => !["country", "postcode"].includes(key) && value2 !== "")) throw Error("country_not_confirmed");
   return cart;
 }
@@ -26243,7 +26390,7 @@ async function prepare(packs, fetchImpl) {
 }
 async function readPatiProduct(source, fetchImpl) {
   const p = await prepare([{ source, count: 1 }], fetchImpl);
-  return { ...p.cards[0], evidenceSha256: (0, import_node_crypto12.createHash)("sha256").update(JSON.stringify(p.evidence)).digest("hex") };
+  return { ...p.cards[0], evidenceSha256: (0, import_node_crypto13.createHash)("sha256").update(JSON.stringify(p.evidence)).digest("hex") };
 }
 async function quotePati(order, postalCode, fetchImpl) {
   if (order.store !== "Pati Art Studio" || !/^\d{2}-\d{3}$/.test(postalCode)) throw Error("invalid_basket");
@@ -26262,12 +26409,12 @@ async function quotePati(order, postalCode, fetchImpl) {
   const couriers = groups[0].shipping_rates?.filter((rate2) => rate2.rate_id === SHIPPING_ID && rate2.method_id === "flexible_shipping_single" && rate2.name === "Kurier");
   if (couriers?.length !== 1) throw Error("no_home_delivery");
   const rate = couriers[0];
-  pln3(rate);
-  const cost = cents4(rate.price) + cents4(rate.taxes);
+  pln4(rate);
+  const cost = cents5(rate.price) + cents5(rate.taxes);
   if (cost <= 0) throw Error("no_home_delivery");
   const final = confirmCart2(await p.client.cartJson("/wp-json/wc/store/v1/cart/select-shipping-rate", { package_id: 0, rate_id: SHIPPING_ID }), p.expected, postalCode, cost);
   const selected = final.shipping_rates?.[0]?.shipping_rates?.filter((r) => r.selected);
-  if (!final.has_calculated_shipping || !final.payment_methods?.includes("bacs") || final.shipping_rates?.length !== 1 || final.shipping_rates[0].destination?.postcode !== postalCode || selected?.length !== 1 || selected[0].rate_id !== SHIPPING_ID || cents4(selected[0].price) + cents4(selected[0].taxes) !== cost) throw Error("basket_not_confirmed");
+  if (!final.has_calculated_shipping || !final.payment_methods?.includes("bacs") || final.shipping_rates?.length !== 1 || final.shipping_rates[0].destination?.postcode !== postalCode || selected?.length !== 1 || selected[0].rate_id !== SHIPPING_ID || cents5(selected[0].price) + cents5(selected[0].taxes) !== cost) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
   return { quote: {
     costGrosze: cost,
@@ -26279,12 +26426,12 @@ async function quotePati(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto12.createHash)("sha256").update(JSON.stringify([...p.evidence, located, final])).digest("hex")
+    evidenceSha256: (0, import_node_crypto13.createHash)("sha256").update(JSON.stringify([...p.evidence, located, final])).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/budshop-woo.ts
-var import_node_crypto13 = require("node:crypto");
+var import_node_crypto14 = require("node:crypto");
 var ORIGIN5 = "https://budshop24.pl";
 var PRODUCTS4 = [{
   sourceId: "budshop-atlas-cerplast-15kg",
@@ -26358,11 +26505,11 @@ function reviewedCourier(mediumCount, largeCount) {
     ...Array(largeCount).fill("large_parcel")
   ].join("_")}`, name: `Paczki/Worki: ${parts.join(" + ")}` };
 }
-var cents5 = (value2) => {
+var cents6 = (value2) => {
   if (typeof value2 !== "string" || !/^\d+$/.test(value2) || !Number.isSafeInteger(Number(value2))) throw Error("invalid_money");
   return Number(value2);
 };
-var pln4 = (value2) => {
+var pln5 = (value2) => {
   if (value2?.currency_code !== "PLN" || value2.currency_minor_unit !== 2) throw Error("retailer_currency_not_confirmed");
 };
 function reviewed5(source) {
@@ -26375,8 +26522,8 @@ function inspectBudshopProduct(product, source) {
   const expected = reviewed5(source);
   if (product?.id !== expected.id || product.sku !== expected.sku || product.name !== expected.apiName || product.permalink !== expected.url || product.type !== "simple" || product.has_options !== false || product.is_purchasable !== true || product.is_in_stock !== true || product.is_on_backorder !== false || product.stock_availability?.class !== "in-stock" || product.images?.[0]?.src !== expected.image)
     throw Error("product_unavailable");
-  pln4(product.prices);
-  const priceGrosze = cents5(product.prices.price);
+  pln5(product.prices);
+  const priceGrosze = cents6(product.prices.price);
   if (priceGrosze <= 0) throw Error("invalid_money");
   const lowStock = product.low_stock_remaining;
   if (lowStock != null && (!Number.isSafeInteger(lowStock) || lowStock < 1)) throw Error("product_unavailable");
@@ -26393,20 +26540,20 @@ function confirmCart3(cart, packs, postalCode, shipping) {
     const pack = expected.get(item.id);
     if (!pack) throw Error("basket_not_confirmed");
     expected.delete(item.id);
-    pln4(item.prices);
-    pln4(item.totals);
+    pln5(item.prices);
+    pln5(item.totals);
     if (item.sku !== pack.product.sku || item.name !== pack.product.cartName || item.quantity !== pack.count || item.show_backorder_badge === true || item.quantity_limits?.minimum !== 1 || item.quantity_limits?.multiple_of !== 1 || item.quantity_limits?.maximum < pack.count) throw Error("basket_not_confirmed");
     const line2 = pack.price * pack.count;
-    if (!Number.isSafeInteger(line2) || cents5(item.prices.price) !== pack.price || cents5(item.totals.line_total) + cents5(item.totals.line_total_tax) !== line2 || cents5(item.totals.line_subtotal) + cents5(item.totals.line_subtotal_tax) !== line2) throw Error("price_changed");
+    if (!Number.isSafeInteger(line2) || cents6(item.prices.price) !== pack.price || cents6(item.totals.line_total) + cents6(item.totals.line_total_tax) !== line2 || cents6(item.totals.line_subtotal) + cents6(item.totals.line_subtotal_tax) !== line2) throw Error("price_changed");
     materials += line2;
   }
   if (expected.size || !Number.isSafeInteger(materials)) throw Error("basket_not_confirmed");
-  pln4(cart.totals);
-  if (cents5(cart.totals.total_items) + cents5(cart.totals.total_items_tax) !== materials) throw Error("price_changed");
+  pln5(cart.totals);
+  if (cents6(cart.totals.total_items) + cents6(cart.totals.total_items_tax) !== materials) throw Error("price_changed");
   for (const key of ["total_discount", "total_discount_tax", "total_fees", "total_fees_tax"])
-    if (cents5(cart.totals[key]) !== 0) throw Error("basket_not_confirmed");
-  const cost = cents5(cart.totals.total_shipping) + cents5(cart.totals.total_shipping_tax);
-  if (cents5(cart.totals.total_price) !== materials + cost || shipping !== void 0 && cost !== shipping)
+    if (cents6(cart.totals[key]) !== 0) throw Error("basket_not_confirmed");
+  const cost = cents6(cart.totals.total_shipping) + cents6(cart.totals.total_shipping_tax);
+  if (cents6(cart.totals.total_price) !== materials + cost || shipping !== void 0 && cost !== shipping)
     throw Error("basket_not_confirmed");
   if (cart.shipping_address?.country !== "PL" || cart.shipping_address.postcode !== postalCode || Object.entries(cart.shipping_address).some(([key, value2]) => !["country", "postcode"].includes(key) && value2 !== ""))
     throw Error("country_not_confirmed");
@@ -26434,7 +26581,7 @@ async function prepare2(entries, fetchImpl) {
 async function readBudshopProduct(source, fetchImpl) {
   reviewed5(source);
   const result = await prepare2([{ source, count: 1 }], fetchImpl);
-  return { ...result.card, evidenceSha256: (0, import_node_crypto13.createHash)("sha256").update(JSON.stringify(result.evidence)).digest("hex") };
+  return { ...result.card, evidenceSha256: (0, import_node_crypto14.createHash)("sha256").update(JSON.stringify(result.evidence)).digest("hex") };
 }
 async function quoteBudshop(order, postalCode, fetchImpl) {
   if (order.store !== "Budshop24" || !/^\d{2}-\d{3}$/.test(postalCode) || !order.lines.length || order.lines.some((line2) => line2.packages.length !== 1 || line2.unit !== "kg")) throw Error("invalid_basket");
@@ -26457,24 +26604,24 @@ async function quoteBudshop(order, postalCode, fetchImpl) {
     throw Error("no_home_delivery");
   const mediumCount = result.packs.reduce((count, pack) => count + ([4808, 6240].includes(pack.product.id) ? pack.count : 0), 0);
   const largeCount = result.packs.reduce((count, pack) => count + ([4808, 6240].includes(pack.product.id) ? 0 : pack.count), 0);
-  const courier = reviewedCourier(mediumCount, largeCount);
-  const courierId = courier.id;
-  const couriers = groups[0].shipping_rates?.filter((rate2) => rate2.rate_id === courierId && rate2.method_id === "wsds_simple_dimensional" && rate2.name === courier.name);
+  const courier2 = reviewedCourier(mediumCount, largeCount);
+  const courierId = courier2.id;
+  const couriers = groups[0].shipping_rates?.filter((rate2) => rate2.rate_id === courierId && rate2.method_id === "wsds_simple_dimensional" && rate2.name === courier2.name);
   if (couriers?.length !== 1) throw Error("no_home_delivery");
   const rate = couriers[0];
-  pln4(rate);
-  const cost = cents5(rate.price) + cents5(rate.taxes);
+  pln5(rate);
+  const cost = cents6(rate.price) + cents6(rate.taxes);
   if (cost <= 0) throw Error("no_home_delivery");
   const final = confirmCart3(await result.client.cartJson(
     "/wp-json/wc/store/v1/cart/select-shipping-rate",
     { package_id: 0, rate_id: courierId }
   ), result.packs, postalCode, cost);
   const selected = final.shipping_rates?.[0]?.shipping_rates?.filter((r) => r.selected);
-  if (!final.has_calculated_shipping || !final.payment_methods?.includes("p24-online-payments") || final.shipping_rates?.length !== 1 || final.shipping_rates[0].destination?.postcode !== postalCode || selected?.length !== 1 || selected[0].rate_id !== courierId || cents5(selected[0].price) + cents5(selected[0].taxes) !== cost) throw Error("basket_not_confirmed");
+  if (!final.has_calculated_shipping || !final.payment_methods?.includes("p24-online-payments") || final.shipping_rates?.length !== 1 || final.shipping_rates[0].destination?.postcode !== postalCode || selected?.length !== 1 || selected[0].rate_id !== courierId || cents6(selected[0].price) + cents6(selected[0].taxes) !== cost) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
   return { quote: {
     costGrosze: cost,
-    carrier: courier.name,
+    carrier: courier2.name,
     payment: "Przelewy24",
     checkedAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + 6e5).toISOString(),
@@ -26482,12 +26629,12 @@ async function quoteBudshop(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto13.createHash)("sha256").update(JSON.stringify([...result.evidence, located, final])).digest("hex")
+    evidenceSha256: (0, import_node_crypto14.createHash)("sha256").update(JSON.stringify([...result.evidence, located, final])).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/kowalczyk-magento.ts
-var import_node_crypto14 = require("node:crypto");
+var import_node_crypto15 = require("node:crypto");
 var ORIGIN6 = "https://sklep-kowalczyk.pl";
 var reviews = [
   ...KOWALCZYK_PLASTER_REVIEWS,
@@ -26499,8 +26646,8 @@ var reviews = [
   // source: https://sklep-kowalczyk.pl/atlas-cerplast-podklad-grunt-pod-tynk-op-15kg-cp-00-15-52413.html
   { id: 33738, ean: "5905400530032", size: 15, unit: "kg", brand: "Atlas", category: "primer", name: "ATLAS CERPLAST Podk\u0142ad GRUNT pod tynk 15kg/op. (CP-00-15)", path: "/atlas-cerplast-podklad-grunt-pod-tynk-op-15kg-cp-00-15-52413.html", photo: "/5/9/5905400530032.png" }
 ];
-var attrs10 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var one13 = (values, reason) => {
+var attrs11 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var one14 = (values, reason) => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
@@ -26519,13 +26666,13 @@ function reviewedKowalczykSource(source) {
 function inspectKowalczykCard(raw, source) {
   const review2 = reviewedKowalczykSource(source), html = clean(raw);
   const canonical = elements(html, (a2) => a2.rel === "canonical");
-  if (!canonical.length || canonical.some((node) => attrs10(node).href !== source.url)) throw Error("product_identity_not_confirmed");
-  const h1 = text2(one13(elements(html, (a2, tag) => tag === "h1" && a2["data-ui-id"] === "page-title-wrapper"), "product_name_mismatch"));
+  if (!canonical.length || canonical.some((node) => attrs11(node).href !== source.url)) throw Error("product_identity_not_confirmed");
+  const h1 = text2(one14(elements(html, (a2, tag) => tag === "h1" && a2["data-ui-id"] === "page-title-wrapper"), "product_name_mismatch"));
   if (!sameName(h1, review2.name)) throw Error("product_name_mismatch");
-  const form2 = one13(elements(html, (a2, tag) => tag === "form" && a2.id === "product_addtocart_form"), "product_id_not_confirmed"), a = attrs10(form2);
+  const form2 = one14(elements(html, (a2, tag) => tag === "form" && a2.id === "product_addtocart_form"), "product_id_not_confirmed"), a = attrs11(form2);
   const action = new URL(a.action ?? "", ORIGIN6);
   if (a["data-sku"] !== review2.ean || action.origin !== ORIGIN6 || !action.pathname.endsWith("/product/" + review2.id + "/")) throw Error("product_identity_not_confirmed");
-  const scriptPrice = one13([...raw.matchAll(/initialFinalPrice:\s*(\d+(?:\.\d{1,2})?)\s*,/g)].map((m) => Number(m[1])), "product_price_ambiguous");
+  const scriptPrice = one14([...raw.matchAll(/initialFinalPrice:\s*(\d+(?:\.\d{1,2})?)\s*,/g)].map((m) => Number(m[1])), "product_price_ambiguous");
   const priceGrosze = amount4(scriptPrice);
   if (!priceGrosze) throw Error("invalid_money");
   if (!raw.includes("product-price-" + review2.id)) throw Error("product_id_not_confirmed");
@@ -26600,7 +26747,7 @@ async function prepare3(wanted, fetchImpl) {
 }
 async function readKowalczykProduct(source, fetchImpl) {
   const p = await prepare3([{ source, count: 1, priceGrosze: 0 }], fetchImpl);
-  return { priceGrosze: p.wanted[0].priceGrosze, imageUrl: p.images.get(source.id), evidenceSha256: (0, import_node_crypto14.createHash)("sha256").update(JSON.stringify(p.evidence)).digest("hex") };
+  return { priceGrosze: p.wanted[0].priceGrosze, imageUrl: p.images.get(source.id), evidenceSha256: (0, import_node_crypto15.createHash)("sha256").update(JSON.stringify(p.evidence)).digest("hex") };
 }
 async function quoteKowalczyk(order, postalCode, fetchImpl) {
   if (order.store !== "E-Kowalczyk" || !/^\d{2}-\d{3}$/.test(postalCode)) throw Error("invalid_basket");
@@ -26616,7 +26763,7 @@ async function quoteKowalczyk(order, postalCode, fetchImpl) {
   const paymentTitle = payments.find((row) => row.code === "checkmo").title;
   const methods = await p.client.magento("estimate", { postalCode });
   if (!Array.isArray(methods)) throw Error("no_home_delivery");
-  const method = one13(methods.filter((row) => row.carrier_code === "inpostcourier" && row.method_code === "standard" && row.carrier_title === "InPost Kurier" && row.method_title === "Kurier" && row.available === true && row.error_message === ""), "no_home_delivery");
+  const method = one14(methods.filter((row) => row.carrier_code === "inpostcourier" && row.method_code === "standard" && row.carrier_title === "InPost Kurier" && row.method_title === "Kurier" && row.available === true && row.error_message === ""), "no_home_delivery");
   const cost = amount4(method.price_incl_tax);
   if (amount4(method.price_excl_tax) > cost) throw Error("invalid_money");
   const initial = await p.client.magento("calculate", { postalCode });
@@ -26627,22 +26774,22 @@ async function quoteKowalczyk(order, postalCode, fetchImpl) {
   if (payment?.method !== "checkmo") throw Error("no_prepaid_payment");
   const final = await p.client.magento("calculate", { postalCode });
   confirmKowalczykTotals(final, wanted, cost);
-  const ship = one13(final.total_segments.filter((row) => row.code === "shipping"), "basket_not_confirmed");
+  const ship = one14(final.total_segments.filter((row) => row.code === "shipping"), "basket_not_confirmed");
   if (ship.title !== "Wysy\u0142ka i obs\u0142uga (InPost Kurier - Kurier)") throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze: cost, carrier: "InPost Kurier", payment: paymentTitle, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN6 + "/checkout/cart/", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto14.createHash)("sha256").update(JSON.stringify([...p.evidence, { postalCode, methods, payment, initial, final }])).digest("hex") } };
+  return { quote: { costGrosze: cost, carrier: "InPost Kurier", payment: paymentTitle, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN6 + "/checkout/cart/", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto15.createHash)("sha256").update(JSON.stringify([...p.evidence, { postalCode, methods, payment, initial, final }])).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/qshop-product.ts
-var import_node_crypto15 = require("node:crypto");
+var import_node_crypto16 = require("node:crypto");
 var TOKMET_ORIGIN = "https://sklep.tokmet.pl";
 var TOKMET_URL = TOKMET_ORIGIN + "/wezyk_do_baterii_stojacej_38_x_m101_l__30_cm_dluga_koncowka-2806i";
 var TOKMET_NAME = 'W\u0118\u017BYK DO BATERII STOJ\u0104CEJ 3/8" x M10*1 L - 30 CM D\u0141UGA KO\u0143C\xD3WKA';
-var one14 = (rows, reason) => {
+var one15 = (rows, reason) => {
   if (rows.length !== 1) throw Error(reason);
   return rows[0];
 };
-var attrs11 = (el) => attrs(el.match(/^<[^>]+>/)?.[0] ?? "");
+var attrs12 = (el) => attrs(el.match(/^<[^>]+>/)?.[0] ?? "");
 var text3 = (el) => text2(el).replace(/&#47;/g, "/");
 var money5 = (el) => {
   const amount8 = text3(el).match(/^([\d ,.]+)\s*zł$/)?.[1], value2 = amount8 ? parsePriceToGrosze(amount8) : null;
@@ -26656,33 +26803,33 @@ function inspectTokmetProduct(listHtml, cardHtml, source) {
   review(source);
   const list = clean(listHtml), card = clean(cardHtml);
   if (!text3(card).includes("Obecna waluta: PL")) throw Error("retailer_currency_not_confirmed");
-  const row = one14(elements(list, (_a, tag) => tag === "figure").filter((el) => elements(el, (a) => a.class === "rwd-item-name" && /\-2806i$/.test(a.href ?? "")).length), "product_identity_not_confirmed");
-  if (text3(one14(elements(row, (a) => a.class === "rwd-product-list-sign"), "product_identity_not_confirmed")) !== "Symbol: WS-20-030-G") throw Error("product_identity_not_confirmed");
-  const anchor = one14(elements(row, (a) => a.class === "rwd-item-name"), "product_identity_not_confirmed");
-  if (new URL(attrs11(anchor).href, TOKMET_ORIGIN).href !== source.url || text3(anchor) !== source.name) throw Error("product_variant_mismatch");
-  if (text3(one14(elements(card, (_a, t) => t === "h1"), "product_identity_not_confirmed")) !== source.name.replace('3/8"', "3/8")) throw Error("product_variant_mismatch");
+  const row = one15(elements(list, (_a, tag) => tag === "figure").filter((el) => elements(el, (a) => a.class === "rwd-item-name" && /\-2806i$/.test(a.href ?? "")).length), "product_identity_not_confirmed");
+  if (text3(one15(elements(row, (a) => a.class === "rwd-product-list-sign"), "product_identity_not_confirmed")) !== "Symbol: WS-20-030-G") throw Error("product_identity_not_confirmed");
+  const anchor = one15(elements(row, (a) => a.class === "rwd-item-name"), "product_identity_not_confirmed");
+  if (new URL(attrs12(anchor).href, TOKMET_ORIGIN).href !== source.url || text3(anchor) !== source.name) throw Error("product_variant_mismatch");
+  if (text3(one15(elements(card, (_a, t) => t === "h1"), "product_identity_not_confirmed")) !== source.name.replace('3/8"', "3/8")) throw Error("product_variant_mismatch");
   if (elements(card, (a, t) => t === "a" && a.href === "invena-INVENA.html").map(text3).join("|") !== "INVENA") throw Error("product_brand_not_confirmed");
-  const id = one14(elements(card, (a) => a.id === "product-cart-itemId"), "product_identity_not_confirmed");
-  if (attrs11(id).value !== "2806") throw Error("product_identity_not_confirmed");
-  if (!elements(card, (_a, t) => t === "button").some((el) => attrs11(el).onclick === "dynamic_cart.add_content('2806');" && text3(el) === "shopping_cart Dodaj do koszyka")) throw Error("product_form_not_confirmed");
-  const priceGrosze = money5(one14(elements(card, (a) => a.id === "product_price_simple_brutto1"), "retailer_gross_price_not_confirmed"));
-  if (money5(one14(elements(row, (a) => a.class === "product_price_simple"), "retailer_gross_price_not_confirmed")) !== priceGrosze || parsePriceToGrosze(attrs11(one14(elements(card, (a) => a.id === "product-cart-price"), "retailer_gross_price_not_confirmed")).value) !== priceGrosze) throw Error("retailer_gross_price_mismatch");
-  if (!/^VAT: 23 % - [\d .]+ zł netto$/.test(text3(one14(elements(card, (a) => a.class === "rwd_show_item_price_netto"), "retailer_gross_price_not_confirmed")))) throw Error("retailer_gross_price_not_confirmed");
-  const stock = text3(one14(elements(row, (a) => a.class === "rwd-avl-b"), "retailer_stock_not_confirmed")).match(/^Dostępność: (\d+) szt\.$/)?.[1];
+  const id = one15(elements(card, (a) => a.id === "product-cart-itemId"), "product_identity_not_confirmed");
+  if (attrs12(id).value !== "2806") throw Error("product_identity_not_confirmed");
+  if (!elements(card, (_a, t) => t === "button").some((el) => attrs12(el).onclick === "dynamic_cart.add_content('2806');" && text3(el) === "shopping_cart Dodaj do koszyka")) throw Error("product_form_not_confirmed");
+  const priceGrosze = money5(one15(elements(card, (a) => a.id === "product_price_simple_brutto1"), "retailer_gross_price_not_confirmed"));
+  if (money5(one15(elements(row, (a) => a.class === "product_price_simple"), "retailer_gross_price_not_confirmed")) !== priceGrosze || parsePriceToGrosze(attrs12(one15(elements(card, (a) => a.id === "product-cart-price"), "retailer_gross_price_not_confirmed")).value) !== priceGrosze) throw Error("retailer_gross_price_mismatch");
+  if (!/^VAT: 23 % - [\d .]+ zł netto$/.test(text3(one15(elements(card, (a) => a.class === "rwd_show_item_price_netto"), "retailer_gross_price_not_confirmed")))) throw Error("retailer_gross_price_not_confirmed");
+  const stock = text3(one15(elements(row, (a) => a.class === "rwd-avl-b"), "retailer_stock_not_confirmed")).match(/^Dostępność: (\d+) szt\.$/)?.[1];
   if (!stock || Number(stock) < 1) throw Error("retailer_out_of_stock");
   if (!Number.isSafeInteger(Number(stock)) || Number(stock) > 1e9) throw Error("retailer_stock_not_confirmed");
-  if (text3(one14(elements(card, (a) => a.id === "rwd-avl"), "retailer_stock_not_confirmed")) !== `Dost\u0119pno\u015B\u0107: ${stock} szt. Dost\u0119pne natychmiast!`) throw Error("retailer_stock_not_confirmed");
-  const image = one14(elements(card, (a, t) => t === "img" && a.id === "picture"), "product_photo_not_confirmed"), imageUrl = new URL(attrs11(image).src, TOKMET_ORIGIN).href;
+  if (text3(one15(elements(card, (a) => a.id === "rwd-avl"), "retailer_stock_not_confirmed")) !== `Dost\u0119pno\u015B\u0107: ${stock} szt. Dost\u0119pne natychmiast!`) throw Error("retailer_stock_not_confirmed");
+  const image = one15(elements(card, (a, t) => t === "img" && a.id === "picture"), "product_photo_not_confirmed"), imageUrl = new URL(attrs12(image).src, TOKMET_ORIGIN).href;
   if (new URL(imageUrl).origin !== TOKMET_ORIGIN || !imageUrl.includes("pic81087437639.jpg")) throw Error("product_photo_not_confirmed");
   return { priceGrosze, stock: Number(stock), imageUrl };
 }
 function confirmTokmetCart(html, priceGrosze) {
   const safe = clean(html), quantities2 = elements(safe, (a) => /^qty\[/.test(a.id ?? "")), ids = elements(safe, (a) => /^cart_qty_type\[/.test(a.id ?? ""));
-  if (quantities2.length !== 1 || attrs11(quantities2[0]).id !== "qty[1]" || attrs11(quantities2[0]).value !== "1" || !/^cart_operate\.UpdateQty\(event,'1','2806','\d+'\)$/.test(attrs11(quantities2[0]).onkeyup ?? "") || ids.length !== 1 || attrs11(ids[0]).id !== "cart_qty_type[2806]" || attrs11(ids[0]).value !== "0") throw Error("basket_not_confirmed");
+  if (quantities2.length !== 1 || attrs12(quantities2[0]).id !== "qty[1]" || attrs12(quantities2[0]).value !== "1" || !/^cart_operate\.UpdateQty\(event,'1','2806','\d+'\)$/.test(attrs12(quantities2[0]).onkeyup ?? "") || ids.length !== 1 || attrs12(ids[0]).id !== "cart_qty_type[2806]" || attrs12(ids[0]).value !== "0") throw Error("basket_not_confirmed");
   const links = elements(safe, (a, t) => t === "a" && a.href === "cart.php?action=remove_item&id=2806");
   if (links.length !== 1) throw Error("basket_not_confirmed");
   const prices = elements(safe, (a) => a.class === "step3_data").map(text3).filter((s) => /^\d[\d ,.]*zł$/.test(s));
-  if (prices.length !== 2 || prices.some((value2) => money5(value2) !== priceGrosze) || money5(one14(elements(safe, (a) => a.class === "simple_cart_step_1_sum_netto"), "basket_not_confirmed")) !== priceGrosze) throw Error("retailer_gross_price_mismatch");
+  if (prices.length !== 2 || prices.some((value2) => money5(value2) !== priceGrosze) || money5(one15(elements(safe, (a) => a.class === "simple_cart_step_1_sum_netto"), "basket_not_confirmed")) !== priceGrosze) throw Error("retailer_gross_price_mismatch");
   if (!text3(safe).includes(TOKMET_NAME) || !elements(safe, (a) => a.id === "submit" && a.onclick === "__cart_form.Send('buyall.php')").length) throw Error("basket_not_confirmed");
 }
 async function readTokmetProduct(source, fetchImpl) {
@@ -26693,11 +26840,11 @@ async function readTokmetProduct(source, fetchImpl) {
   if (!text3(clean(empty)).includes("Tw\xF3j koszyk jest pusty") || elements(empty, (a) => /^qty\[|^cart_qty_type\[/.test(a.id ?? "")).length) throw Error("basket_not_confirmed");
   const added = await client.text("/_dynamic_cart.php?action=add&itemId=2806&qty=1&dbv=&view_only_price=false"), cart = await client.text("/cart.php");
   confirmTokmetCart(cart, current2.priceGrosze);
-  return { stock: current2.stock, product: { "@type": "Product", name: source.name, gtin13: source.ean, brand: source.brand, image: current2.imageUrl, offers: { "@type": "Offer", price: (current2.priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } }, evidenceSha256: (0, import_node_crypto15.createHash)("sha256").update(JSON.stringify([list, card, empty, added, cart])).digest("hex") };
+  return { stock: current2.stock, product: { "@type": "Product", name: source.name, gtin13: source.ean, brand: source.brand, image: current2.imageUrl, offers: { "@type": "Offer", price: (current2.priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } }, evidenceSha256: (0, import_node_crypto16.createHash)("sha256").update(JSON.stringify([list, card, empty, added, cart])).digest("hex") };
 }
 
 // artifacts/api-server/src/lib/topboden-product.ts
-var import_node_crypto16 = require("node:crypto");
+var import_node_crypto17 = require("node:crypto");
 var TOPBODEN_API = "https://api.topboden.pl";
 function confirmTopbodenProduct(product, source, count = source.purchaseMultiple ?? 1) {
   const underlay = confirmTopbodenUnderlaySource(source);
@@ -26765,7 +26912,7 @@ async function readTopbodenProduct(source, fetchImpl, count = source.purchaseMul
   if (records.length !== 1 || !(reviewedNativePack ? accessoryIdentity : records[0].name?.startsWith(product.name))) throw Error("product_identity_not_confirmed");
   const offer = records[0].offers;
   if (offer?.priceCurrency !== "PLN" || parsePriceToGrosze(offer.price) !== confirmed.priceGrosze || !/\/InStock$/.test(String(offer.availability))) throw Error("retailer_gross_price_not_confirmed");
-  return { ...confirmed, imageUrl: primary.imageUrl, product, validUntil: offer.priceValidUntil ?? null, evidenceSha256: (0, import_node_crypto16.createHash)("sha256").update(JSON.stringify([product, html])).digest("hex") };
+  return { ...confirmed, imageUrl: primary.imageUrl, product, validUntil: offer.priceValidUntil ?? null, evidenceSha256: (0, import_node_crypto17.createHash)("sha256").update(JSON.stringify([product, html])).digest("hex") };
 }
 
 // artifacts/api-server/src/lib/prestashop-product.ts
@@ -26779,9 +26926,9 @@ function classElements(html, name) {
 }
 function prestashopMoney(value2) {
   const match = value2.replace(/[\s\u00a0]/g, "").match(/^(\d+),(\d{2})zł$/);
-  const cents6 = match ? Number(match[1]) * 100 + Number(match[2]) : NaN;
-  if (!Number.isSafeInteger(cents6) || cents6 < 0) throw Error("invalid_money");
-  return cents6;
+  const cents7 = match ? Number(match[1]) * 100 + Number(match[2]) : NaN;
+  if (!Number.isSafeInteger(cents7) || cents7 < 0) throw Error("invalid_money");
+  return cents7;
 }
 function readPrestashopProduct(html, source) {
   const safe = clean(html);
@@ -26789,9 +26936,9 @@ function readPrestashopProduct(html, source) {
   const byId2 = (id) => exactlyOne(elements(product, (a) => a.id === id), "product_identity_ambiguous");
   const identityValue = (id) => {
     const field = exactlyOne(elements(byId2(id), (a) => a.itemprop === "sku"), "product_identity_ambiguous");
-    const attrs17 = attrs(opening(field));
-    if (attrs17.content !== text2(field)) throw Error("product_identity_mismatch");
-    return attrs17.content;
+    const attrs18 = attrs(opening(field));
+    if (attrs18.content !== text2(field)) throw Error("product_identity_mismatch");
+    return attrs18.content;
   };
   if (identityValue("product_ean") !== source.ean || !source.retailerSku || identityValue("product_reference") !== source.retailerSku) throw Error("product_identity_mismatch");
   if (source.packageSize !== 1 || source.unit !== "szt") throw Error("retailer_unit_not_confirmed");
@@ -26848,9 +26995,9 @@ var izoAttrs = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
 var izoOne = exactlyOne;
 function izoMoney(text6, numeric2) {
   if (typeof text6 !== "string" || typeof numeric2 !== "number" || !Number.isFinite(numeric2)) throw Error("invalid_money");
-  const match = text6.replace(/[\s\u00a0]/g, "").match(/^(\d+),(\d{2})zł$/), cents6 = match ? Number(match[1]) * 100 + Number(match[2]) : NaN;
-  if (!Number.isSafeInteger(cents6) || cents6 < 0 || Math.abs(numeric2 * 100 - cents6) > 1e-5) throw Error("invalid_money");
-  return cents6;
+  const match = text6.replace(/[\s\u00a0]/g, "").match(/^(\d+),(\d{2})zł$/), cents7 = match ? Number(match[1]) * 100 + Number(match[2]) : NaN;
+  if (!Number.isSafeInteger(cents7) || cents7 < 0 || Math.abs(numeric2 * 100 - cents7) > 1e-5) throw Error("invalid_money");
+  return cents7;
 }
 function readIzosystemsState(html) {
   const matches = [...html.matchAll(/var prestashop = ([^\r\n]+);/g)];
@@ -26866,7 +27013,7 @@ function readIzosystemsProduct(html, source) {
   const detail = byId2("product-details"), data = JSON.parse(izoAttrs(detail)["data-product"]);
   const name = text2(izoOne(elements(product, (_a, t) => t === "h1"), "product_name_ambiguous"));
   const prices = izoOne(classElements(product, "product-prices"), "product_price_ambiguous");
-  const labelled2 = (cls13) => text2(izoOne(classElements(prices, cls13), "product_identity_ambiguous"));
+  const labelled2 = (cls14) => text2(izoOne(classElements(prices, cls14), "product_identity_ambiguous"));
   if (data.id !== 1783 || data.id_product !== 1783 || String(data.id_product_attribute) !== "0" || data.reference !== "135633" || data.name !== name || data.link !== source.url || labelled2("product-ean13") !== "EAN: " + source.ean || labelled2("product-reference") !== "Indeks: " + source.retailerSku) throw Error("product_identity_mismatch");
   if (!/Soudal SWS Basic Plus Inside 90mm x 30m$/.test(name) || izoAttrs(izoOne(elements(product, (a) => a.itemprop === "brand"), "product_brand_ambiguous")).content !== "SOUDAL") throw Error("product_variant_mismatch");
   if (data.available_for_order !== "1" || data.allow_oosp !== 0 || !Number.isSafeInteger(data.quantity) || data.quantity < 1 || data.quantity_all_versions !== data.quantity) throw Error("retailer_out_of_stock");
@@ -26906,17 +27053,17 @@ function readKrasnyStock(html, source) {
 }
 
 // artifacts/api-server/src/lib/bmb.ts
-var import_node_crypto17 = require("node:crypto");
+var import_node_crypto18 = require("node:crypto");
 var BMB_ORIGIN = "https://bmbtechnologie.pl";
 var BMB_BASKET = "/order/basket.html";
 var NAME = "\u015Arodek gruntuj\u0105cy Knauf Grundiermittel 60 15KG";
 var URL3 = BMB_ORIGIN + "/grunty-do-tynkowania/srodek-gruntujacy-knauf-grundiermittel-60-15kg.html";
-var one15 = (nodes) => exactlyOne(nodes, "basket_not_confirmed");
-var cls9 = (html, name) => one15(classElements(html, name));
+var one16 = (nodes) => exactlyOne(nodes, "basket_not_confirmed");
+var cls10 = (html, name) => one16(classElements(html, name));
 var attr = (html) => attrs(html.match(/^<[^>]+>/)?.[0] ?? "");
-var byName = (html, name) => one15(elements(html, (a, t) => t === "input" && a.name === name));
+var byName = (html, name) => one16(elements(html, (a, t) => t === "input" && a.name === name));
 var form = (html, id) => {
-  const node = one15(elements(html, (a2, t) => t === "form" && a2.id === id)), a = attr(node);
+  const node = one16(elements(html, (a2, t) => t === "form" && a2.id === id)), a = attr(node);
   if (a.method !== "post" || a.action !== BMB_ORIGIN + BMB_BASKET) throw Error("invalid_cart_route");
   return node;
 };
@@ -26925,13 +27072,13 @@ function reviewedBmbSource(s) {
 }
 function readBmbProduct(html, source) {
   reviewedBmbSource(source);
-  const primary = one15(classElements(clean(html), "productCardMain"));
-  const name = text2(cls9(primary, "productCardMain__name"));
-  const brand = cls9(primary, "productCardMain__producer"), brandImage = one15(elements(brand, (_a, t) => t === "img"));
+  const primary = one16(classElements(clean(html), "productCardMain"));
+  const name = text2(cls10(primary, "productCardMain__name"));
+  const brand = cls10(primary, "productCardMain__producer"), brandImage = one16(elements(brand, (_a, t) => t === "img"));
   if (name !== NAME || attr(brand).href !== BMB_ORIGIN + "/knauf/" || attr(brandImage).alt !== "Knauf") throw Error("product_identity_mismatch");
-  const info = cls9(primary, "productCardMain__infoBlock");
+  const info = cls10(primary, "productCardMain__infoBlock");
   if (attr(info)["data-id"] !== "5454") throw Error("product_id_not_confirmed");
-  const param = (name2) => text2(cls9(cls9(info, "productParam--" + name2), "productParam__value"));
+  const param = (name2) => text2(cls10(cls10(info, "productParam--" + name2), "productParam__value"));
   if (param("symbol") !== source.ean) throw Error("product_ean_not_confirmed");
   const stockMatch = param("availability").match(/^(\d{1,9}) szt\.$/);
   if (!stockMatch) throw Error("retailer_stock_not_confirmed");
@@ -26941,42 +27088,42 @@ function readBmbProduct(html, source) {
   if (input2.type !== "text" || input2.value !== "1" || input2["data-min"] !== "1" || input2["data-qip"] !== "1" || input2["data-max"] !== String(stock)) throw Error("purchase_rules_changed");
   const priceGrosze = prestashopMoney(param("price"));
   if (priceGrosze <= 0) throw Error("invalid_money");
-  const image = attr(one15(elements(primary, (a, t) => t === "img" && a.alt === NAME))).src;
+  const image = attr(one16(elements(primary, (a, t) => t === "img" && a.alt === NAME))).src;
   if (image !== source.imageUrl) throw Error("product_image_not_confirmed");
   return { name, stock, priceGrosze, imageUrl: image };
 }
 function confirmBmbBasket(html, source, count, priceGrosze) {
   reviewedBmbSource(source);
   if (!Number.isSafeInteger(count) || count < 1 || count > MAX_RETAIL_PACKAGES || !Number.isSafeInteger(priceGrosze) || priceGrosze <= 0 || !Number.isSafeInteger(count * priceGrosze)) throw Error("invalid_basket");
-  const safe = clean(html), table = cls9(safe, "order_table"), row = one15(classElements(table, "order_product_row"));
-  const name = cls9(row, "col_name"), link = one15(elements(name, (_a, t) => t === "a"));
+  const safe = clean(html), table = cls10(safe, "order_table"), row = one16(classElements(table, "order_product_row"));
+  const name = cls10(row, "col_name"), link = one16(elements(name, (_a, t) => t === "a"));
   if (attr(link).href !== source.url || text2(link) !== NAME + " " + source.ean || text2(name) !== NAME + " " + source.ean) throw Error("basket_not_confirmed");
   const input2 = attr(byName(row, "product[5454]"));
   if (input2.value !== String(count) || input2["data-qip"] !== "1" || input2["data-min"] !== "1") throw Error("basket_not_confirmed");
-  const gross3 = cls9(row, "col_priceg"), value2 = cls9(row, "col_valueg");
+  const gross3 = cls10(row, "col_priceg"), value2 = cls10(row, "col_valueg");
   if (attr(gross3)["data-th"] !== "Cena brutto" || attr(value2)["data-th"] !== "Warto\u015B\u0107 brutto") throw Error("retailer_gross_price_not_confirmed");
   if (prestashopMoney(text2(gross3)) !== priceGrosze) throw Error("price_changed");
   const total = count * priceGrosze;
-  if (prestashopMoney(text2(value2)) !== total || prestashopMoney(text2(one15(elements(table, (a) => a["data-th"] === "Warto\u015B\u0107 produkt\xF3w brutto:")))) !== total || prestashopMoney(text2(cls9(table, "order-sum-with-discount-value"))) !== total) throw Error("basket_not_confirmed");
+  if (prestashopMoney(text2(value2)) !== total || prestashopMoney(text2(one16(elements(table, (a) => a["data-th"] === "Warto\u015B\u0107 produkt\xF3w brutto:")))) !== total || prestashopMoney(text2(cls10(table, "order-sum-with-discount-value"))) !== total) throw Error("basket_not_confirmed");
   return { safe, materialsGrosze: total };
 }
 function confirmBmbDelivery(html, source, count, priceGrosze) {
   const { safe, materialsGrosze } = confirmBmbBasket(html, source, count, priceGrosze);
-  if (text2(cls9(safe, "order_delivery_country_wrap")) !== "Kraj dostawy Polska - zmie\u0144") throw Error("country_not_confirmed");
+  if (text2(cls10(safe, "order_delivery_country_wrap")) !== "Kraj dostawy Polska - zmie\u0144") throw Error("country_not_confirmed");
   const selected = (id) => {
     const f = form(safe, id), inputs = elements(f, (a, t) => t === "input" && a.name === "payment_delivery" && a.checked === "checked");
-    if (attr(one15(inputs)).value !== "51") throw Error("no_home_delivery");
-    return one15(elements(f, (_a, t) => t === "label").filter((n) => elements(n, (a, t) => t === "input" && a.name === "payment_delivery" && a.value === "51").length === 1));
+    if (attr(one16(inputs)).value !== "51") throw Error("no_home_delivery");
+    return one16(elements(f, (_a, t) => t === "label").filter((n) => elements(n, (a, t) => t === "input" && a.name === "payment_delivery" && a.value === "51").length === 1));
   };
-  const carrier = selected("delivery"), payment = selected("payment"), pallet = cls9(carrier, "delivery_tile_pallet_info");
-  if (text2(cls9(carrier, "order_tile_name").replace(pallet, "")) !== "Wysy\u0142ka paletowa" || text2(cls9(payment, "order_tile_name")) !== "Przelewy24.pl") throw Error("no_home_delivery");
-  const palletRow = one15(elements(pallet, (_a, t) => t === "li")), match = text2(palletRow).match(/^(\d{1,4}) x Paleta KN-WO - (\d{1,6})(?:,(\d{2}))?zł$/);
+  const carrier = selected("delivery"), payment = selected("payment"), pallet = cls10(carrier, "delivery_tile_pallet_info");
+  if (text2(cls10(carrier, "order_tile_name").replace(pallet, "")) !== "Wysy\u0142ka paletowa" || text2(cls10(payment, "order_tile_name")) !== "Przelewy24.pl") throw Error("no_home_delivery");
+  const palletRow = one16(elements(pallet, (_a, t) => t === "li")), match = text2(palletRow).match(/^(\d{1,4}) x Paleta KN-WO - (\d{1,6})(?:,(\d{2}))?zł$/);
   if (!match || Number(match[1]) < 1) throw Error("basket_not_confirmed");
   const palletGrosze = Number(match[1]) * (Number(match[2]) * 100 + Number(match[3] ?? 0));
-  const carrierGrosze = prestashopMoney(text2(cls9(carrier, "order_tile_price"))), paymentText = text2(cls9(payment, "order_tile_price"));
+  const carrierGrosze = prestashopMoney(text2(cls10(carrier, "order_tile_price"))), paymentText = text2(cls10(payment, "order_tile_price"));
   if (!paymentText.startsWith("+")) throw Error("invalid_money");
   const paymentGrosze = prestashopMoney(paymentText.slice(1)), costGrosze = carrierGrosze + palletGrosze + paymentGrosze;
-  const totalGrosze = prestashopMoney(text2(cls9(safe, "order_price_summ")));
+  const totalGrosze = prestashopMoney(text2(cls10(safe, "order_price_summ")));
   if (!Number.isSafeInteger(costGrosze) || totalGrosze !== materialsGrosze + costGrosze) throw Error("basket_not_confirmed");
   return { costGrosze, carrier: "Wysy\u0142ka paletowa + paleta KN-WO", payment: "Przelewy24.pl", carrierGrosze, palletGrosze, paymentGrosze, totalGrosze };
 }
@@ -26990,7 +27137,7 @@ async function readBmbCart(source, count, fetchImpl, expectedPrice) {
   await client.text(BMB_BASKET, { "add_product[5454]": String(count) });
   const cart = await client.text(BMB_BASKET);
   confirmBmbBasket(cart, source, count, product.priceGrosze);
-  return { product, cart, evidenceSha256: (0, import_node_crypto17.createHash)("sha256").update(page).update(cart).digest("hex") };
+  return { product, cart, evidenceSha256: (0, import_node_crypto18.createHash)("sha256").update(page).update(cart).digest("hex") };
 }
 async function quoteBmb(order, fetchImpl) {
   if (order.store !== "BMB Technologie" || order.lines.length !== 1 || order.lines[0].packages.length !== 1) throw Error("invalid_basket");
@@ -27002,7 +27149,7 @@ async function quoteBmb(order, fetchImpl) {
 }
 
 // artifacts/api-server/src/lib/abstore-product.ts
-var one16 = (values, reason) => {
+var one17 = (values, reason) => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
@@ -27011,7 +27158,7 @@ var byClass2 = (html, name) => elements(html, (a) => a.class?.split(/\s+/).inclu
 function readAbstoreProduct(html, source) {
   if (new URL(source.url).origin !== "https://kronodom.pl") throw Error("invalid_retailer_origin");
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((match2) => match2[1]);
-  const raw = one16(scripts.filter((script) => /^\s*const productData = /.test(script)), "product_identity_ambiguous");
+  const raw = one17(scripts.filter((script) => /^\s*const productData = /.test(script)), "product_identity_ambiguous");
   const literal2 = raw.match(/^\s*const productData = ([\s\S]*);\s*$/)?.[1];
   if (!literal2) throw Error("product_identity_not_confirmed");
   const data = JSON.parse(literal2), schema = JSON.parse(data.schemaOrg?.jsonld ?? "null");
@@ -27027,14 +27174,14 @@ function readAbstoreProduct(html, source) {
   const price2 = unit.priceForUnit, gross3 = typeof price2?.finalGross === "string" ? price2.finalGross.replace(/[\s\u00a0]/g, "").match(/^(\d+),(\d{2})zł$/) : null;
   const unitGrosze = gross3 ? Number(gross3[1]) * 100 + Number(gross3[2]) : NaN;
   if (price2?.currency !== "PLN" || price2.currencyValue !== "PLN" || schema.offers.priceCurrency !== "PLN" || !Number.isSafeInteger(unitGrosze) || unitGrosze <= 0 || parsePriceToGrosze(price2.finalGrossValue) !== unitGrosze || parsePriceToGrosze(data.price?.finalGrossValue) !== unitGrosze || parsePriceToGrosze(schema.offers.price) !== unitGrosze) throw Error("retailer_gross_price_mismatch");
-  const safe = clean(html), primary = one16(elements(safe, (a) => a.id === "product-details-div"), "product_identity_ambiguous");
-  const name = text2(one16(elements(primary, (_a, tag) => tag === "h1"), "product_name_ambiguous"));
+  const safe = clean(html), primary = one17(elements(safe, (a) => a.id === "product-details-div"), "product_identity_ambiguous");
+  const name = text2(one17(elements(primary, (_a, tag) => tag === "h1"), "product_name_ambiguous"));
   if (name !== data.name || !text2(primary).includes(`Indeks katalogowy: ${source.ean}`)) throw Error("product_identity_not_confirmed");
-  const input2 = opening2(one16(elements(primary, (a, tag) => tag === "input" && a.class?.split(/\s+/).includes("touch-spin")), "product_form_ambiguous"));
-  const button = opening2(one16(elements(primary, (a, tag) => tag === "button" && a["data-module"] === "cart/cartButton"), "product_form_ambiguous"));
+  const input2 = opening2(one17(elements(primary, (a, tag) => tag === "input" && a.class?.split(/\s+/).includes("touch-spin")), "product_form_ambiguous"));
+  const button = opening2(one17(elements(primary, (a, tag) => tag === "button" && a["data-module"] === "cart/cartButton"), "product_form_ambiguous"));
   if (input2["data-product-id"] !== String(source.productId) || input2["data-offer-pos-id"] !== String(source.productId) || input2["data-unitid"] !== String(unit.unitId) || input2["data-unitsc"] !== "m2" || button["data-product-id"] !== String(source.productId) || button["data-sale-unit-id"] !== String(unit.unitId) || button["data-unitsc"] !== "m2") throw Error("product_form_ambiguous");
   if (Number(input2["data-step"]) !== source.packageSize || Number(input2["data-min"]) !== source.packageSize || Number(button["data-qty"]) !== source.packageSize) throw Error("purchase_rules_changed");
-  const visible = text2(one16(byClass2(one16(byClass2(primary, "abs-product-header-price"), "product_price_ambiguous"), "abs-item-price-final"), "product_price_ambiguous"));
+  const visible = text2(one17(byClass2(one17(byClass2(primary, "abs-product-header-price"), "product_price_ambiguous"), "abs-item-price-final"), "product_price_ambiguous"));
   const match = visible.match(/^([\d\s,.]+)\s*zł\s*brutto\s*\/\s*m2$/);
   if (!match || parsePriceToGrosze(match[1].trim().replace(",", ".")) !== unitGrosze) throw Error("retailer_gross_price_mismatch");
   if (schema.offers.availability !== "InStock") throw Error("retailer_out_of_stock");
@@ -27059,7 +27206,7 @@ var only2 = (values, reason) => {
   return values[0];
 };
 var byClass3 = (html, name) => elements(html, (a) => a.class?.split(/\s+/).includes(name) ?? false);
-var attrs12 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var attrs13 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
 var nameText = (value2) => value2.trim().replace(/\s+/g, " ");
 function readCertusoftState(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
@@ -27108,8 +27255,8 @@ function readCertusoftProduct(html, source) {
   if (!/^\d[\d\s]*,\d{2} zł$/.test(price2) || parsePriceToGrosze(price2.replace(/ zł$/, "")) !== priceGrosze) throw Error("retailer_gross_price_mismatch");
   const stock = text2(only2(byClass3(primary, "c-itm-s"), "retailer_stock_not_confirmed"));
   if (stock !== `W magazynie ${maxPackages} szt`) throw Error("retailer_stock_not_confirmed");
-  const quantity = attrs12(only2(elements(primary, (a, tag) => tag === "input" && a.type === "quantity"), "product_form_ambiguous"));
-  const button = attrs12(only2(byClass3(primary, "cartAdd"), "product_form_ambiguous"));
+  const quantity = attrs13(only2(elements(primary, (a, tag) => tag === "input" && a.type === "quantity"), "product_form_ambiguous"));
+  const button = attrs13(only2(byClass3(primary, "cartAdd"), "product_form_ambiguous"));
   if (quantity.value !== "1" || !quantity.class?.split(/\s+/).includes("c-ft-integer") || "disabled" in button) throw Error("purchase_rules_changed");
   const images = schema.image;
   if (!Array.isArray(images) || typeof images[0] !== "string" || new URL(images[0]).origin !== url2.origin || !new URL(images[0]).pathname.startsWith("/api/attachment/get/")) throw Error("product_image_not_confirmed");
@@ -27241,12 +27388,12 @@ function readBetterialProduct(html, source) {
 }
 
 // artifacts/api-server/src/lib/folnet-product.ts
-var one17 = (values, reason) => {
+var one18 = (values, reason) => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
-var attrs13 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var byId = (html, id) => one17(elements(html, (a) => a.id === id), "product_identity_not_confirmed");
+var attrs14 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var byId = (html, id) => one18(elements(html, (a) => a.id === id), "product_identity_not_confirmed");
 var gross2 = (value2) => {
   if (typeof value2 !== "string" || !/^\d+\.\d{2}$/.test(value2)) throw Error("retailer_gross_price_mismatch");
   const price2 = parsePriceToGrosze(value2);
@@ -27270,10 +27417,10 @@ function inspectFolnetProduct(html, source) {
   if (Object.keys(data.order_quantity_range ?? {}).length) throw Error("purchase_rules_changed");
   if (amount8 <= 0 || gross2(data.base_price.value) !== amount8 || gross2(data.base_price.price_unit_sellby) !== amount8) throw Error("retailer_gross_price_mismatch");
   const safe = clean(html), form2 = byId(safe, "projector_form");
-  if (attrs13(form2).action !== "/basketchange.php" || attrs13(form2).method !== "post" || attrs13(form2)["data-product_id"] !== String(source.productId) || attrs13(byId(form2, "projector_product_hidden")).value !== String(source.productId) || attrs13(byId(form2, "projector_size_hidden")).value !== "onesize" || attrs13(byId(form2, "projector_mode_hidden")).value !== "1") throw Error("product_id_not_confirmed");
+  if (attrs14(form2).action !== "/basketchange.php" || attrs14(form2).method !== "post" || attrs14(form2)["data-product_id"] !== String(source.productId) || attrs14(byId(form2, "projector_product_hidden")).value !== String(source.productId) || attrs14(byId(form2, "projector_size_hidden")).value !== "onesize" || attrs14(byId(form2, "projector_mode_hidden")).value !== "1") throw Error("product_id_not_confirmed");
   if (text2(byId(form2, "projector_code")) !== `Symbol: ${source.retailerSku}` || text2(byId(form2, "projector_price_unit")) !== nativeUnit || text2(byId(form2, "projector_price_format")) !== "brutto") throw Error("retailer_unit_or_gross_not_confirmed");
   if (parsePriceToGrosze(text2(byId(form2, "projector_price_value")).replace(/\s*zł$/, "")) !== amount8) throw Error("retailer_gross_price_mismatch");
-  const name = text2(one17(elements(form2, (_a, tag) => tag === "h1"), "product_name_not_confirmed"));
+  const name = text2(one18(elements(form2, (_a, tag) => tag === "h1"), "product_name_not_confirmed"));
   const records = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].flatMap((m) => {
     try {
       return [JSON.parse(m[1])].flat();
@@ -27283,15 +27430,15 @@ function inspectFolnetProduct(html, source) {
   }).filter((p) => p?.["@type"] === "Product");
   if (records.length !== 1) throw Error("product_identity_ambiguous");
   const product = records[0], offers = [product.offers].flat();
-  const brand = text2(one17(elements(form2, (a) => a.class === "brand"), "product_brand_not_confirmed"));
+  const brand = text2(one18(elements(form2, (a) => a.class === "brand"), "product_brand_not_confirmed"));
   if (product.name !== name || product.brand !== source.brand || brand !== product.brand || product.productID !== `mpn:${source.retailerSku}` || offers.length !== 1) throw Error("product_identity_not_confirmed");
   const url2 = new URL(offers[0]?.url, source.url);
   if (url2.origin !== "https://folnet.pl" || url2.pathname !== new URL(source.url).pathname || url2.searchParams.get("selected_size") !== "onesize" || offers[0]?.priceCurrency !== "PLN" || offers[0]?.availability !== "http://schema.org/InStock" || gross2(offers[0]?.price) !== amount8) throw Error("retailer_gross_price_mismatch");
-  const dictionary = one17(elements(safe, (a) => a.class === "n54117_dictionary"), "product_package_not_confirmed");
-  const pack = text2(one17(elements(dictionary, (_a, tag) => tag === "tr").filter((row) => text2(row).startsWith("Wymiar :")), "product_package_not_confirmed"));
+  const dictionary = one18(elements(safe, (a) => a.class === "n54117_dictionary"), "product_package_not_confirmed");
+  const pack = text2(one18(elements(dictionary, (_a, tag) => tag === "tr").filter((row) => text2(row).startsWith("Wymiar :")), "product_package_not_confirmed"));
   if (pack !== (conpar ? "Wymiar : 2 m x 50 m" : "Wymiar : 750 ml")) throw Error("product_package_not_confirmed");
   if (conpar) {
-    const thickness = text2(one17(elements(dictionary, (_a, tag) => tag === "tr").filter((row) => text2(row).startsWith("Grubo\u015B\u0107 :")), "product_package_not_confirmed"));
+    const thickness = text2(one18(elements(dictionary, (_a, tag) => tag === "tr").filter((row) => text2(row).startsWith("Grubo\u015B\u0107 :")), "product_package_not_confirmed"));
     if (thickness !== "Grubo\u015B\u0107 : 0,2 mm \xB1 30%") throw Error("product_package_not_confirmed");
   }
   if (typeof product.image !== "string" || new URL(product.image).origin !== "https://folnet.pl") throw Error("product_photo_not_confirmed");
@@ -27302,7 +27449,7 @@ function inspectFolnetProduct(html, source) {
 
 // artifacts/api-server/src/lib/kronosfera-product.ts
 var hasClass2 = (attributes, name) => attributes.class?.split(/\s+/).includes(name) ?? false;
-var one18 = (values, reason) => {
+var one19 = (values, reason) => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
@@ -27324,29 +27471,29 @@ function inspectKronosferaProduct(html, source) {
   if (product.sku !== source.retailerSku || product.name !== source.name || product.brand !== "KronoOriginal" || ["gtin", "gtin8", "gtin12", "gtin13", "gtin14"].some((key) => product[key] !== void 0 && product[key] !== source.ean)) throw Error("product_identity_not_confirmed");
   if (!offer || Array.isArray(offer) || offer["@type"] !== "Offer" || offer.priceCurrency !== "PLN" || !/^https?:\/\/schema.org\/InStock$/.test(offer.availability) || new URL(offer.url, source.url).href !== source.url) throw Error("retailer_out_of_stock");
   const safe = clean(html);
-  if (text2(one18(elements(safe, (_a, tag) => tag === "h1"), "product_identity_not_confirmed")) !== source.name) throw Error("product_identity_not_confirmed");
-  const main = one18(elements(safe, (a) => a.id === "product"), "product_identity_not_confirmed");
-  const form2 = one18(elements(main, (a, tag) => tag === "form" && a.id === "customizable"), "product_form_not_confirmed");
+  if (text2(one19(elements(safe, (_a, tag) => tag === "h1"), "product_identity_not_confirmed")) !== source.name) throw Error("product_identity_not_confirmed");
+  const main = one19(elements(safe, (a) => a.id === "product"), "product_identity_not_confirmed");
+  const form2 = one19(elements(main, (a, tag) => tag === "form" && a.id === "customizable"), "product_form_not_confirmed");
   if (attr2(form2, "action") !== "https://kronosfera.pl/ajax/store/product/purchase/1/pl/2068" || attr2(form2, "method") !== "POST") throw Error("product_form_not_confirmed");
-  const converter = one18(elements(form2, (_a, tag) => tag === "price-converter"), "retailer_unit_not_confirmed");
+  const converter = one19(elements(form2, (_a, tag) => tag === "price-converter"), "retailer_unit_not_confirmed");
   for (const [key, value2] of Object.entries({ "main-unit-type": "szt", "unit-value": "1.00000", "units-in-outer": "1", min: "1", step: "1" })) if (attr2(converter, key) !== value2) throw Error("retailer_unit_not_confirmed");
-  const visible = text2(one18(elements(form2, (a) => hasClass2(a, "product-buy-config__price-value")), "retailer_gross_price_not_confirmed"));
-  const unit = text2(one18(elements(form2, (a) => hasClass2(a, "product-buy-config__price-currency")), "retailer_unit_not_confirmed"));
+  const visible = text2(one19(elements(form2, (a) => hasClass2(a, "product-buy-config__price-value")), "retailer_gross_price_not_confirmed"));
+  const unit = text2(one19(elements(form2, (a) => hasClass2(a, "product-buy-config__price-currency")), "retailer_unit_not_confirmed"));
   const amount8 = parsePriceToGrosze(visible);
   if (unit !== "z\u0142 za sztuk\u0119" || !amount8 || amount8 !== parsePriceToGrosze(offer.price) || amount8 !== parsePriceToGrosze(attr2(converter, "price-pack") ?? "")) throw Error("retailer_gross_price_mismatch");
   const params = new Map(elements(main, (a) => hasClass2(a, "product-params__item")).map((row) => [
-    text2(one18(elements(row, (a) => hasClass2(a, "product-params__name")), "product_variant_mismatch")),
-    text2(one18(elements(row, (a) => hasClass2(a, "product-params__value")), "product_variant_mismatch"))
+    text2(one19(elements(row, (a) => hasClass2(a, "product-params__name")), "product_variant_mismatch")),
+    text2(one19(elements(row, (a) => hasClass2(a, "product-params__value")), "product_variant_mismatch"))
   ]));
   for (const [key, value2] of Object.entries({ "Kolor listwy": "bia\u0142y", "D\u0142ugo\u015B\u0107 listwy (mm)": "2400", "Wysoko\u015B\u0107 listwy (mm)": "100", "Grubo\u015B\u0107 listwy (mm)": "14" })) if (params.get(key) !== value2) throw Error("product_variant_mismatch");
   if (!/(?:Produkt z oferty|Sprzedaje i realizuje) Kronospan KO Sp\. z\.o\.o\./.test(text2(form2))) throw Error("product_manufacturer_not_confirmed");
-  const token3 = attr2(one18(elements(form2, (a) => a.name === "_token"), "anonymous_form_not_confirmed"), "value");
+  const token3 = attr2(one19(elements(form2, (a) => a.name === "_token"), "anonymous_form_not_confirmed"), "value");
   if (!token3 || !/^[A-Za-z0-9]{40}$/.test(token3)) throw Error("anonymous_form_not_confirmed");
   return { amount: amount8, token: token3, product: { ...product, gtin13: source.ean, offers: { ...offer, url: source.url } } };
 }
 
 // artifacts/api-server/src/lib/skyshop-product.ts
-var import_node_crypto18 = require("node:crypto");
+var import_node_crypto19 = require("node:crypto");
 var MATBUD_ORIGIN = "https://centrummatbud.pl";
 var MATBUD_URL = MATBUD_ORIGIN + "/Styropian-elewacyjny-10-cm-Yetico-Gamma-Fasada-044-3m2-op-p96729";
 var MATBUD_NAME = "Styropian elewacyjny 10 cm Yetico Gamma Fasada 044 3m2/op";
@@ -27451,7 +27598,7 @@ function confirmSkyshopBasket(cart, expected) {
   }
   return cart;
 }
-var skyshopEvidenceHash = (evidence) => (0, import_node_crypto18.createHash)("sha256").update(JSON.stringify(evidence)).digest("hex");
+var skyshopEvidenceHash = (evidence) => (0, import_node_crypto19.createHash)("sha256").update(JSON.stringify(evidence)).digest("hex");
 
 // artifacts/api-server/src/lib/retail-pages.ts
 function objects(value2) {
@@ -27585,7 +27732,7 @@ function parseRetailPage(html, source, observedAt) {
     availability: "in_stock",
     observedAt: observedAt.toISOString(),
     sourceUrl: source.url,
-    evidenceSha256: (0, import_node_crypto19.createHash)("sha256").update(html).digest("hex"),
+    evidenceSha256: (0, import_node_crypto20.createHash)("sha256").update(html).digest("hex"),
     validUntil: eligibleOffers.map((offer) => offer.priceValidUntil).filter((value2) => typeof value2 === "string").sort()[0] ?? null
   };
 }
@@ -27595,6 +27742,7 @@ function retailPriceIsValid(validUntil, now) {
   return Date.parse(validUntil) >= now.getTime();
 }
 async function readRetailSource(source, fetchImpl = fetch) {
+  confirmArsenSource(source);
   confirmBatSource(source);
   confirmFugiSource(source);
   confirmAlnarSource(source);
@@ -27666,6 +27814,10 @@ async function readRetailSource(source, fetchImpl = fetch) {
     const p = await readFugiProduct(source, fetchImpl), html = `<script type="application/ld+json">${JSON.stringify(p.product)}</script>`;
     return { ...parseRetailPage(html, { ...source, format: "jsonld" }, /* @__PURE__ */ new Date()), evidenceSha256: p.evidenceSha256 };
   }
+  if (source.format === "arsen-woo") {
+    const p = await readArsenProduct(source, fetchImpl), html = `<script type="application/ld+json">${JSON.stringify(p.product)}</script>`;
+    return { ...parseRetailPage(html, { ...source, format: "jsonld" }, /* @__PURE__ */ new Date()), stockPackages: p.stockPackages, evidenceSha256: p.evidenceSha256 };
+  }
   if (source.format === "woocommerce") {
     const product = await readWooProduct(source, fetchImpl);
     const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", name: product.name, gtin13: source.ean, brand: source.brand, image: product.imageUrl, offers: { "@type": "Offer", price: (product.priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock", url: source.url } })}</script>`;
@@ -27688,7 +27840,7 @@ async function readRetailSource(source, fetchImpl = fetch) {
       image: item.imageUrl,
       offers: { "@type": "Offer", price: (item.priceGrosze / 100).toFixed(2), priceCurrency: "PLN", url: source.url, availability: "https://schema.org/InStock" }
     })}</script>`;
-    return { ...parseRetailPage(html, source, /* @__PURE__ */ new Date()), evidenceSha256: (0, import_node_crypto19.createHash)("sha256").update(JSON.stringify([raw2, cart.currency])).digest("hex") };
+    return { ...parseRetailPage(html, source, /* @__PURE__ */ new Date()), evidenceSha256: (0, import_node_crypto20.createHash)("sha256").update(JSON.stringify([raw2, cart.currency])).digest("hex") };
   }
   const api = source.format === "shoper-api";
   const requestUrl = api ? `${new URL(source.url).origin}/webapi/front/pl_PL/products/PLN/${shoperProductId(source)}` : source.url;
@@ -27736,7 +27888,7 @@ async function readRetailSource(source, fetchImpl = fetch) {
       offers: { "@type": "Offer", price: gross3.final_float, priceCurrency: "PLN", url: item.url, availability: "https://schema.org/InStock" }
     })}</script>`;
     const observation = parseRetailPage(html, source, /* @__PURE__ */ new Date());
-    return { ...observation, evidenceSha256: (0, import_node_crypto19.createHash)("sha256").update(raw).digest("hex") };
+    return { ...observation, evidenceSha256: (0, import_node_crypto20.createHash)("sha256").update(raw).digest("hex") };
   }
   if (source.pickupOnly && source.browserReviewAllowed) throw Error("browser_location_review_required");
   if (source.browserReviewAllowed && new URL(source.url).origin === "https://www.castorama.pl" && ["m2", "m"].includes(source.unit)) throw Error("browser_package_review_required");
@@ -27876,8 +28028,8 @@ async function quoteEtak(order, postalCode, fetchImpl) {
     observations.push(observation.evidenceSha256);
   }
   if (!expected.length || expected.reduce((sum, row) => sum + row.count * row.price, 0) !== order.materialsGrosze) throw Error("invalid_basket");
-  const destination2 = await client.etak("destination", { postalCode });
-  confirmEtakDestination(destination2);
+  const destination3 = await client.etak("destination", { postalCode });
+  confirmEtakDestination(destination3);
   for (const row of expected) await client.etak("add", { productId: row.source.productId, count: row.count });
   const confirmed = confirmEtakBasket(await client.etak("basket"), expected, order.materialsGrosze), shipping = await client.etak("shipping", { postalCode }), best = selectEtakShipping(shipping), now = /* @__PURE__ */ new Date();
   return { quote: {
@@ -27889,12 +28041,12 @@ async function quoteEtak(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto20.createHash)("sha256").update(JSON.stringify({ observations, destination: destination2, basket: confirmed.basket, shipping, postalCode })).digest("hex")
+    evidenceSha256: (0, import_node_crypto21.createHash)("sha256").update(JSON.stringify({ observations, destination: destination3, basket: confirmed.basket, shipping, postalCode })).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/elmas-delivery.ts
-var import_node_crypto21 = require("node:crypto");
+var import_node_crypto22 = require("node:crypto");
 var amount6 = (value2) => {
   if (typeof value2 !== "number" || !Number.isFinite(value2) || value2 < 0) throw Error("basket_not_confirmed");
   const n = parsePriceToGrosze(String(value2));
@@ -27941,7 +28093,7 @@ async function quoteElmas(order, fetchImpl) {
   const first = home(initial), defaultCost = amount6(initial.selectedDelivery?.price), selected = await client.elmasShipping({ ...args, selected: true, previousTotalGrosze: order.materialsGrosze + defaultCost }), last = home(selected);
   if (last.cost !== first.cost || selected.selectedDelivery?.id !== ELMAS_HOME_CARRIER || selected.selectedDelivery?.name !== "InPost Kurier" || amount6(selected.selectedDelivery?.price) !== last.cost || selected.selectedDelivery?.mapType || selected.discountCode !== void 0 || selected.giftCard !== void 0) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze: last.cost, carrier: "InPost Kurier", payment: "Przelewy24", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ELMAS_ORIGIN + "/order/form", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto21.createHash)("sha256").update(JSON.stringify({ country: "PL", store: order.store, materialsGrosze: order.materialsGrosze, lines: order.lines, evidence, initial, selected })).digest("hex") } };
+  return { quote: { costGrosze: last.cost, carrier: "InPost Kurier", payment: "Przelewy24", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ELMAS_ORIGIN + "/order/form", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto22.createHash)("sha256").update(JSON.stringify({ country: "PL", store: order.store, materialsGrosze: order.materialsGrosze, lines: order.lines, evidence, initial, selected })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/buduj-national-cache.ts
@@ -27967,7 +28119,7 @@ function budujNationalBasketKey(order) {
 }
 
 // artifacts/api-server/src/lib/chemia-delivery.ts
-var import_node_crypto22 = require("node:crypto");
+var import_node_crypto23 = require("node:crypto");
 
 // artifacts/api-server/src/lib/idosell-basket.ts
 function money6(value2, formatted) {
@@ -28048,11 +28200,11 @@ async function quoteChemia(order, postalCode, fetchImpl) {
   const basket = await client.chemia("add", { count: pack.count });
   confirmIdosellBasket(basket, [{ source, count: pack.count, price: pack.unitPriceGrosze }], order.materialsGrosze);
   const shipping = await client.chemia("shipping", { postalCode }), best = selectChemiaShipping(shipping), now = /* @__PURE__ */ new Date();
-  return { quote: { ...best, payment: "P\u0142atno\u015B\u0107 z g\xF3ry", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN7 + "/basketedit.php", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto22.createHash)("sha256").update(JSON.stringify({ observation: observed.evidenceSha256, basket, shipping, postalCode })).digest("hex") } };
+  return { quote: { ...best, payment: "P\u0142atno\u015B\u0107 z g\xF3ry", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: ORIGIN7 + "/basketedit.php", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto23.createHash)("sha256").update(JSON.stringify({ observation: observed.evidenceSha256, basket, shipping, postalCode })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/ewinyl.ts
-var import_node_crypto23 = require("node:crypto");
+var import_node_crypto24 = require("node:crypto");
 var text4 = (node) => text2(node).replace(/&#122;&#322;/g, "z\u0142");
 var marked = (node, name) => new RegExp("\\s" + name + "(?:\\s|=|>)").test(node.match(/^<[^>]+>/)?.[0] ?? "");
 function money7(scope) {
@@ -28136,14 +28288,14 @@ async function quoteEwinyl(order, postalCode, fetchImpl) {
   const safe = clean(checkout), payment = one3(elements(safe, (a, t) => t === "input" && a.name === "payment_method").filter((n) => marked(n, "checked")));
   if (attrs2(payment).value !== "bacs" || text4(one3(elements(safe, (a, t) => t === "label" && a.for === attrs2(payment).id))) !== "Przelew bankowy" || money7(one3(elements(byClass4(safe, "order-total"), (_a, t) => t === "strong"))) !== materials + shipping.costGrosze) throw Error("basket_not_confirmed");
   const checkedAt = /* @__PURE__ */ new Date();
-  return { quote: { ...shipping, payment: "Przelew bankowy", checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: EWINYL_ORIGIN + "/koszyk/", destinationScope: "postal_code", postalCode, basis: "retailer_basket_postcode", evidenceSha256: (0, import_node_crypto23.createHash)("sha256").update(evidence.join("\n")).digest("hex") } };
+  return { quote: { ...shipping, payment: "Przelew bankowy", checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: EWINYL_ORIGIN + "/koszyk/", destinationScope: "postal_code", postalCode, basis: "retailer_basket_postcode", evidenceSha256: (0, import_node_crypto24.createHash)("sha256").update(evidence.join("\n")).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/retailer-delivery.ts
-var import_node_crypto36 = require("node:crypto");
+var import_node_crypto37 = require("node:crypto");
 
 // artifacts/api-server/src/lib/retailer-checkouts.ts
-var import_node_crypto24 = require("node:crypto");
+var import_node_crypto25 = require("node:crypto");
 
 // artifacts/api-server/src/lib/quote-queue.ts
 var QuoteQueue = class {
@@ -28184,9 +28336,9 @@ var QuoteQueue = class {
 };
 
 // artifacts/api-server/src/lib/retailer-checkouts.ts
-var cls10 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
+var cls11 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
 var attr4 = (html) => attrs(html.match(/^<[^>]+>/)?.[0] ?? "");
-var one19 = (values) => {
+var one20 = (values) => {
   if (values.length !== 1) throw Error("basket_not_confirmed");
   return values[0];
 };
@@ -28233,7 +28385,7 @@ function quote(order, costGrosze, carrier, payment, evidence, postalCode, dispat
     basis: postalCode ? "retailer_basket_postcode" : "retailer_basket_national",
     destinationScope: postalCode ? "postal_code" : "PL",
     ...postalCode ? { postalCode, dispatchFrom } : {},
-    evidenceSha256: (0, import_node_crypto24.createHash)("sha256").update(JSON.stringify(evidence)).digest("hex")
+    evidenceSha256: (0, import_node_crypto25.createHash)("sha256").update(JSON.stringify(evidence)).digest("hex")
   } };
 }
 function expectedPacks(order) {
@@ -28246,20 +28398,20 @@ function expectedPacks(order) {
 function tdValue(html, label) {
   const cells = elements(html, (_, tag) => tag === "td");
   const values = cells.flatMap((cell, i) => text2(cell) === label && cells[i + 1] ? [withoutOld(cells[i + 1])] : []);
-  return one19(values);
+  return one20(values);
 }
 function confirmSeweraBasket(html, expected, total, dispatchFrom = "Katowice") {
-  const table = one19(elements(clean(html), (a) => cls10(a, "basket-product")));
-  const body = one19(elements(table, (_, tag) => tag === "tbody"));
+  const table = one20(elements(clean(html), (a) => cls11(a, "basket-product")));
+  const body = one20(elements(table, (_, tag) => tag === "tbody"));
   const rows = elements(body, (_, tag) => tag === "tr").filter((row) => elements(row, (a) => a.name === "amount").length === 1);
   const branch = dispatchFrom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (rows.length !== expected.length || !new RegExp(`Tw\xF3j sklep to ${branch}(?=\\s|$)`).test(text2(html))) throw Error("basket_not_confirmed");
   const shortages = [];
   for (const wanted of expected) {
-    const row = one19(rows.filter((row2) => elements(row2, (a) => a.href === wanted.url).length > 0));
+    const row = one20(rows.filter((row2) => elements(row2, (a) => a.href === wanted.url).length > 0));
     const stock = text2(row).match(/W magazynie znajdują się jedynie (\d+(?:[.,]\d+)?)\s+(SZT|OPA)/i);
-    const input2 = attr4(one19(elements(row, (a) => a.name === "amount")));
-    const pid = attr4(one19(elements(row, (a) => a.wybierz !== void 0))).wybierz;
+    const input2 = attr4(one20(elements(row, (a) => a.name === "amount")));
+    const pid = attr4(one20(elements(row, (a) => a.wybierz !== void 0))).wybierz;
     if (Number(input2.value) !== wanted.count || pid !== wanted.pid || checkoutMoney(tdValue(row, "Cena brutto:")) !== wanted.price || checkoutMoney(tdValue(row, "Warto\u015B\u0107:")) !== wanted.count * wanted.price) throw Error("basket_not_confirmed");
     let maxPackages;
     if (input2.max !== void 0) {
@@ -28267,7 +28419,7 @@ function confirmSeweraBasket(html, expected, total, dispatchFrom = "Katowice") {
       maxPackages = Number(input2.max.replace(",", "."));
       if (!Number.isSafeInteger(maxPackages) || maxPackages < 0) throw Error("basket_not_confirmed");
     }
-    const unavailable = elements(row, (a) => cls10(a, "basket-no-product")).some((node) => text2(node) === "Towar nie mo\u017Ce zosta\u0107 zam\xF3wiony - brak w magazynie!");
+    const unavailable = elements(row, (a) => cls11(a, "basket-no-product")).some((node) => text2(node) === "Towar nie mo\u017Ce zosta\u0107 zam\xF3wiony - brak w magazynie!");
     if (stock) {
       const statedStock = Number(stock[1].replace(",", "."));
       if (stock[2].toUpperCase() !== (wanted.retailUnit ?? "SZT") || !Number.isSafeInteger(statedStock) || statedStock < 0 || maxPackages !== void 0 && maxPackages !== statedStock) throw Error("basket_not_confirmed");
@@ -28279,7 +28431,7 @@ function confirmSeweraBasket(html, expected, total, dispatchFrom = "Katowice") {
     }
     if (maxPackages !== void 0 && maxPackages < wanted.count) shortages.push({ url: wanted.url, count: wanted.count, price: wanted.price, maxPackages });
   }
-  const sum = text2(one19(elements(table, (a) => cls10(a, "basket_sum")))).replace(/^Razem do zapłaty:\s*/, "");
+  const sum = text2(one20(elements(table, (a) => cls11(a, "basket_sum")))).replace(/^Razem do zapłaty:\s*/, "");
   if (checkoutMoney(sum) !== total) throw Error("basket_not_confirmed");
   if (shortages.length) throw new SeweraStockError(shortages);
 }
@@ -28292,12 +28444,12 @@ var SeweraStockError = class extends Error {
 function readSeweraPayment(html) {
   const safe = clean(html);
   if (elements(safe, (a) => a.id === "block_order" && a.value !== "0").length || /nie potrafił ustalić kosztu|wycena indywidualna/i.test(text2(safe))) return null;
-  const options = elements(safe, (a) => cls10(a, "radio")).flatMap((row) => {
+  const options = elements(safe, (a) => cls11(a, "radio")).flatMap((row) => {
     const inputs = elements(row, (a2) => a2.name === "platnosc" && ["P\u0142atno\u015B\u0107 online", "Przelew tradycyjny"].includes(a2["data-name"]));
     if (inputs.length !== 1 || /\sdisabled(?:\s|=|>)/i.test(inputs[0])) return [];
     const a = attr4(inputs[0]);
     const value2 = a.onclick?.match(/\('#koszt_dostawy'\)\.val\('([\d,]+)'\)/)?.[1];
-    const visible = one19(elements(row, (b) => cls10(b, "dictionary-icon-additional")));
+    const visible = one20(elements(row, (b) => cls11(b, "dictionary-icon-additional")));
     const cost = checkoutMoney(visible);
     if (!value2 || checkoutMoney(`${value2} z\u0142`) !== cost) throw Error("invalid_money");
     return [{ costGrosze: cost, payment: a["data-name"] }];
@@ -28347,9 +28499,9 @@ async function quoteSewera(order, postalCode, fetchImpl, pages = (_url2, _price,
       try {
         const index2 = next++, { source, pack } = packs[index2];
         const page = await pages(source.url, pack.unitPriceGrosze, client, `sewera:${department.id}`), observed = parseRetailPage(page, source, /* @__PURE__ */ new Date());
-        if (configured.length && text2(one19(elements(clean(page), (a) => cls10(a, "b2cCSS-select-dept")))) !== department.name) throw Error("dispatch_department_not_confirmed");
+        if (configured.length && text2(one20(elements(clean(page), (a) => cls11(a, "b2cCSS-select-dept")))) !== department.name) throw Error("dispatch_department_not_confirmed");
         if (observed.priceGrosze !== pack.unitPriceGrosze) throw Error("price_changed");
-        const pid = attr4(one19(elements(clean(page), (a) => a.name === "add_to_basket_pid"))).value;
+        const pid = attr4(one20(elements(clean(page), (a) => a.name === "add_to_basket_pid"))).value;
         if (!/^\d+$/.test(pid)) throw Error("basket_not_confirmed");
         prepared[index2] = { source, pack, pid };
       } catch (error40) {
@@ -28370,7 +28522,7 @@ async function quoteSewera(order, postalCode, fetchImpl, pages = (_url2, _price,
     confirmSeweraBasket(basket, expected, order.materialsGrosze, department.name);
   } catch (error40) {
     if (!(error40 instanceof SeweraStockError)) throw error40;
-    const checkedAt = /* @__PURE__ */ new Date(), evidenceSha256 = (0, import_node_crypto24.createHash)("sha256").update(basket).digest("hex");
+    const checkedAt = /* @__PURE__ */ new Date(), evidenceSha256 = (0, import_node_crypto25.createHash)("sha256").update(basket).digest("hex");
     return { reason: "insufficient_stock", stockLimits: error40.shortages.map((shortage) => {
       const { pack } = prepared.find((item) => item.source.url === shortage.url);
       const product = order.lines.find((line2) => line2.packages.some((item) => item.offerId === pack.offerId)).product;
@@ -28392,7 +28544,7 @@ async function quoteSewera(order, postalCode, fetchImpl, pages = (_url2, _price,
     }) };
   }
   const checkout = clean(await client.text("/zamowienie"));
-  const country2 = one19(elements(checkout, (a) => a.id === "selectCountryUser"));
+  const country2 = one20(elements(checkout, (a) => a.id === "selectCountryUser"));
   if (!elements(country2, (a) => a.value === "1").some((n) => text2(n) === "Polska")) throw Error("country_not_confirmed");
   const methods = seweraHomeDeliveryMethods(checkout);
   if (!methods.length) return { reason: seweraUnquotedDeliveryReason(checkout) };
@@ -28411,43 +28563,43 @@ async function quoteSewera(order, postalCode, fetchImpl, pages = (_url2, _price,
       personal_collection: "0"
     });
     const price2 = readSeweraPayment(response);
-    if (price2) options.push({ ...price2, carrier: method["data-name"], hash: (0, import_node_crypto24.createHash)("sha256").update(response).digest("hex") });
+    if (price2) options.push({ ...price2, carrier: method["data-name"], hash: (0, import_node_crypto25.createHash)("sha256").update(response).digest("hex") });
   }
   const best = options.sort((a, b) => a.costGrosze - b.costGrosze)[0];
   if (!best) throw Error("no_home_delivery");
   return quote(order, best.costGrosze, best.carrier, best.payment, { expected, postalCode, options, department }, postalCode, department.name);
 }
 function budujItemPrice(row) {
-  return elements(row, (a) => cls10(a, "item") && cls10(a, "price")).map((p) => checkoutMoney(withoutOld(p)));
+  return elements(row, (a) => cls11(a, "item") && cls11(a, "price")).map((p) => checkoutMoney(withoutOld(p)));
 }
 function confirmBudujBasket(html, expected, total) {
-  const products = one19(elements(clean(html), (a) => a.id === "cart-products"));
-  const rows = elements(products, (a) => cls10(a, "cart-product") && !cls10(a, "headers") && !cls10(a, "summary"));
+  const products = one20(elements(clean(html), (a) => a.id === "cart-products"));
+  const rows = elements(products, (a) => cls11(a, "cart-product") && !cls11(a, "headers") && !cls11(a, "summary"));
   if (rows.length !== expected.length) throw Error("basket_not_confirmed");
   for (const wanted of expected) {
-    const row = one19(rows.filter((r) => elements(r, (a) => Boolean(a.href) && new URL(a.href, "https://buduj24.pl").href === wanted.url).length > 0));
-    const qty = attr4(one19(elements(row, (a) => a.name === "count"))).value;
+    const row = one20(rows.filter((r) => elements(r, (a) => Boolean(a.href) && new URL(a.href, "https://buduj24.pl").href === wanted.url).length > 0));
+    const qty = attr4(one20(elements(row, (a) => a.name === "count"))).value;
     const prices = budujItemPrice(row);
     if (Number(qty) !== wanted.count || prices.length !== 2 || prices[0] !== wanted.price || prices[1] !== wanted.count * wanted.price) throw Error("basket_not_confirmed");
   }
   if (budujSummary(html).materials !== total) throw Error("basket_not_confirmed");
 }
 function budujSummary(html) {
-  const scope = one19(elements(clean(html), (a) => a.id === "cart-summary"));
-  const fields = elements(scope, (a) => cls10(a, "label"));
-  const values = elements(scope, (a) => cls10(a, "value"));
+  const scope = one20(elements(clean(html), (a) => a.id === "cart-summary"));
+  const fields = elements(scope, (a) => cls11(a, "label"));
+  const values = elements(scope, (a) => cls11(a, "value"));
   if (fields.length !== 3 || values.length !== 3 || text2(fields[0]) !== "Suma koszyka:" || text2(fields[1]) !== "Koszt dostawy:" || !/Kwota zawiera podatek VAT/.test(text2(scope))) throw Error("basket_not_confirmed");
   const [materials, shipping, total] = values.map(checkoutMoney);
   if (materials + shipping !== total) throw Error("basket_not_confirmed");
   return { materials, shipping, total };
 }
 function budujOptions(html, kind) {
-  return elements(clean(html), (a) => cls10(a, "item") && cls10(a, kind)).map((row) => {
-    const name = text2(one19(elements(row, (a) => cls10(a, "name"))));
-    const click = attr4(one19(elements(row, (a) => cls10(a, "icnt")))).onclick;
+  return elements(clean(html), (a) => cls11(a, "item") && cls11(a, kind)).map((row) => {
+    const name = text2(one20(elements(row, (a) => cls11(a, "name"))));
+    const click = attr4(one20(elements(row, (a) => cls11(a, "icnt")))).onclick;
     const id = click?.match(new RegExp(`cart\\.${kind}_select\\((\\d+)`))?.[1];
     if (!id) throw Error("basket_not_confirmed");
-    return { id, name, active: cls10(attr4(row), "active"), ...kind === "delivery" ? { cost: checkoutMoney(one19(elements(row, (a) => cls10(a, "price")))) } : {} };
+    return { id, name, active: cls11(attr4(row), "active"), ...kind === "delivery" ? { cost: checkoutMoney(one20(elements(row, (a) => cls11(a, "price")))) } : {} };
   });
 }
 function decodeBudujDetails(response) {
@@ -28469,7 +28621,7 @@ async function quoteBuduj24(order, fetchImpl) {
   }
   const basket = await client.text("/cart");
   confirmBudujBasket(basket, expected, order.materialsGrosze);
-  const countries = one19(elements(clean(basket), (a) => a.id === "sel_country"));
+  const countries = one20(elements(clean(basket), (a) => a.id === "sel_country"));
   if (!elements(countries, (a) => a.value === "PL").some((n) => text2(n) === "Polska")) throw Error("country_not_confirmed");
   const country2 = decodeBudujDetails(await client.text("/ajax/cart/details?lang=pl&country=PL"));
   const delivery = budujOptions(country2, "delivery").filter((d) => /^Kurier\b/i.test(d.name) && !/pobran|zapytani|indywidual/i.test(d.name)).sort((a, b) => a.cost - b.cost)[0];
@@ -28486,7 +28638,7 @@ async function quoteBuduj24(order, fetchImpl) {
 }
 
 // artifacts/api-server/src/lib/cezar-delivery.ts
-var import_node_crypto25 = require("node:crypto");
+var import_node_crypto26 = require("node:crypto");
 async function quoteCezar(order, postalCode, fetchImpl) {
   const origin7 = "https://cezar.eu";
   const client = new AnonymousShop(origin7, fetchImpl, AbortSignal.timeout(12e3), retailerRequestBudget(order.lines.reduce((n, line2) => n + line2.packages.length, 0)));
@@ -28532,12 +28684,12 @@ async function quoteCezar(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto25.createHash)("sha256").update(JSON.stringify({ postalCode, currency: cart.currency, items: cart.items.map((i) => ({ id: i.id, count: i.quantity, price: i.final_price })), rates: rates2.shipping_rates })).digest("hex")
+    evidenceSha256: (0, import_node_crypto26.createHash)("sha256").update(JSON.stringify({ postalCode, currency: cart.currency, items: cart.items.map((i) => ({ id: i.id, count: i.quantity, price: i.final_price })), rates: rates2.shipping_rates })).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/topboden-delivery.ts
-var import_node_crypto26 = require("node:crypto");
+var import_node_crypto27 = require("node:crypto");
 async function quoteTopboden(order, fetchImpl) {
   const signal = AbortSignal.timeout(12e3), client = new AnonymousShop(TOPBODEN_API, fetchImpl, signal, retailerRequestBudget(order.lines.length));
   const proofs = [], categories = [], seen = /* @__PURE__ */ new Set();
@@ -28569,14 +28721,14 @@ async function quoteTopboden(order, fetchImpl) {
     return Math.max(...applicable);
   });
   const costGrosze = materials >= Math.round(rate.minOrderValue * 100) ? 0 : Math.max(...prices), checkedAt = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze, carrier: "Kurier", payment: "Przelew tradycyjny", checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: "https://topboden.pl/dostawa-i-platnosc", destinationScope: "PL", basis: "retailer_tariff_national", evidenceSha256: (0, import_node_crypto26.createHash)("sha256").update(JSON.stringify({ products: proofs, tariff: data, materials, country: "PL", costGrosze })).digest("hex") } };
+  return { quote: { costGrosze, carrier: "Kurier", payment: "Przelew tradycyjny", checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: "https://topboden.pl/dostawa-i-platnosc", destinationScope: "PL", basis: "retailer_tariff_national", evidenceSha256: (0, import_node_crypto27.createHash)("sha256").update(JSON.stringify({ products: proofs, tariff: data, materials, country: "PL", costGrosze })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/prestashop-delivery.ts
-var import_node_crypto27 = require("node:crypto");
+var import_node_crypto28 = require("node:crypto");
 var origin4 = "https://www.eelektryka.com";
-var attrs14 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var input = (html, name) => attrs14(exactlyOne(elements(html, (a, tag) => tag === "input" && a.name === name), "basket_not_confirmed"));
+var attrs15 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var input = (html, name) => attrs15(exactlyOne(elements(html, (a, tag) => tag === "input" && a.name === name), "basket_not_confirmed"));
 async function quotePrestashop(order, fetchImpl) {
   const client = new AnonymousShop(origin4, fetchImpl, AbortSignal.timeout(12e3), retailerRequestBudget(order.lines.reduce((n, line2) => n + line2.packages.length, 0)));
   const expected = /* @__PURE__ */ new Map();
@@ -28598,7 +28750,7 @@ async function quotePrestashop(order, fetchImpl) {
   const verified = [];
   let subtotal = 0;
   for (const row of rows) {
-    const a = attrs14(row), id = a["data-id-product"], wanted = expected.get(id);
+    const a = attrs15(row), id = a["data-id-product"], wanted = expected.get(id);
     if (!wanted || a["data-id-product-attribute"] !== "0" || input(row, `product_qt[${id}][0]`).value !== String(wanted.count)) throw Error("basket_not_confirmed");
     const unit = prestashopMoney(text2(exactlyOne(classElements(row, "price_unit"), "basket_not_confirmed")));
     const total = prestashopMoney(text2(exactlyOne(classElements(row, "total_price"), "basket_not_confirmed")));
@@ -28616,13 +28768,13 @@ async function quotePrestashop(order, fetchImpl) {
   const form2 = exactlyOne(elements(checkout, (a, tag) => tag === "form" && a.id === "cart_form"), "basket_not_confirmed");
   const country2 = exactlyOne(elements(form2, (a, tag) => tag === "select" && a.name === "individual[country]"), "country_not_confirmed");
   const countries = elements(country2, (_a, tag) => tag === "option");
-  if (!countries.length || attrs14(countries[0]).value !== "Poland" || text2(countries[0]) !== "Polska" || countries.slice(1).some((node) => /\bselected\b/i.test(node.match(/^<[^>]+>/)?.[0] ?? ""))) throw Error("country_not_confirmed");
+  if (!countries.length || attrs15(countries[0]).value !== "Poland" || text2(countries[0]) !== "Polska" || countries.slice(1).some((node) => /\bselected\b/i.test(node.match(/^<[^>]+>/)?.[0] ?? ""))) throw Error("country_not_confirmed");
   const prepaid = exactlyOne(classElements(form2, "prepay"), "no_home_delivery");
   const methods = classElements(prepaid, "payment_option").flatMap((node) => {
     const carrier = text2(exactlyOne(classElements(node, "delivery-title"), "no_home_delivery"));
     if (!/kurier/i.test(carrier) || /pobran|punkt|automat|paczkomat|odbiór|odbior|indywidual|zapytani/i.test(carrier)) return [];
     const priceNode = exactlyOne(classElements(node, "price"), "invalid_money");
-    const price2 = prestashopMoney(text2(priceNode)), numeric2 = attrs14(priceNode)["data-price"];
+    const price2 = prestashopMoney(text2(priceNode)), numeric2 = attrs15(priceNode)["data-price"];
     if (!/^\d+\.\d{2}$/.test(numeric2 ?? "") || Math.abs(Number(numeric2) * 100 - price2) > 1e-5) throw Error("invalid_money");
     const id = input(node, "id_carrier_real").value;
     if (!/^\d+$/.test(id ?? "")) throw Error("no_home_delivery");
@@ -28645,18 +28797,18 @@ async function quotePrestashop(order, fetchImpl) {
     sourceUrl: origin4 + "/index.php?controller=specialorderpayment",
     basis: "retailer_basket_national",
     destinationScope: "PL",
-    evidenceSha256: (0, import_node_crypto27.createHash)("sha256").update(JSON.stringify({ products: verified, country: "Poland", carrier: best.id, selected })).digest("hex")
+    evidenceSha256: (0, import_node_crypto28.createHash)("sha256").update(JSON.stringify({ products: verified, country: "Poland", carrier: best.id, selected })).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/certusoft-delivery.ts
-var import_node_crypto28 = require("node:crypto");
+var import_node_crypto29 = require("node:crypto");
 var origin5 = "https://hipper.pl";
 var money8 = (value2) => {
   if (typeof value2 !== "number" || !Number.isFinite(value2) || value2 < 0) throw Error("invalid_money");
-  const cents6 = Math.round(value2 * 100);
-  if (!Number.isSafeInteger(cents6) || Math.abs(value2 * 100 - cents6) > 1e-5) throw Error("invalid_money");
-  return cents6;
+  const cents7 = Math.round(value2 * 100);
+  if (!Number.isSafeInteger(cents7) || Math.abs(value2 * 100 - cents7) > 1e-5) throw Error("invalid_money");
+  return cents7;
 };
 function confirmedCart(raw, expected, subtotal) {
   const state2 = readCertusoftState(raw), cart = state2.csAppWindowsUtils?.csAppWindows?.csB2BCart, ds = cart?.dataSets;
@@ -28739,12 +28891,12 @@ async function quoteCertusoft(order, fetchImpl) {
     sourceUrl: origin5 + "/koszyk",
     basis: "retailer_basket_national",
     destinationScope: "PL",
-    evidenceSha256: (0, import_node_crypto28.createHash)("sha256").update(JSON.stringify({ products: [...expected], carrier: best.id, cost: best.cost, payment: payment.csPaymentsTypesId, total })).digest("hex")
+    evidenceSha256: (0, import_node_crypto29.createHash)("sha256").update(JSON.stringify({ products: [...expected], carrier: best.id, cost: best.cost, payment: payment.csPaymentsTypesId, total })).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/modna-delivery.ts
-var import_node_crypto29 = require("node:crypto");
+var import_node_crypto30 = require("node:crypto");
 function confirmModnaCart(html, orderHtml, expected, materials) {
   const safe = clean(html), cart = modnaById(safe, "cart_summary_block");
   if (text2(modnaById(cart, "currency")) !== "PLN") throw Error("retailer_currency_not_confirmed");
@@ -28818,11 +28970,11 @@ async function quoteModna(order, fetchImpl) {
   if (!expected.length) throw Error("invalid_basket");
   const confirmed = confirmModnaCart(await client.text("/cart/"), await client.text("/order/"), expected, order.materialsGrosze);
   const checkedAt = /* @__PURE__ */ new Date();
-  return { quote: { ...confirmed, checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: MODNA_ORIGIN + "/cart/", destinationScope: "PL", basis: "retailer_basket_national", evidenceSha256: (0, import_node_crypto29.createHash)("sha256").update(JSON.stringify({ products: expected, materials: order.materialsGrosze, ...confirmed, country: "PL" })).digest("hex") } };
+  return { quote: { ...confirmed, checkedAt: checkedAt.toISOString(), expiresAt: new Date(checkedAt.getTime() + 6e5).toISOString(), sourceUrl: MODNA_ORIGIN + "/cart/", destinationScope: "PL", basis: "retailer_basket_national", evidenceSha256: (0, import_node_crypto30.createHash)("sha256").update(JSON.stringify({ products: expected, materials: order.materialsGrosze, ...confirmed, country: "PL" })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/folnet-delivery.ts
-var import_node_crypto30 = require("node:crypto");
+var import_node_crypto31 = require("node:crypto");
 var money9 = (value2, formatted) => {
   if (typeof value2 !== "string" || !/^\d+\.\d{2}$/.test(value2) || typeof formatted !== "string" || !/^[\d\s,.]+\s*zł$/.test(formatted)) throw Error("invalid_money");
   const amount8 = parsePriceToGrosze(value2), visible = parsePriceToGrosze(formatted.replace(/\s*zł$/, ""));
@@ -28870,12 +29022,12 @@ async function quoteFolnet(order, fetchImpl) {
   for (const [id, item] of wanted) query.set(`products[${id}][uniw][quantity]`, String(item.count));
   const raw = await client.text("/ajax/get-deliveries.php?" + query, { getAjax: "true" });
   const response = JSON.parse(raw), best = selectFolnetHomeRate(response, materials), now = /* @__PURE__ */ new Date();
-  return { quote: { ...best, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: "https://folnet.pl/pl/delivery.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto30.createHash)("sha256").update(JSON.stringify({ products: [...wanted], response })).digest("hex") } };
+  return { quote: { ...best, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: "https://folnet.pl/pl/delivery.html", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto31.createHash)("sha256").update(JSON.stringify({ products: [...wanted], response })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/kronosfera-delivery.ts
-var import_node_crypto31 = require("node:crypto");
-var cls11 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
+var import_node_crypto32 = require("node:crypto");
+var cls12 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
 var only4 = (values) => {
   if (values.length !== 1) throw Error("basket_not_confirmed");
   return values[0];
@@ -28888,42 +29040,42 @@ var money10 = (text6) => {
   return amount8;
 };
 function confirmKronosferaCart(raw, wanted, materialsGrosze) {
-  const html = clean(raw), form2 = only4(elements(html, (a, tag) => tag === "form" && cls11(a, "cart-module__form")));
-  const rows = elements(form2, (a) => cls11(a, "cart-module__row"));
+  const html = clean(raw), form2 = only4(elements(html, (a, tag) => tag === "form" && cls12(a, "cart-module__form")));
+  const rows = elements(form2, (a) => cls12(a, "cart-module__row"));
   if (rows.length !== wanted.size) throw Error("basket_not_confirmed");
   let total = 0;
   const seen = /* @__PURE__ */ new Set();
   for (const row of rows) {
-    const title = only4(elements(row, (a) => cls11(a, "cart-module__title"))), url2 = new URL(attribute3(title, "href") ?? "", "https://kronosfera.pl").href, item = wanted.get(url2);
+    const title = only4(elements(row, (a) => cls12(a, "cart-module__title"))), url2 = new URL(attribute3(title, "href") ?? "", "https://kronosfera.pl").href, item = wanted.get(url2);
     if (!item || seen.has(url2) || text2(title) !== "Listwa przypod\u0142ogowa LK100F24 9002") throw Error("basket_not_confirmed");
     seen.add(url2);
     const quantity = only4(elements(row, (a) => /^carts\[1_1\]\[quantity\]\[\d+\]$/.test(a.name ?? "")));
     if (attribute3(quantity, "value") !== String(item.count)) throw Error("product_unavailable");
-    const price2 = only4(elements(row, (a) => cls11(a, "cart-module__price-col") && !cls11(a, "d-none")));
-    if (money10(text2(only4(elements(price2, (a) => cls11(a, "cart-module__price"))))) !== item.price) throw Error("price_changed");
-    const line2 = money10(text2(only4(elements(only4(elements(row, (a) => cls11(a, "cart-module__total-price-col"))), (a) => cls11(a, "cart-module__price")))));
+    const price2 = only4(elements(row, (a) => cls12(a, "cart-module__price-col") && !cls12(a, "d-none")));
+    if (money10(text2(only4(elements(price2, (a) => cls12(a, "cart-module__price"))))) !== item.price) throw Error("price_changed");
+    const line2 = money10(text2(only4(elements(only4(elements(row, (a) => cls12(a, "cart-module__total-price-col"))), (a) => cls12(a, "cart-module__price")))));
     if (line2 !== item.count * item.price) throw Error("price_changed");
     total += line2;
   }
   if (total !== materialsGrosze || !Number.isSafeInteger(total)) throw Error("basket_not_confirmed");
   const summary = (label) => {
-    const values = elements(form2, (a) => cls11(a, "cart-module__prices-list-item")).filter((item) => text2(only4(elements(item, (a) => cls11(a, "cart-module__label")))) === label).map((item) => money10(text2(only4(elements(item, (a) => cls11(a, "cart-module__price"))))));
+    const values = elements(form2, (a) => cls12(a, "cart-module__prices-list-item")).filter((item) => text2(only4(elements(item, (a) => cls12(a, "cart-module__label")))) === label).map((item) => money10(text2(only4(elements(item, (a) => cls12(a, "cart-module__price"))))));
     if (!values.length || new Set(values).size !== 1) throw Error("basket_not_confirmed");
     return values[0];
   };
   const materials = summary("Warto\u015B\u0107:"), delivery = summary("Koszt dostawy:"), paymentFee = summary("Koszt p\u0142atno\u015Bci:"), final = summary("Do zap\u0142aty:");
   if (materials !== total || paymentFee !== 0 || final !== total + delivery) throw Error("basket_not_confirmed");
-  const section = (label) => only4(elements(form2, (a) => cls11(a, "cart-module__options-section")).filter((item) => text2(only4(elements(item, (a) => cls11(a, "cart-module__label")))) === label));
+  const section2 = (label) => only4(elements(form2, (a) => cls12(a, "cart-module__options-section")).filter((item) => text2(only4(elements(item, (a) => cls12(a, "cart-module__label")))) === label));
   const selected = (part, type) => only4(elements(part, (_a, tag) => tag === "label").filter((label) => elements(label, (a, tag) => tag === "input" && a.type === type).some((input2) => /\schecked(?:\s|=|>)/.test(input2))));
-  const shipping = selected(section("Wyznaczone formy dostawy:"), "checkbox");
-  const carrier = text2(only4(elements(shipping, (a) => cls11(a, "name"))));
+  const shipping = selected(section2("Wyznaczone formy dostawy:"), "checkbox");
+  const carrier = text2(only4(elements(shipping, (a) => cls12(a, "name"))));
   if (carrier !== "Przesy\u0142ka kurierska (paczka 2620x300x300mm, 30kg)") throw Error("no_home_delivery");
-  let shippingValue = only4(elements(shipping, (a) => cls11(a, "value"))).replace(/<(del|s)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-  for (const old of elements(shippingValue, (a) => cls11(a, "cart-module__price--old"))) shippingValue = shippingValue.replace(old, "");
+  let shippingValue = only4(elements(shipping, (a) => cls12(a, "value"))).replace(/<(del|s)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  for (const old of elements(shippingValue, (a) => cls12(a, "cart-module__price--old"))) shippingValue = shippingValue.replace(old, "");
   if (money10(text2(shippingValue)) !== delivery) throw Error("basket_not_confirmed");
-  const payment = selected(section("Rodzaj p\u0142atno\u015Bci:"), "radio");
-  const paymentName = text2(only4(elements(payment, (a) => cls11(a, "name"))));
-  if (paymentName !== "P\u0142atno\u015Bci elektroniczne Przelewy24" || money10(text2(only4(elements(payment, (a) => cls11(a, "value"))))) !== 0) throw Error("no_home_delivery");
+  const payment = selected(section2("Rodzaj p\u0142atno\u015Bci:"), "radio");
+  const paymentName = text2(only4(elements(payment, (a) => cls12(a, "name"))));
+  if (paymentName !== "P\u0142atno\u015Bci elektroniczne Przelewy24" || money10(text2(only4(elements(payment, (a) => cls12(a, "value"))))) !== 0) throw Error("no_home_delivery");
   if (delivery === 0 && total <= 25e4) throw Error("no_home_delivery");
   return { costGrosze: delivery, carrier, payment: paymentName };
 }
@@ -28931,7 +29083,7 @@ async function quoteKronosfera(order, fetchImpl) {
   if (order.store !== "Kronosfera" || !order.lines.length) throw Error("invalid_basket");
   const client = new AnonymousShop("https://kronosfera.pl", fetchImpl, AbortSignal.timeout(2e4), retailerRequestBudget(order.lines.length));
   const empty = clean(await client.text("/koszyk"));
-  if (elements(empty, (a) => cls11(a, "cart-module__row")).length || !text2(empty).includes("W Twoim koszyku nie znale\u017Ali\u015Bmy \u017Cadnych produkt\xF3w.")) throw Error("basket_not_confirmed");
+  if (elements(empty, (a) => cls12(a, "cart-module__row")).length || !text2(empty).includes("W Twoim koszyku nie znale\u017Ali\u015Bmy \u017Cadnych produkt\xF3w.")) throw Error("basket_not_confirmed");
   const wanted = /* @__PURE__ */ new Map();
   let materials = 0;
   for (const line2 of order.lines) for (const pack of line2.packages) {
@@ -28946,7 +29098,7 @@ async function quoteKronosfera(order, fetchImpl) {
   }
   if (materials !== order.materialsGrosze) throw Error("basket_not_confirmed");
   const raw = await client.text("/koszyk"), selected = confirmKronosferaCart(raw, wanted, materials), now = /* @__PURE__ */ new Date();
-  return { quote: { ...selected, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: "https://kronosfera.pl/dostawa", basis: "retailer_basket_national", destinationScope: "PL", dispatchFrom: "Strzelce Opolskie", evidenceSha256: (0, import_node_crypto31.createHash)("sha256").update(raw).digest("hex") } };
+  return { quote: { ...selected, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: "https://kronosfera.pl/dostawa", basis: "retailer_basket_national", destinationScope: "PL", dispatchFrom: "Strzelce Opolskie", evidenceSha256: (0, import_node_crypto32.createHash)("sha256").update(raw).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/skyshop-delivery.ts
@@ -28974,10 +29126,10 @@ function confirmSkyshopBasketCalculation(value2, expected, selected = false) {
 function confirmSkyshopBasketShipping(html, methods, expected) {
   const safe = clean(html), orders = elements(safe, (a) => a.class?.split(/\s+/).includes("order") ?? false);
   if (orders.length !== 1) throw Error("basket_not_confirmed");
-  const attrs17 = attrs(orders[0].match(/^<[^>]+>/)?.[0] ?? "");
+  const attrs18 = attrs(orders[0].match(/^<[^>]+>/)?.[0] ?? "");
   let initial;
   try {
-    initial = JSON.parse(Buffer.from(attrs17["data-calc"] ?? "", "base64").toString());
+    initial = JSON.parse(Buffer.from(attrs18["data-calc"] ?? "", "base64").toString());
   } catch {
     throw Error("basket_not_confirmed");
   }
@@ -29020,7 +29172,7 @@ async function quoteSkyshop(order, fetchImpl) {
 }
 
 // artifacts/api-server/src/lib/abud-delivery.ts
-var import_node_crypto32 = require("node:crypto");
+var import_node_crypto33 = require("node:crypto");
 var ORIGIN8 = "https://www.abud.pl";
 var IDS = ["abud-aks-ydyp-3x15-25m", "abud-aks-ydyp-3x15-50m", "abud-aks-ydyp-3x25-50m", "abud-aks-ydyp-3x25-5m", "abud-aks-ydyp-3x15-5m", "abud-aks-ydyp-3x15-100m", "abud-aks-ydyp-3x25-25m", "abud-aks-ydyp-3x25-100m", "abud-soudal-26a-5kg", "abud-teflon-12x10", "abud-pex-elbow-16x16", "abud-fischer-wst140k-2", "abud-dulux-rapidry-white-matt-1l", "abud-koelner-fs3525-1000", "abud-koelner-ws3595-1000", "abud-koelner-fx06k040-200", "abud-metylan-remover-500ml", "abud-acrylputz-st10-20kg", "abud-atlas-unigrunt-5kg", "abud-knauf-superfinish-54kg", "abud-knauf-superfinish-28kg", ...["abud-ceresit-viva-white-2kg", "abud-ceresit-viva-white-4kg", "abud-ceresit-viva-manhattan-2kg"]];
 function money11(value2, formatted) {
@@ -29079,8 +29231,8 @@ async function quoteAbud(order, postalCode, fetchImpl) {
     observations.push(observation.evidenceSha256);
   }
   if (!expected.length || expected.reduce((sum, row) => sum + row.count * row.price, 0) !== order.materialsGrosze) throw Error("invalid_basket");
-  const destination2 = await client.abud("destination", { postalCode });
-  confirmAbudDestination(destination2);
+  const destination3 = await client.abud("destination", { postalCode });
+  confirmAbudDestination(destination3);
   let added;
   for (const row of expected) added = await client.abud("add", { productId: row.source.productId, count: row.count });
   const { basket, cartPricing } = confirmAbudCartPrices(added, expected, order.materialsGrosze);
@@ -29094,12 +29246,12 @@ async function quoteAbud(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto32.createHash)("sha256").update(JSON.stringify({ observations, destination: destination2, postalCode, basket, shipping })).digest("hex")
+    evidenceSha256: (0, import_node_crypto33.createHash)("sha256").update(JSON.stringify({ observations, destination: destination3, postalCode, basket, shipping })).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/izosystems-delivery.ts
-var import_node_crypto33 = require("node:crypto");
+var import_node_crypto34 = require("node:crypto");
 var money12 = (text6, n) => n === 0 && text6 === "Za darmo!" ? 0 : izoMoney(text6, n);
 var value = (html, id) => text2(izoOne(elements(html, (a) => a.id === id), "basket_not_confirmed"));
 async function quoteIzosystems(order, postalCode, fetchImpl) {
@@ -29152,16 +29304,16 @@ async function quoteIzosystems(order, postalCode, fetchImpl) {
   const inputValue = (name) => izoAttrs(izoOne(elements(paymentHtml, (a, t) => t === "input" && a.name === name), "basket_not_confirmed")).value;
   if (inputValue("kb_payment_fee_payment-option-1") !== "z\u01420" || inputValue("kb_payment_fee_status_payment-option-1") !== "0" || inputValue("kb_payment_fee_applicable_payment-option-1") !== "0" || inputValue("kb_payment_fee_currency") !== "z\u0142" || Number(inputValue("kb_payment_fee_total_payment-option-1")) * 100 !== total) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
-  return { quote: { costGrosze, carrier: "DHL, GLS", payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: IZOSYSTEMS_ORIGIN + "/zamowienie", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto33.createHash)("sha256").update(JSON.stringify({ product: product.name, ean: source.ean, count: pack.count, price: product.priceGrosze, country: "PL", postalCode, addressId, carrier: "992", shipping, total, cart: confirmed.html, fees: 0 })).digest("hex") } };
+  return { quote: { costGrosze, carrier: "DHL, GLS", payment: "Przelew bankowy", checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: IZOSYSTEMS_ORIGIN + "/zamowienie", basis: "retailer_basket_postcode", destinationScope: "postal_code", postalCode, evidenceSha256: (0, import_node_crypto34.createHash)("sha256").update(JSON.stringify({ product: product.name, ean: source.ean, count: pack.count, price: product.priceGrosze, country: "PL", postalCode, addressId, carrier: "992", shipping, total, cart: confirmed.html, fees: 0 })).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/unimet-delivery.ts
-var import_node_crypto34 = require("node:crypto");
-var one20 = (values, reason = "basket_not_confirmed") => {
+var import_node_crypto35 = require("node:crypto");
+var one21 = (values, reason = "basket_not_confirmed") => {
   if (values.length !== 1) throw Error(reason);
   return values[0];
 };
-var attrs15 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var attrs16 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
 var money13 = (value2) => {
   if (typeof value2 !== "string" || !/^\d+(?:[ \u00a0]\d{3})*,\d{2}[ \u00a0]*zł$/.test(value2.trim())) throw Error("invalid_money");
   const n = parsePriceToGrosze(value2);
@@ -29201,8 +29353,8 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
     if (observation.priceGrosze !== pack.unitPriceGrosze) throw Error("price_changed");
     const first = state(page);
     if (!Array.isArray(first.cart?.products) || first.cart.products.length || first.cart.products_count !== 0) throw Error("basket_not_confirmed");
-    const form2 = one20(elements(clean(page), (a, t) => t === "form" && a.id === "add-to-cart-or-refresh"));
-    tokens.push(attrs15(one20(elements(form2, (a, t) => t === "input" && a.name === "token"))).value);
+    const form2 = one21(elements(clean(page), (a, t) => t === "form" && a.id === "add-to-cart-or-refresh"));
+    tokens.push(attrs16(one21(elements(form2, (a, t) => t === "input" && a.name === "token"))).value);
   }
   const confirmCart4 = (cart, addedItems = items) => {
     const subtotal = addedItems.reduce((sum, item) => sum + item.pack.lineCostGrosze, 0);
@@ -29223,22 +29375,22 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
   }
   const checkout = await client.text("/zam%C3%B3wienie"), current2 = state(checkout);
   confirmCart4(current2.cart);
-  const countries = one20(elements(clean(checkout), (a, t) => t === "select" && a.name === "shipping_address[id_country]"));
-  const poland = one20(elements(countries, (_a, t) => t === "option").filter((n) => text2(n) === "Polska"));
-  if (attrs15(poland).value !== "14") throw Error("country_not_confirmed");
+  const countries = one21(elements(clean(checkout), (a, t) => t === "select" && a.name === "shipping_address[id_country]"));
+  const poland = one21(elements(countries, (_a, t) => t === "option").filter((n) => text2(n) === "Polska"));
+  if (attrs16(poland).value !== "14") throw Error("country_not_confirmed");
   const nativeToken = current2.static_token;
   const carriers = await client.unimet("carriers", { token: nativeToken, postalCode });
   if (carriers.hasError !== false || carriers.shipping_error?.length || typeof carriers.html !== "string") throw Error("no_home_delivery");
   const safe = clean(carriers.html), inputs = elements(safe, (a, t) => t === "input" && a.class?.split(/\s+/).includes("supercheckout_shipping_option"));
   if (!inputs.length || inputs.length > 32) throw Error("no_home_delivery");
-  const options = inputs.map((node) => ({ ...attrs15(node), .../\sdisabled(?:\s|=|\/?>)/i.test(node) ? { disabled: "" } : {} })), addresses = new Set(options.map((option) => option.name));
+  const options = inputs.map((node) => ({ ...attrs16(node), .../\sdisabled(?:\s|=|\/?>)/i.test(node) ? { disabled: "" } : {} })), addresses = new Set(options.map((option) => option.name));
   if (addresses.size !== 1 || new Set(options.map((option) => option.value)).size !== options.length) throw Error("no_home_delivery");
   const home2 = options.flatMap((option) => {
     const carrierId2 = option.value?.match(/^(\d+),$/)?.[1], addressId2 = option.name?.match(/^delivery_option\[(\d{1,12})\]$/)?.[1];
     if (!carrierId2 || !Object.hasOwn(UNIMET_HOME_CARRIERS, carrierId2) || "disabled" in option) return [];
     if (!addressId2 || option.type !== "radio") throw Error("no_home_delivery");
-    const label = one20(elements(safe, (a, t) => t === "label" && a.for === option.id), "no_home_delivery");
-    const price2 = one20(elements(label, (a) => Boolean(a.class?.split(/\s+/).includes("shippingPrice"))), "no_home_delivery");
+    const label = one21(elements(safe, (a, t) => t === "label" && a.for === option.id), "no_home_delivery");
+    const price2 = one21(elements(label, (a) => Boolean(a.class?.split(/\s+/).includes("shippingPrice"))), "no_home_delivery");
     const carrier2 = text2(label.replace(price2, ""));
     if (carrier2 !== UNIMET_HOME_CARRIERS[carrierId2]) throw Error("no_home_delivery");
     return [{ carrierId: carrierId2, carrier: carrier2, addressId: addressId2, cost: money13(text2(price2).replace(/ brutto$/, "")) }];
@@ -29252,19 +29404,19 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
   const final = state(await client.text("/koszyk?action=show")).cart;
   confirmCart4(final);
   if (numericMoney(final.subtotals.shipping.value, final.subtotals.shipping.amount) !== cost || numericMoney(final.totals.total.value, final.totals.total.amount) !== expected + cost || numericMoney(final.totals.total_including_tax.value, final.totals.total_including_tax.amount) !== expected + cost) throw Error("basket_not_confirmed");
-  const html = clean(summary.html), value2 = (id) => text2(one20(elements(html, (a) => a.id === id)));
+  const html = clean(summary.html), value2 = (id) => text2(one21(elements(html, (a) => a.id === id)));
   if (money13(value2("supercehckout_total_products_value")) !== expected || money13(value2("supercehckout_total_shipping_value")) !== cost || money13(value2("total_price")) !== expected + cost) throw Error("basket_not_confirmed");
-  const quantities2 = elements(html, (a, t) => t === "input" && a.class?.split(/\s+/).includes("quantitybox")).map(attrs15);
+  const quantities2 = elements(html, (a, t) => t === "input" && a.class?.split(/\s+/).includes("quantitybox")).map(attrs16);
   if (quantities2.length !== items.length) throw Error("basket_not_confirmed");
   for (const { product, pack } of items) {
     const quantity = quantities2.filter((q) => q.name === `quantity_${product.productId}_0_${addressId}_0`);
     if (quantity.length !== 1 || quantity[0].value !== String(pack.count)) throw Error("basket_not_confirmed");
   }
-  const payment = clean(payments.html), bank = attrs15(one20(elements(payment, (a, t) => t === "input" && a["data-module-name"] === "ps_checkpayment")));
-  const bankLabel = one20(elements(payment, (a, t) => t === "label" && a.for === bank.id));
+  const payment = clean(payments.html), bank = attrs16(one21(elements(payment, (a, t) => t === "input" && a["data-module-name"] === "ps_checkpayment")));
+  const bankLabel = one21(elements(payment, (a, t) => t === "label" && a.for === bank.id));
   if (bank.name !== "payment_method" || bank.value !== "payment-option-1" || text2(bankLabel) !== "Przelew tradycyjny") throw Error("no_prepaid_payment");
-  const information = one20(elements(payment, (a) => a.id === "payment-option-1-additional-information"));
-  const payable = one20(elements(information, (_a, t) => t === "dd").filter((n) => /\(brutto\)$/.test(text2(n))));
+  const information = one21(elements(payment, (a) => a.id === "payment-option-1-additional-information"));
+  const payable = one21(elements(information, (_a, t) => t === "dd").filter((n) => /\(brutto\)$/.test(text2(n))));
   if (money13(text2(payable).replace(/ \(brutto\)$/, "")) !== expected + cost) throw Error("basket_not_confirmed");
   const now = /* @__PURE__ */ new Date();
   return { quote: {
@@ -29277,28 +29429,28 @@ async function quoteUnimet(order, postalCode, fetchImpl) {
     basis: "retailer_basket_postcode",
     destinationScope: "postal_code",
     postalCode,
-    evidenceSha256: (0, import_node_crypto34.createHash)("sha256").update(JSON.stringify({ items: items.map(({ source, pack }) => ({ ean: source.ean, count: pack.count, price: pack.unitPriceGrosze })), postalCode, carriers, selected, summary, total: expected + cost })).digest("hex")
+    evidenceSha256: (0, import_node_crypto35.createHash)("sha256").update(JSON.stringify({ items: items.map(({ source, pack }) => ({ ean: source.ean, count: pack.count, price: pack.unitPriceGrosze })), postalCode, carriers, selected, summary, total: expected + cost })).digest("hex")
   } };
 }
 
 // artifacts/api-server/src/lib/kronodom-delivery.ts
-var import_node_crypto35 = require("node:crypto");
+var import_node_crypto36 = require("node:crypto");
 var origin6 = "https://kronodom.pl";
 var sourceId5 = "kronodom-arbiton-secura-thermo-6m2";
-var one21 = (nodes, reason = "basket_not_confirmed") => {
+var one22 = (nodes, reason = "basket_not_confirmed") => {
   if (nodes.length !== 1) throw Error(reason);
   return nodes[0];
 };
-var attrs16 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
-var cls12 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
-var element4 = (html, id) => one21(elements(html, (a) => a.id === id));
+var attrs17 = (node) => attrs(node.match(/^<[^>]+>/)?.[0] ?? "");
+var cls13 = (a, name) => a.class?.split(/\s+/).includes(name) ?? false;
+var element4 = (html, id) => one22(elements(html, (a) => a.id === id));
 var has4 = (node, key) => new RegExp("\\s" + key + "(?:\\s|=|>)").test(node.match(/^<[^>]+>/)?.[0] ?? "");
 var amount7 = (html) => {
-  const node = one21(elements(html, (a) => cls12(a, "abs-item-price-amount"))), text6 = text2(node), match = text6.match(/^([\d\s]+),(\d{2}) zł(?: brutto)?$/);
+  const node = one22(elements(html, (a) => cls13(a, "abs-item-price-amount"))), text6 = text2(node), match = text6.match(/^([\d\s]+),(\d{2}) zł(?: brutto)?$/);
   if (!match) throw Error("basket_not_confirmed");
   const value2 = Number(match[1].replace(/\s/g, "")) * 100 + Number(match[2]);
   if (!Number.isSafeInteger(value2) || value2 < 0) throw Error("basket_not_confirmed");
-  const numeric2 = attrs16(node)["data-final-gross-value"];
+  const numeric2 = attrs17(node)["data-final-gross-value"];
   if (numeric2 !== void 0 && parsePriceToGrosze(numeric2) !== value2) throw Error("basket_not_confirmed");
   return value2;
 };
@@ -29307,23 +29459,23 @@ function confirmKronodomCart(raw, count, packPrice) {
   const html = clean(raw), body = attrs(html.match(/<body\b[^>]*>/i)?.[0] ?? "");
   if (body["data-currency"] !== "PLN" || body["data-authenticated"] !== "false") throw Error("basket_not_confirmed");
   const cart = element4(html, "cart-box-content"), rows = elements(cart, (a, tag) => tag === "tr" && /^productTrIdop-/.test(a.id ?? ""));
-  const row = one21(rows);
-  if (attrs16(row).id !== "productTrIdop-423" || !text2(row).includes("Indeks katalogowy: 5905167826942")) throw Error("basket_not_confirmed");
+  const row = one22(rows);
+  if (attrs17(row).id !== "productTrIdop-423" || !text2(row).includes("Indeks katalogowy: 5905167826942")) throw Error("basket_not_confirmed");
   const source = RETAIL_SOURCES.find((s) => s.id === sourceId5);
-  const link = one21(elements(row, (_a, tag) => tag === "a").filter((node) => attrs16(node).href && !attrs16(node).href.startsWith("#")));
-  if (new URL(attrs16(link).href, origin6).href !== source.url || text2(link) !== source.name) throw Error("basket_not_confirmed");
-  const input2 = attrs16(one21(elements(row, (a, tag) => tag === "input" && cls12(a, "touch-spin"))));
+  const link = one22(elements(row, (_a, tag) => tag === "a").filter((node) => attrs17(node).href && !attrs17(node).href.startsWith("#")));
+  if (new URL(attrs17(link).href, origin6).href !== source.url || text2(link) !== source.name) throw Error("basket_not_confirmed");
+  const input2 = attrs17(one22(elements(row, (a, tag) => tag === "input" && cls13(a, "touch-spin"))));
   if (input2["data-product-id"] !== "423" || input2["data-offer-pos-id"] !== "423" || input2["data-offer-id"] !== "1" || input2["data-unitid"] !== "1007" || input2["data-unitsc"] !== "m2" || input2["data-determinant"] !== "op-423" || Number(input2.value) !== count * 6 || Number(input2["data-initval"]) !== count * 6 || Number(input2["data-step"]) !== 6 || Number(input2["data-min"]) !== 6) throw Error("basket_not_confirmed");
-  const qty = one21(elements(row, (a) => cls12(a, "abs-col-quantity")));
+  const qty = one22(elements(row, (a) => cls13(a, "abs-col-quantity")));
   if (!/Dostępność: Dostępne/.test(text2(qty))) throw Error("product_unavailable");
-  const unitPrice = amount7(one21(elements(row, (a) => cls12(a, "abs-col-price"))));
+  const unitPrice = amount7(one22(elements(row, (a) => cls13(a, "abs-col-price"))));
   if (unitPrice * 6 !== packPrice || amount7(element4(row, "productTotalPriceIdop-423")) !== packPrice * count) throw Error("price_changed");
-  const country2 = attrs16(one21(elements(cart, (a, t) => t === "input" && a.name === "delivery_country")));
+  const country2 = attrs17(one22(elements(cart, (a, t) => t === "input" && a.name === "delivery_country")));
   if (country2.value !== "1") throw Error("no_home_delivery");
   const selected = (name) => {
-    const checked = one21(elements(cart, (a2, t) => t === "input" && a2.type === "radio" && a2.name === name).filter((n) => has4(n, "checked")), "no_home_delivery"), a = attrs16(checked);
+    const checked = one22(elements(cart, (a2, t) => t === "input" && a2.type === "radio" && a2.name === name).filter((n) => has4(n, "checked")), "no_home_delivery"), a = attrs17(checked);
     if (has4(checked, "disabled") || a["data-paid-after-send"] !== "false" || a["data-automat-available"] !== "false") throw Error("no_home_delivery");
-    return { a, label: one21(elements(cart, (l, t) => t === "label" && l.for === a.id), "no_home_delivery") };
+    return { a, label: one22(elements(cart, (l, t) => t === "label" && l.for === a.id), "no_home_delivery") };
   };
   const shipping = selected("delivery_method");
   if (shipping.a.value !== "1003" || shipping.a.id !== "delivery_1003") throw Error("no_home_delivery");
@@ -29331,7 +29483,7 @@ function confirmKronodomCart(raw, count, packPrice) {
   if (text2(shipping.label).replace(/[\d\s,.]+ zł$/, "").trim() !== "Dostawa kurierem") throw Error("no_home_delivery");
   const payment = selected("payment_method"), paymentName = text2(payment.label);
   if (!["3", "6"].includes(payment.a.value) || (payment.a.value === "3" ? paymentName !== "p\u0142atno\u015B\u0107 przelewem tradycyjnym" : paymentName !== "p\u0142atno\u015B\u0107 przelewem online, BLIK, p\u0142atno\u015B\u0107 odroczona, raty")) throw Error("no_home_delivery");
-  const summary = one21(elements(cart, (a) => cls12(a, "summary-panel"))), prices = elements(summary, (a) => cls12(a, "abs-item-price-amount"));
+  const summary = one22(elements(cart, (a) => cls13(a, "summary-panel"))), prices = elements(summary, (a) => cls13(a, "abs-item-price-amount"));
   if (prices.length !== 3 || amount7(prices[0]) !== count * packPrice || amount7(element4(summary, "payment-delivery-total-price")) !== cost || amount7(element4(summary, "order-total-price")) !== count * packPrice + cost) throw Error("basket_not_confirmed");
   if (cost === 0 && count * packPrice <= 299900) throw Error("no_home_delivery");
   return { costGrosze: cost, carrier: "Dostawa kurierem", payment: paymentName };
@@ -29342,7 +29494,7 @@ async function quoteKronodom(order, fetchImpl) {
   if (!source || source.id !== sourceId5 || pack.packageSize !== 6 || !Number.isSafeInteger(pack.count) || pack.count < 1 || pack.count > MAX_RETAIL_PACKAGES || !Number.isSafeInteger(pack.unitPriceGrosze) || pack.unitPriceGrosze <= 0 || order.materialsGrosze !== pack.count * pack.unitPriceGrosze) throw Error("invalid_basket");
   const client = new AnonymousShop(origin6, fetchImpl, AbortSignal.timeout(2e4), 10), primary = await client.text(source.url), product = readAbstoreProduct(primary, source);
   if (parsePriceToGrosze(product.offers.price) !== pack.unitPriceGrosze) throw Error("price_changed");
-  const data = JSON.parse(one21([...primary.matchAll(/<script\b[^>]*>\s*const productData = ([\s\S]*?);\s*<\/script>/g)].map((m) => m[1])));
+  const data = JSON.parse(one22([...primary.matchAll(/<script\b[^>]*>\s*const productData = ([\s\S]*?);\s*<\/script>/g)].map((m) => m[1])));
   if (data.clientSaleUnit.availQnt < pack.count * 6) throw Error("insufficient_stock");
   const body = attrs(primary.match(/<body\b[^>]*>/)?.[0] ?? ""), csrf = body["data-csrf"];
   if (body["data-authenticated"] !== "false" || body["data-currency"] !== "PLN" || body["data-pow"] !== "disabled" || !/^[a-f0-9]{64}$/.test(csrf ?? "")) throw Error("basket_not_confirmed");
@@ -29359,7 +29511,7 @@ async function quoteKronodom(order, fetchImpl) {
     if (!/powyżej 2999 zł - Darmowa wysyłka/.test(policy)) throw Error("no_home_delivery");
   }
   const now = /* @__PURE__ */ new Date();
-  return { quote: { ...selected, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin6 + "/order/checkout/cart", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto35.createHash)("sha256").update(cart + policy).digest("hex") } };
+  return { quote: { ...selected, checkedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 6e5).toISOString(), sourceUrl: origin6 + "/order/checkout/cart", basis: "retailer_basket_national", destinationScope: "PL", evidenceSha256: (0, import_node_crypto36.createHash)("sha256").update(cart + policy).digest("hex") } };
 }
 
 // artifacts/api-server/src/lib/retailer-connection.ts
@@ -29466,15 +29618,15 @@ function unavailableReason(store) {
   if (store === "Marbet24") return "customer_details_required";
   if (store === "BAT") return "customer_details_required";
   if (sources.length && sources.every((source) => source.disabledReason)) return sources[0].disabledReason;
-  if (ORIGINS[store] || ["Dekork", "Sewera", "Buduj24", "Cezar", "TopBoden", "Eelektryka", "HIPPER", "Modna \u0141azienka", "Folnet", "Kronosfera", "Kronodom", "Centrum Matbud", "ABUD", "IRBUD", "Pati Art Studio", "Budshop24", "E-Kowalczyk", "Unimet", "Izosystems", "BMB Technologie", "Integra Bieli\u0144scy", "m\u0141azienka", "DekoratorMarket", "ALNAR", "FUGI.PL", "eWinyl", "ChemiaDoParkietu25", "eTak", "Elmas"].includes(store)) return void 0;
+  if (ORIGINS[store] || ["Dekork", "Sewera", "Buduj24", "Cezar", "TopBoden", "Eelektryka", "HIPPER", "Modna \u0141azienka", "Folnet", "Kronosfera", "Kronodom", "Centrum Matbud", "ABUD", "IRBUD", "Pati Art Studio", "Budshop24", "E-Kowalczyk", "Unimet", "Izosystems", "BMB Technologie", "Integra Bieli\u0144scy", "m\u0141azienka", "DekoratorMarket", "ALNAR", "FUGI.PL", "Arsen", "eWinyl", "ChemiaDoParkietu25", "eTak", "Elmas"].includes(store)) return void 0;
   return ["Castorama", "OBI", "Leroy Merlin"].includes(store) ? "retailer_access_required" : "integration_unavailable";
 }
 function retailerDeliveryCapabilities() {
   return {
-    automaticStores: [.../* @__PURE__ */ new Set([...Object.keys(ORIGINS), "Dekork", "Sewera", "Buduj24", "Cezar", "TopBoden", "Eelektryka", "HIPPER", "Modna \u0141azienka", "Folnet", "Kronosfera", "Kronodom", "Centrum Matbud", "ABUD", "IRBUD", "Pati Art Studio", "Budshop24", "E-Kowalczyk", "Unimet", "Izosystems", "BMB Technologie", "Integra Bieli\u0144scy", "m\u0141azienka", "DekoratorMarket", "ALNAR", "FUGI.PL", "eWinyl", "ChemiaDoParkietu25", "eTak", "Elmas"])].filter((store) => RETAIL_SOURCES.some((source) => source.store === store && !source.disabledReason)),
+    automaticStores: [.../* @__PURE__ */ new Set([...Object.keys(ORIGINS), "Dekork", "Sewera", "Buduj24", "Cezar", "TopBoden", "Eelektryka", "HIPPER", "Modna \u0141azienka", "Folnet", "Kronosfera", "Kronodom", "Centrum Matbud", "ABUD", "IRBUD", "Pati Art Studio", "Budshop24", "E-Kowalczyk", "Unimet", "Izosystems", "BMB Technologie", "Integra Bieli\u0144scy", "m\u0141azienka", "DekoratorMarket", "ALNAR", "FUGI.PL", "Arsen", "eWinyl", "ChemiaDoParkietu25", "eTak", "Elmas"])].filter((store) => RETAIL_SOURCES.some((source) => source.store === store && !source.disabledReason)),
     country: "PL",
     quoteTtlSeconds: 600,
-    postcodeStores: ["Dekork", "ChemiaDoParkietu25", "eWinyl", "Sewera", "Cezar", "ABUD", "IRBUD", "Pati Art Studio", "Budshop24", "E-Kowalczyk", "Unimet", "Izosystems"],
+    postcodeStores: ["Arsen", "Dekork", "ChemiaDoParkietu25", "eWinyl", "Sewera", "Cezar", "ABUD", "IRBUD", "Pati Art Studio", "Budshop24", "E-Kowalczyk", "Unimet", "Izosystems"],
     accessRequiredStores: [.../* @__PURE__ */ new Set(["Castorama", "OBI", "Leroy Merlin", ...RETAIL_SOURCES.filter((source) => source.marketplaceSeller).map((source) => source.store)])]
   };
 }
@@ -29490,9 +29642,9 @@ function confirmedMoney(text6, numeric2) {
   if (typeof text6 !== "string" || typeof numeric2 !== "number" || !Number.isFinite(numeric2)) throw Error("invalid_money");
   const match = text6.replace(/[\s\u00a0]/g, "").match(/^(\d+),(\d{2})zł$/);
   if (!match) throw Error("invalid_money");
-  const cents6 = Number(match[1]) * 100 + Number(match[2]);
-  if (!Number.isSafeInteger(cents6) || cents6 < 0 || Math.abs(numeric2 * 100 - cents6) > 1e-5) throw Error("invalid_money");
-  return cents6;
+  const cents7 = Number(match[1]) * 100 + Number(match[2]);
+  if (!Number.isSafeInteger(cents7) || cents7 < 0 || Math.abs(numeric2 * 100 - cents7) > 1e-5) throw Error("invalid_money");
+  return cents7;
 }
 function selectHomeDelivery(basket, store) {
   if (!Array.isArray(basket.countries) || !basket.countries.some((c) => c.id === 179 && c.name === "Polska" && c.selected === true)) throw Error("country_not_confirmed");
@@ -29565,7 +29717,7 @@ async function quoteShoper(order, fetchImpl) {
     sourceUrl: `${origin7}/pl/basket`,
     basis: "retailer_basket_national",
     destinationScope: "PL",
-    evidenceSha256: (0, import_node_crypto36.createHash)("sha256").update(JSON.stringify(evidence)).digest("hex")
+    evidenceSha256: (0, import_node_crypto37.createHash)("sha256").update(JSON.stringify(evidence)).digest("hex")
   } };
 }
 function quoteBeforeDeadline(quoter, order, postalCode, deadline, now = Date.now()) {
@@ -29663,6 +29815,7 @@ function createRetailerQuoter(fetchImpl = fetch, connectionGuard) {
         if (order.store === "ChemiaDoParkietu25") return await quoteChemia(order, postalCode, nativeFetch);
         if (order.store === "eWinyl") return await quoteEwinyl(order, postalCode, fetchImpl);
         if (order.store === "FUGI.PL") return await quoteFugi(order, postalCode, fetchImpl);
+        if (order.store === "Arsen") return await quoteArsen(order, postalCode, fetchImpl);
         if (order.store === "ALNAR") return await quoteAlnar(order, fetchImpl);
         if (order.store === "DekoratorMarket") return await quoteDekorator(order, fetchImpl);
         if (order.store === "m\u0141azienka") return await quoteMlazienka(order, fetchImpl);
@@ -29827,11 +29980,11 @@ function isLeroyBrowserSource(source) {
 }
 
 // artifacts/api-server/src/lib/retail-history.ts
-var import_node_crypto37 = require("node:crypto");
+var import_node_crypto38 = require("node:crypto");
 var RETENTION_MS = 90 * 864e5;
 var MAX_POINTS = 60;
 function historyIdentity(s) {
-  return (0, import_node_crypto37.createHash)("sha256").update(JSON.stringify([s.id, s.ean, s.skuIdentity, s.dispatchDepartment, s.store, s.url, s.brand, s.category, s.packageSize, s.unit, s.format, s.productId, s.variantId, s.apiProductCode, s.retailerSku, s.retailerUnitId, s.productUuid, s.retailUnit, s.packageDescription, s.purchaseMultiple, s.minimumPackages])).digest("hex");
+  return (0, import_node_crypto38.createHash)("sha256").update(JSON.stringify([s.id, s.ean, s.skuIdentity, s.dispatchDepartment, s.store, s.url, s.brand, s.category, s.packageSize, s.unit, s.format, s.productId, s.variantId, s.apiProductCode, s.retailerSku, s.retailerUnitId, s.productUuid, s.retailUnit, s.packageDescription, s.purchaseMultiple, s.minimumPackages])).digest("hex");
 }
 var RetailPriceHistory = class {
   constructor(sources, validate) {
