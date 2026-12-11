@@ -25077,7 +25077,7 @@ function readElmasProduct(raw, source) {
     const x = JSON.parse(m[1]);
     return Array.isArray(x["@graph"]) ? x["@graph"] : [x];
   }).filter((x) => x["@type"] === "Product"), schema = one4(products);
-  if (schema.name !== p.name || schema.mpn !== source.retailerSku || schema.brand?.name !== source.brand || schema.offers?.url !== source.url || schema.offers?.priceCurrency !== "PLN" || schema.offers?.availability !== "InStock" || money2(schema.offers.price) !== priceGrosze || [schema.gtin13, schema.gtin, schema.ean].some((code2) => code2 !== void 0 && code2 !== source.ean)) throw Error("product_identity_not_confirmed");
+  if (schema.name !== p.name || schema.mpn !== void 0 && schema.mpn !== source.retailerSku || schema.brand?.name !== source.brand || schema.offers?.url !== source.url || schema.offers?.priceCurrency !== "PLN" || schema.offers?.availability !== "InStock" || money2(schema.offers.price) !== priceGrosze || [schema.gtin13, schema.gtin, schema.ean].some((code2) => code2 !== void 0 && code2 !== source.ean)) throw Error("product_identity_not_confirmed");
   if (schema.image !== imageUrl) throw Error("product_image_not_confirmed");
   return { priceGrosze, nettoGrosze, maxPackages, imageUrl, product: { "@type": "Product", name: item.catalogueName, brand: source.brand, gtin13: source.ean, image: imageUrl, description: item.description, offers: { "@type": "Offer", url: source.url, price: (priceGrosze / 100).toFixed(2), priceCurrency: "PLN", availability: "https://schema.org/InStock" } } };
 }
@@ -27182,7 +27182,7 @@ function inspectKronosferaProduct(html, source) {
     text2(one17(elements(row, (a) => hasClass2(a, "product-params__value")), "product_variant_mismatch"))
   ]));
   for (const [key, value2] of Object.entries({ "Kolor listwy": "bia\u0142y", "D\u0142ugo\u015B\u0107 listwy (mm)": "2400", "Wysoko\u015B\u0107 listwy (mm)": "100", "Grubo\u015B\u0107 listwy (mm)": "14" })) if (params.get(key) !== value2) throw Error("product_variant_mismatch");
-  if (!/Produkt z oferty Kronospan KO Sp\. z\.o\.o\./.test(text2(form2))) throw Error("product_manufacturer_not_confirmed");
+  if (!/(?:Produkt z oferty|Sprzedaje i realizuje) Kronospan KO Sp\. z\.o\.o\./.test(text2(form2))) throw Error("product_manufacturer_not_confirmed");
   const token3 = attr2(one17(elements(form2, (a) => a.name === "_token"), "anonymous_form_not_confirmed"), "value");
   if (!token3 || !/^[A-Za-z0-9]{40}$/.test(token3)) throw Error("anonymous_form_not_confirmed");
   return { amount: amount8, token: token3, product: { ...product, gtin13: source.ean, offers: { ...offer, url: source.url } } };
