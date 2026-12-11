@@ -25768,7 +25768,8 @@ function confirmMlazienkaCart(raw, count, price2, selected = false) {
   if (product.id !== 785642 || product.producer !== "Cersanit" || product.name !== source.name || text2(link) !== source.name || attrs6(link).href !== source.url) throw Error("basket_not_confirmed");
   if (product.availability !== "w magazynie" || product.GA4availability !== "w magazynie" || text2(one9(elements(row, (a) => cls6(a, "product-availability")))) !== "Dost\u0119pno\u015B\u0107: 24h!") throw Error("insufficient_stock");
   if (money4(product.price) !== price2 || amount3(element3(row, "value-785642")) !== count * price2) throw Error("price_changed");
-  const alerts = elements(row, (a) => cls6(a, "hurry-alert")), stock = alerts.length ? Number(text2(one9(alerts)).match(/^Pospiesz się, zostały tylko (\d+) sztuki!$/)?.[1]) : void 0;
+  const alerts = elements(row, (a) => cls6(a, "hurry-alert")), stockText = alerts.length ? text2(one9(alerts)) : void 0;
+  const stock = stockText === void 0 ? void 0 : stockText === "Pospiesz si\u0119, zosta\u0142a tylko 1 sztuka!" ? 1 : Number(stockText.match(/^Pospiesz się, zostały tylko (\d+) sztuki!$/)?.[1]);
   if (stock !== void 0 && (!Number.isSafeInteger(stock) || stock < count)) throw Error("insufficient_stock");
   if (!selected) return { stock };
   const checked = (name) => {
