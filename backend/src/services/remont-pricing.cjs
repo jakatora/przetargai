@@ -21330,7 +21330,8 @@ function isReviewedDekorkSource(source) {
 function confirmDekorkProduct(product, source) {
   if (!isReviewedDekorkSource(source)) throw Error("product_source_not_reviewed");
   const reviewed6 = PRODUCTS.find((p) => p.id === source.productId), wanted = reviewed6.variants.find((v2) => v2.id === source.variantId);
-  if (product?.id !== reviewed6.id || product.handle !== reviewed6.handle || product.title !== reviewed6.title || product.vendor !== "Dekork" || product.type !== (reviewed6.key === "professional" ? "Underlay" : "") || !Array.isArray(product.variants)) throw Error("product_id_not_confirmed");
+  const reviewedTypes = [reviewed6.key === "professional" ? "Underlay" : "", "Podk\u0142ad pod\u0142ogowy"];
+  if (product?.id !== reviewed6.id || product.handle !== reviewed6.handle || product.title !== reviewed6.title || product.vendor !== "Dekork" || !reviewedTypes.includes(product.type) || !Array.isArray(product.variants)) throw Error("product_id_not_confirmed");
   const primary = product.variants.filter((v2) => v2.id === reviewed6.variants[0].id), matches = product.variants.filter((v2) => v2.id === wanted.id);
   if (primary.length !== 1 || primary[0].barcode !== reviewed6.ean || matches.length !== 1) throw Error("product_ean_not_confirmed");
   const v = matches[0];
@@ -21338,7 +21339,10 @@ function confirmDekorkProduct(product, source) {
   if (v.sku !== wanted.sku || v.barcode !== wanted.barcode || v.title !== wanted.title || v.requires_shipping !== true || v.taxable !== true || v.quantity_rule?.min !== 1 || v.quantity_rule?.increment !== 1 || v.quantity_rule.max !== null) throw Error("retailer_unit_not_confirmed");
   if (!Number.isSafeInteger(v.price) || v.price <= 0) throw Error("invalid_money");
   const text6 = text2(String(product.description ?? "")).replace(/\s+/g, " ");
-  if (!/1,5 mm/.test(text6) || (reviewed6.coverage === 6 ? !/800 mm/.test(text6) || !/500 mm/.test(text6) || !/15 szt\./.test(text6) || !/6[–-]60 m²/.test(text6) : !/Paczka:\s*10 m²/i.test(text6) || !text6.toLocaleLowerCase("pl").includes(reviewed6.key === "silverlux" ? "srebrna folia wilgocioochronna" : "z\u0142ota folia wilgocioochronna"))) throw Error("product_package_not_confirmed");
+  const colour = reviewed6.key === "silverlux" ? "srebrna" : "z\u0142ota";
+  const legacyPack = reviewed6.coverage === 6 ? /800 mm/.test(text6) && /500 mm/.test(text6) && /15 szt\./.test(text6) && /6[–-]60 m²/.test(text6) : /Paczka:\s*10 m²/i.test(text6) && text6.toLocaleLowerCase("pl").includes(colour + " folia wilgocioochronna");
+  const currentPack = reviewed6.coverage === 6 ? text6.includes("Wymiary p\u0142yty: 800 \xD7 500 mm") && text6.includes("Ilo\u015B\u0107 w paczce: 15 p\u0142yt (6 m\xB2)") && text6.includes("zestawy od 6 do 60 m\xB2") : text6.includes("Wymiary rolki: 1 \xD7 10 m") && text6.includes("Pokrycie: 10 m\xB2") && text6.toLocaleLowerCase("pl").includes("membrana: " + colour + " folia przeciwwilgociowa");
+  if (!/Grubość:\s*1,5 mm/.test(text6) || !legacyPack && !currentPack) throw Error("product_package_not_confirmed");
   return { variantId: v.id, priceGrosze: v.price, name: product.title + (wanted.packs > 1 ? ` \u2014 zestaw ${wanted.packs} paczek (${source.packageSize} m\xB2)` : ""), imageUrl: reviewed6.image };
 }
 function confirmGross(html) {
@@ -27256,8 +27260,10 @@ function inspectSkyshopProduct(html, api, parameters, source) {
   if (product.name !== review2.name || product.brand?.name !== MATBUD_PRODUCER || ["gtin", "gtin13", "gtin14"].some((key) => product[key] !== void 0 && product[key] !== source.ean)) throw Error("product_identity_not_confirmed");
   if (offer?.["@type"] !== "Offer" || offer.priceCurrency !== "PLN" || !/^https?:\/\/schema.org\/InStock$/.test(offer.availability)) throw Error("retailer_out_of_stock");
   if (parsePriceToGrosze(offer.price) !== nativePriceGrosze) throw Error("retailer_gross_price_mismatch");
-  const imageUrl = new URL(product.image, MATBUD_ORIGIN).href;
-  if (new URL(imageUrl).origin !== MATBUD_ORIGIN || !imageUrl.includes(review2.photo)) throw Error("product_photo_not_confirmed");
+  const imageValue = typeof product.image === "string" ? product.image : product.image?.["@type"] === "ImageObject" && typeof product.image.url === "string" ? product.image.url : null;
+  if (!imageValue) throw Error("product_photo_not_confirmed");
+  const image = new URL(imageValue, MATBUD_ORIGIN), imageUrl = image.href;
+  if (image.origin !== MATBUD_ORIGIN || image.username || image.password || !image.pathname.includes(review2.photo)) throw Error("product_photo_not_confirmed");
   return { priceGrosze, nativePriceGrosze, stock: Math.floor(native.availability.amount / review2.nativePerPack), imageUrl, product: { ...product, gtin13: source.ean, image: imageUrl, offers: { ...offer, price: (priceGrosze / 100).toFixed(2), url: source.url } } };
 }
 async function readSkyshopProduct(source, client) {
