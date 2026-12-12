@@ -30221,14 +30221,13 @@ function createRemontService(options = {}) {
   }
   function catalog(pickup = false) {
     const products = [];
+    const knownProducts = /* @__PURE__ */ new Map();
     const offers = [];
     for (const source of RETAIL_SOURCES) {
       const observation = observations.get(source.id);
       if (!observation) continue;
-      if (withdrawnAt.has(source.id) && Date.parse(withdrawnAt.get(source.id)) >= Date.parse(observation.observedAt)) continue;
-      if (observation.validUntil && !retailPriceIsValid(observation.validUntil, /* @__PURE__ */ new Date())) continue;
       const productId = retailProductId(source), productName = retailProductName(source);
-      if (!products.some((product) => product.id === productId)) products.push({
+      const product = {
         id: productId,
         name: productName,
         normalizedName: normalizeProductName(productName),
@@ -30248,7 +30247,11 @@ function createRemontService(options = {}) {
         productUrl: source.url,
         createdAt: new Date(observation.observedAt),
         updatedAt: new Date(observation.observedAt)
-      });
+      };
+      if (!knownProducts.has(productId)) knownProducts.set(productId, product);
+      if (withdrawnAt.has(source.id) && Date.parse(withdrawnAt.get(source.id)) >= Date.parse(observation.observedAt)) continue;
+      if (observation.validUntil && !retailPriceIsValid(observation.validUntil, /* @__PURE__ */ new Date())) continue;
+      if (!products.some((product2) => product2.id === productId)) products.push(product);
       offers.push({
         id: source.id,
         productId,
@@ -30269,6 +30272,7 @@ function createRemontService(options = {}) {
         source: observation.verification ? "retailer-page-browser-snapshot" : source.format && source.format !== "jsonld" ? "retailer-page-microdata" : "retailer-page-jsonld"
       });
     }
+    for (const product of knownProducts.values()) if (!products.some((p) => p.id === product.id)) products.push(product);
     const aliases = Object.entries(RETAIL_NAME_ALIASES).map(([name, ean]) => [normalizeProductName(name), ean]);
     const deps = {
       findProductByCode: async (_db, code) => {
