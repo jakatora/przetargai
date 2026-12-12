@@ -27771,6 +27771,17 @@ async function readRetailSource(source, fetchImpl = fetch) {
   confirmDecowantSource(source);
   confirmKnaufFinishSource(source);
   if (source.disabledReason) throw Error(source.disabledReason);
+  if (source.store === "Sewera" && source.dispatchDepartment) {
+    if (!isReviewedSeweraDispatchSource(source)) throw Error("dispatch_department_not_confirmed");
+    const department = source.dispatchDepartment;
+    const client = new AnonymousShop("https://sklep.sewera.pl", fetchImpl, AbortSignal.timeout(15e3), 8);
+    const selected = await client.text("/ajax/ax_execute.php?operation=setDepartment", { model: "department", department: department.id });
+    if (selected.trim() !== department.id) throw Error("dispatch_department_not_confirmed");
+    const html = await client.text(source.url);
+    const labels = elements(clean(html), (attributes) => attributes.class?.split(/\s+/).includes("b2cCSS-select-dept") ?? false);
+    if (labels.length !== 1 || text2(labels[0]) !== department.name) throw Error("dispatch_department_not_confirmed");
+    return parseRetailPage(html, source, /* @__PURE__ */ new Date());
+  }
   if ((source.format === "idosell" || source.format === "buduj24" && source.store === "Buduj24") && quoteRelayEnabled(source.store)) {
     const originalFetch = fetchImpl, deadline = AbortSignal.timeout(2e4);
     fetchImpl = (input2, init) => originalFetch(input2, { ...init, signal: AbortSignal.any([deadline, ...init?.signal ? [init.signal] : []]) });
