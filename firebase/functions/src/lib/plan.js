@@ -8,6 +8,7 @@
  */
 // Długość nowej próby. Istniejące konta zachowują zapisane proba_do.
 export const PROBA_DNI = 7;
+export const STANDARD_BRUTTO_PLN = 49;
 const DOBA_MS = 86_400_000;
 
 /** Koniec próby liczony od chwili rejestracji. */

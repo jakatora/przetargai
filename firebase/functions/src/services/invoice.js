@@ -1,12 +1,6 @@
 import { env, features } from '../config.js';
 import { logger } from '../lib/logger.js';
-
-/**
- * Cena katalogowa BRUTTO — używana TYLKO wtedy, gdy Stripe nie poda kwoty.
- * 99 zł/mc (decyzja usera 2026-10-03; wcześniej 49 zł, D-042); Stripe pobiera kwotę brutto,
- * VAT 23% siedzi w środku (pozycja faktury liczy go z total_price_gross).
- */
-const STANDARD_BRUTTO_PLN = 99;
+import { STANDARD_BRUTTO_PLN } from '../lib/plan.js';
 
 /**
  * Kwota brutto faktury w złotych.
@@ -23,7 +17,7 @@ export function kwotaBruttoPln(amountTotalGrosze) {
   if (Number.isFinite(amountTotalGrosze) && amountTotalGrosze > 0) {
     return Number((amountTotalGrosze / 100).toFixed(2));
   }
-  // Zapasowo cena katalogowa — lepsza faktura na 99 zł niż brak faktury.
+  // Zapasowa kwota dla brakujących danych rozliczeniowych.
   return STANDARD_BRUTTO_PLN;
 }
 

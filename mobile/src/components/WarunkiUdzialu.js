@@ -39,7 +39,7 @@ export default function WarunkiUdzialu({ match, plan, navigation, onUpgrade }) {
         <Text style={styles.tekst}>{t(opisPowodu('plan'))}</Text>
         {POKAZUJ_ZAKUP && onUpgrade ? (
           <Pressable onPress={onUpgrade} accessibilityRole="button">
-            <Text style={styles.cta}>{t('Przejdź na Standard — 99 zł/mc →', 'Upgrade to Standard — PLN 99/mo →')}</Text>
+            <Text style={styles.cta}>{t('Przejdź na Standard — 49 zł/mc →', 'Upgrade to Standard — PLN 49/mo →')}</Text>
           </Pressable>
         ) : null}
       </View>

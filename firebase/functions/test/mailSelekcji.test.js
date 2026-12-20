@@ -45,7 +45,7 @@ test('maile próby', () => {
   assert.equal(dniDoKoncaProby('2026-10-22T21:30:00.000Z', '2026-10-22T10:00:00.000Z'), 0, '23:30 tego samego dnia = dziś');
   const k = mailProbyKoniec(LINKI);
   assert.equal(k.subject, 'Próba Standard się skończyła — od dziś 5 przetargów dziennie');
-  assert.ok(k.text.includes('Konto') && k.text.includes('99 zł'));
+  assert.ok(k.text.includes('Konto') && k.text.includes('49 zł'));
 });
 
 test('mail: przetarg bez warunków udziału ma osobną linię (poza limitem 2 punktów)', () => {
