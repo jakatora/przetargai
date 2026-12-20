@@ -1,8 +1,9 @@
+import { STANDARD_BRUTTO_PLN } from './plan.js';
 import { esc } from './html.js';
 import { dobaWarszawska } from './czasPolski.js';
 
 /* Maile próby Standard (spec §15) — czyste szablony. */
-const CTA = 'Żeby zachować Standard (99 zł brutto miesięcznie), otwórz aplikację PrzetargAI → Konto → Przejdź na Standard.';
+const CTA = `Żeby zachować Standard (${STANDARD_BRUTTO_PLN} zł brutto miesięcznie), otwórz aplikację PrzetargAI → Konto → Przejdź na Standard.`;
 
 function zbuduj(subject, akapity, linkAplikacji) {
   return {

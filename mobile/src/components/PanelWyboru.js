@@ -174,7 +174,7 @@ export default function PanelWyboru({ navigation, odswiezenie = 0, onWybraneIds,
       {koniecProby ? (zakup ? (
         <Pressable style={styles.brak} onPress={onUpgrade} accessibilityRole="button">
           <Text style={styles.brakTekst}>{t(koniecProby)}</Text>
-          <Text style={styles.brakCta}>{t('Przejdź na Standard — 99 zł/mc', 'Upgrade to Standard — PLN 99/mo')}</Text>
+          <Text style={styles.brakCta}>{t('Przejdź na Standard — 49 zł/mc', 'Upgrade to Standard — PLN 49/mo')}</Text>
         </Pressable>
       ) : (
         <View style={styles.brak}>
@@ -185,7 +185,7 @@ export default function PanelWyboru({ navigation, odswiezenie = 0, onWybraneIds,
       {proba ? (zakup ? (
         <Pressable style={styles.proba} onPress={onUpgrade} accessibilityRole="button">
           <Text style={styles.probaTekst}>{t(proba)}</Text>
-          <Text style={styles.probaCta}>{t('Przejdź na Standard — 99 zł/mc', 'Upgrade to Standard — PLN 99/mo')}</Text>
+          <Text style={styles.probaCta}>{t('Przejdź na Standard — 49 zł/mc', 'Upgrade to Standard — PLN 49/mo')}</Text>
         </Pressable>
       ) : (
         <View style={styles.proba}>

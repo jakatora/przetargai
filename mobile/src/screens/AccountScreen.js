@@ -281,7 +281,7 @@ export default function AccountScreen({ navigation }) {
         <View style={styles.upgradeCard}>
           <Text style={styles.upgradeTitle}>{t('Przejdź na Standard', 'Upgrade to Standard')}</Text>
           <Text style={styles.upgradeText}>
-            {t('Bez dziennego limitu, przegląd co 3 godziny i powiadomienia od razu, sprawdzanie warunków udziału, plan działania do oferty — 99 zł / miesiąc.', 'No daily limit, reviews every 3 hours with instant alerts, participation condition checks, an action plan to your bid — PLN 99 / month.')}
+            {t('Bez dziennego limitu, przegląd co 3 godziny i powiadomienia od razu, sprawdzanie warunków udziału, plan działania do oferty — 49 zł / miesiąc.', 'No daily limit, reviews every 3 hours with instant alerts, participation condition checks, an action plan to your bid — PLN 49 / month.')}
           </Text>
           <Button
             title={t('Przejdź na Standard', 'Upgrade to Standard')}

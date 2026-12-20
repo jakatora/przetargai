@@ -44,19 +44,29 @@ test('adres kanoniczny, Open Graph i dane strukturalne wskazują jedną, potwier
   assert.doesNotMatch(html, /https?:\/\/przetargai\.web\.app/);
 });
 
-test('cena planu Standard: 99 zł brutto w cenniku i w danych strukturalnych', () => {
+test('cena planu Standard: 49 zł brutto w cenniku i w danych strukturalnych', () => {
   const oferty = wezel('SoftwareApplication').offers;
   const standard = oferty.find((o) => o.name === 'Standard');
   const free = oferty.find((o) => o.name === 'Free');
-  assert.equal(standard.price, '99');
+  assert.equal(standard.price, '49');
   assert.equal(standard.priceCurrency, 'PLN');
   assert.match(standard.description, /brutto/);
   assert.doesNotMatch(standard.description, /netto/);
   assert.equal(free.price, '0');
 
-  assert.match(html, /<span class="amount">99 zł<\/span><span class="period">\/ miesiąc<\/span>/);
-  assert.doesNotMatch(widoczne, /\b49\s*zł/);
-  assert.doesNotMatch(html, /"price":\s*"49"/);
+  assert.match(html, /<span class="amount">49 zł<\/span><span class="period">\/ miesiąc<\/span>/);
+  assert.doesNotMatch(widoczne, /\b99\s*zł/);
+  assert.doesNotMatch(html, /"price":\s*"99"/);
+});
+
+test('cena Standard na stronie zakupu, pobierania, w poradniku i regulaminach zgadza się z cennikiem', () => {
+  const cena = wezel('SoftwareApplication').offers.find(o => o.name === 'Standard').price;
+  for (const plik of ['upgrade.html', 'pobierz.html', 'ai-do-przetargow.html', 'regulamin.html',
+    '../firebase/functions/legal/regulamin.html']) {
+    const tekst = fs.readFileSync(path.join(LANDING, plik), 'utf8').replaceAll('&nbsp;', ' ');
+    assert.ok(tekst.includes(`${cena} zł`), plik);
+    assert.doesNotMatch(tekst, /\b99\s*zł/, plik);
+  }
 });
 
 test('główne przyciski prowadzą do pobierania, nie do cennika', () => {
