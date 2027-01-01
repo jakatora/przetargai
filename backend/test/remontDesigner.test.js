@@ -19,6 +19,10 @@ test('Designer search is isolated from pricing and never reports empty results f
     const {items}=await page.json();
     assert(items.some(hit=>hit.store==='bricomarche' && hit.name.includes('Toronto')));
     assert.equal((await get('designer/products?terms=%22')).status,400);
+    assert.equal((await get('designer/products?facts=abc&store=merkurymarket')).status,400);
+    assert.equal((await get('designer/products?facts=151995&store=bricomarche')).status,400);
+    assert.equal((await get('designer/products?facts=151995&store=merkurymarket&url=test')).status,400);
+    assert.equal((await get('designer/products?facts=0000000000&store=merkurymarket')).status,404);
   } else {
     assert.equal(page.status,503);
   }

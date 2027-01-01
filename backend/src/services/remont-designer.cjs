@@ -1,4 +1,5 @@
 // Used by the API and local Expo preview. A missing or incomplete index is not an empty result.
+const lookup = require('./remont-product-facts.cjs').createLookup();
 let index;
 function openIndex(file) {
   const { DatabaseSync } = require('node:sqlite');
@@ -8,6 +9,7 @@ function openIndex(file) {
     throw Error('Designer index unavailable');
   }
   return {
+    card:db.prepare("SELECT sku,store,url FROM products WHERE store='merkurymarket' AND sku=?"),
     sources:db.prepare('SELECT * FROM sources WHERE products>0').all(),
     page:db.prepare('SELECT products.id AS cursor, store, sku, name, url, image FROM idx JOIN products ON products.id=idx.rowid WHERE idx MATCH ? AND idx.rowid > ? ORDER BY idx.rowid LIMIT 21'),
   };
@@ -24,6 +26,18 @@ function searchProducts(req,res) {
   if (!file) return send(503,{error:'unavailable'});
   const params = new URL(req.url,'http://localhost').searchParams;
   const store = params.get('store');
+  if (params.has('facts')) {
+    const sku=params.get('facts');
+    if(store!=='merkurymarket'||!/^\d{1,10}$/.test(sku)||params.size!==2) return send(400,{error:'invalid'});
+    try {
+      index ??= openIndex(file);
+      const card=index.card.get(sku);
+      if(!card)return send(404,{error:'unknown'});
+      lookup(card).then(({status,data})=>send(status,data??{error:status===429?'busy':'unavailable'}))
+        .catch(()=>{if(!res.headersSent)send(503,{error:'unavailable'});});
+    }catch{send(503,{error:'unavailable'});}
+    return;
+  }
   const terms = (params.get('terms')??'').split(' ');
   const after = Number(params.get('after')??'0');
   if (terms.length>12 || terms.some(t=>!/^[a-z0-9.]{1,60}$/.test(t)) ||
