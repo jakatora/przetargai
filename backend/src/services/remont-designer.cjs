@@ -8,11 +8,11 @@ function openIndex(file) {
     db.close();
     throw Error('Designer index unavailable');
   }
-  return {
-    card:db.prepare("SELECT sku,store,url FROM products WHERE store='merkurymarket' AND sku=?"),
-    sources:db.prepare('SELECT * FROM sources WHERE products>0').all(),
-    page:db.prepare('SELECT products.id AS cursor, store, sku, name, url, image FROM idx JOIN products ON products.id=idx.rowid WHERE idx MATCH ? AND idx.rowid > ? ORDER BY idx.rowid LIMIT 21'),
-  };
+  const card=db.prepare("SELECT sku,store,url FROM products WHERE store='merkurymarket' AND sku=?");
+  const sources=db.prepare('SELECT * FROM sources WHERE products>0').all();
+  const page=db.prepare('SELECT products.id AS cursor, store, sku, name, url, image FROM idx JOIN products ON products.id=idx.rowid WHERE idx MATCH ? AND idx.rowid > ? ORDER BY idx.rowid LIMIT 21');
+  const { withSupplement }=require('./remont-designer-additions.cjs');
+  return { card, ...withSupplement(db, page, sources) };
 }
 
 function searchProducts(req,res) {
