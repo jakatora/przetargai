@@ -44,6 +44,59 @@ test('Product facts distinguish packs from single units, rejecting mismatched id
   assert.equal(extractFacts(card,page().replace('151995','123456'),'now'),null);
   assert.equal(extractFacts(card,page().replace('1,44','3,44'),'now').tile,undefined);
 });
+function salePage(price,amount,unit,total){
+  return page(price)+'<select id="changeCount">'+[1,2,3].map(i=>{
+    const n=Number((amount*i).toFixed(4));
+    return '<option value="'+n+'">'+i+' op. = '+n+' '+unit+'</option>';
+  }).join('')+'</select><span id="countedPrice">'+total+'</span><button rel="dodajDoKoszyka,151995,0">do koszyka</button>';
+}
+test('Validated order options give the area when the specification omits it, without inventing piece counts',()=>{
+  const html=salePage('109,00 ZŁ / m2 Cena jednostkowa: 156,96 zł / op.',1.44,'m2','156,96')
+    .replace('Ilość m2 w opakowaniu','Other');
+  const result=extractFacts(card,html,'2027-01-01');
+  assert.equal(result.tile.packM2,1.44);
+  assert.deepEqual(result.carton,{packM2:1.44,priceM2:109});
+  const noCount=extractFacts(card,html.replace('Ilość sztuk w opakowaniu','Other'),'2027-01-01');
+  assert.equal(noCount.tile,undefined);
+  assert.equal(noCount.packagePLN,156.96);
+  assert.equal(noCount.carton.pieces,undefined);
+  for(const changed of [html.replace('2.88 m2','2.89 m2'),html.replace('4.32"','40"'),html.replace('156,96</span>','150,00</span>'),html.replace('151995,0','151996,0')]){
+    const data=extractFacts(card,changed,'2027-01-01');
+    assert.equal(data.packagePLN,undefined);
+    assert.equal(data.carton,undefined);
+  }
+});
+test('A pack label alone cannot override the size table or imply a price per square metre',()=>{
+  const html=salePage('109,00 ZŁ / m2 Cena jednostkowa: 156,96 zł / op.',1.44,'m2','156,96');
+  const conflict=extractFacts(card,html.replace('1,44','1,42'),'2027-01-01');
+  assert.equal(conflict.conflicting,true);
+  assert.equal(conflict.tile,undefined);
+  assert.equal(conflict.carton,undefined);
+  const boxed=salePage('26,99 ZŁ / opk',1,'opk','26,99').replace(/\d op\. = /g,'');
+  const result=extractFacts(card,boxed,'2027-01-01');
+  assert.equal(result.packagePLN,26.99);
+  assert.equal(result.tile,undefined);
+  assert.equal(extractFacts(card,boxed.replace('2 opk','3 opk'),'2027-01-01').packagePLN,undefined);
+});
+test('A carton of 22 mosaic sheets is one purchase, not a 22-fold price change',()=>{
+  const html=salePage('16,90 ZŁ / szt Cena jednostkowa: 371,80 zł / op.',22,'szt','371,80')
+    .replace('Gres testowy','Mozaika testowa').replace('Ilość sztuk w opakowaniu','Other');
+  const data=extractFacts(card,html,'2027-01-01');
+  assert.deepEqual(data.carton,{pieces:22,priceEach:16.9});
+  assert.equal(data.packagePLN,371.8);
+  assert.equal(data.piecePLN,undefined);
+  assert.equal(data.tile,undefined);
+  assert.equal(extractFacts(card,html.replace('16,90','15,90'),'2027-01-01').packagePLN,undefined);
+});
+test('A one-piece package and a square-metre carton retain different units',()=>{
+  const byPiece=extractFacts(card,salePage('16,90 ZŁ / szt',1,'szt','16,90'),'2027-01-01');
+  assert.equal(byPiece.piecePLN,16.9);
+  const one=salePage('119,00 ZŁ / m2',1,'m2','119,00').replace('Ilość m2 w opakowaniu','Other');
+  const box=extractFacts(card,one,'2027-01-01');
+  assert.equal(box.tile,undefined);
+  assert.equal(box.carton.packM2,1);
+  assert.equal(box.packagePLN,119);
+});
 test('Product facts use indexed merchant URLs, coalesce in-flight calls and expire after six hours',async()=>{
   let t=1000,calls=0;
   const lookup=createLookup(async (url,options)=>{

@@ -1,5 +1,6 @@
 // Read public facts only for a Merkury Market SKU from the read-only local catalogue.
 // No user-supplied URLs, redirects, cookies, credentials or address data.
+const { picker, sale } = require('./remont-tile-sale.cjs');
 const LIMIT = 3 * 1024 * 1024;
 const money = v => typeof v === 'string' && /^\d{1,6}(?:[.,]\d\d?)?$/.test(v) ? Number(v.replace(',', '.')) : null;
 const number = v => typeof v === 'string' && /^\d{1,4}(?:[.,]\d{1,4})?$/.test(v) ? Number(v.replace(',', '.')) : null;
@@ -49,10 +50,30 @@ function extractFacts(card,html,checkedAt) {
   if(status==='Produkt na zamówienie') facts.onOrder=true;
   if(time && /^(?:do )?\d{1,3}(?:\s*[-–]\s*\d{1,3})? (?:dni roboczych|dni|dzień roboczy|godzin|h)$/i.test(time))
     facts.leadTime=time;
-  const pack=number(fields.get('Ilość m2 w opakowaniu')),count=number(fields.get('Ilość sztuk w opakowaniu'));
+  const declared=number(fields.get('Ilość m2 w opakowaniu'));
+  const count=number(fields.get('Ilość sztuk w opakowaniu')?.replace(/\s+szt\.?$/i,''));
   const use=fields.get('Przeznaczenie')?.toLowerCase()??'';
   const floor=/podłog/.test(use),wall=/ści(?:an|en)/.test(use);
   const area=fields.get('Zastosowanie')?.toLowerCase()??'';
+  const choices=(floor||wall)&&w&&length&&/^(?:Gres|Glazura|Płytka|Mozaika|Terakota|Dekor)\s/i.test(title)
+    ? picker(html,strip) : undefined;
+  const order=choices && html.includes('rel="dodajDoKoszyka,'+card.sku+',') && sale({...choices,price:shown});
+  if(choices) {
+    if(!order) {
+      delete facts.piecePLN;
+      return facts.dimensions?facts:null;
+    }
+    Object.assign(facts,order);
+    // A validated checkout price can still be incompatible with the size table.
+    // Do not turn contradictory technical data into a ready-to-measure finish.
+    if((declared && order.carton?.packM2 && Math.abs(declared-order.carton.packM2)>.00001) ||
+       (count && order.carton?.pieces && count!==order.carton.pieces)){
+      delete facts.carton;
+      facts.conflicting=true;
+      return facts;
+    }
+  }
+  const pack=declared??order?.carton?.packM2;
   if(unit==='m2' && price && (floor||wall) && w && length && pack && count && Number.isInteger(count) &&
     w<=400 && length<=400 && pack<=100 && (!area.includes('zewn')||area.includes('wewn')) &&
     Math.abs(w*length*count/10000-pack)<=Math.max(0.01,pack*0.045)) {
