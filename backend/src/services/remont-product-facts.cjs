@@ -25,12 +25,30 @@ function extractFacts(card,html,checkedAt) {
   const match=shown?.match(/^([\d,]+) zł \/ (m2|szt|op)\.?(?: Cena jednostkowa: ([\d,]+) zł \/ op\.)?$/i);
   const unit=match?.[2].toLowerCase();
   const price=money(match?.[1]),packPrice=money(match?.[3]);
-  const w=number(fields.get('Szerokość (cm)')),length=number(fields.get('Długość (cm)'));
-  const d=number(fields.get('Głębokość (cm)')),h=number(fields.get('Wysokość całkowita (cm)')||fields.get('Wysokość (cm)'));
+  const first=(...keys)=>number(keys.map(key=>fields.get(key)).find(Boolean));
+  const table=/^(stół|stolik kawowy|ława) /i.test(title);
+  const chair=/^(krzesło|fotel) /i.test(title);
+  const w=first('Szerokość całkowita (cm)','Szerokość (cm)');
+  const length=table?first('Długość przed rozłożeniem (cm)','Długość (cm)'):first('Długość (cm)');
+  const d=first('Głębokość całkowita (cm)','Głębokość (cm)');
+  const h=chair?first('Całkowita wysokość krzesła (cm)','Wysokość całkowita (cm)','Wysokość (cm)'):
+    first('Wysokość całkowita (cm)','Wysokość (cm)');
   const facts={store:card.store,sku:card.sku,sourceUrl:card.url,name:title.slice(0,240),checkedAt,currency:'PLN'};
   if(unit==='szt' && price && !packPrice) facts.piecePLN=price;
   if(unit==='op' && price && !packPrice) facts.packagePLN=price;
   if(w||length||d||h) facts.dimensions={widthCm:w,lengthCm:length,depthCm:d,heightCm:h};
+  // Use only explicitly labelled, paired measurements of the same top.
+  if(table && w && h && length && first('Długość przed rozłożeniem (cm)')===length) {
+    const extended=first('Długość po rozłożeniu (cm)');
+    if(extended>length && extended<=600 && fields.get('Rozkładany blat')?.toLowerCase()!=='nie')
+      facts.dimensions.extendedLengthCm=extended;
+  }
+  // The shop's lead time describes fulfilment, not the date of delivery.
+  const status=strip(html.match(/<span class="value [^"]*\bjs-dostepnosc"[^>]*>([^<]{1,90})<\/span>/i)?.[1]);
+  const time=strip(html.match(/<span class="value js-czas"[^>]*>([^<]{1,90})<\/span>/i)?.[1]);
+  if(status==='Produkt na zamówienie') facts.onOrder=true;
+  if(time && /^(?:do )?\d{1,3}(?:\s*[-–]\s*\d{1,3})? (?:dni roboczych|dni|dzień roboczy|godzin|h)$/i.test(time))
+    facts.leadTime=time;
   const pack=number(fields.get('Ilość m2 w opakowaniu')),count=number(fields.get('Ilość sztuk w opakowaniu'));
   const use=fields.get('Przeznaczenie')?.toLowerCase()??'';
   const floor=/podłog/.test(use),wall=/ści(?:an|en)/.test(use);

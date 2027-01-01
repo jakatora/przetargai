@@ -2,6 +2,30 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import facts from '../src/services/remont-product-facts.cjs';
 const {createLookup,extractFacts}=facts;
+function fixture(name,fields,extra=''){
+  const c={store:'merkurymarket',sku:'91',url:'https://www.merkurymarket.pl/produkt/test-mebla,91.html'};
+  const html='<link rel="canonical" href="'+c.url+'"/><h1>'+name+'</h1><p class="cena cena_hu_produkt">100,00 ZŁ / szt</p>'+extra+
+    Object.entries(fields).map(([k,v])=>'<div class="label">'+k+':</div><div class="value product">'+v+'</div>').join('');
+  return extractFacts(c,html,'2027-01-01');
+}
+test('Chair uses full height instead of seat height and retains the fulfilment period',()=>{
+  const fields={'Szerokość (cm)':47,'Głębokość (cm)':42,'Wysokość do siedziska (cm)':46};
+  const metadata='<span class="value zamowienie js-dostepnosc">Produkt na zamówienie</span>'+
+    '<span class="value js-czas" style="vertical-align: top;">do 28 dni roboczych</span>';
+  const chair=fixture('Krzesło testowe',{...fields,'Całkowita wysokość krzesła (cm)':105},metadata);
+  assert.deepEqual(chair.dimensions,{widthCm:47,depthCm:42,lengthCm:null,heightCm:105});
+  assert.equal(chair.onOrder,true);
+  assert.equal(chair.leadTime,'do 28 dni roboczych');
+  assert.equal(fixture('Krzesło testowe',fields).dimensions.heightCm,null);
+  assert.equal(fixture('Szafa testowa',fields,metadata.replace('do 28 dni roboczych','dowolny tekst')).leadTime,undefined);
+});
+test('Closed and extended table lengths are validated independently of parcel sizes',()=>{
+  const fields={'Szerokość (cm)':90,'Wysokość (cm)':76,'Długość przed rozłożeniem (cm)':140,'Długość po rozłożeniu (cm)':190,'Długość paczki (cm)':203};
+  assert.deepEqual(fixture('Stół rozkładany',fields).dimensions,{widthCm:90,heightCm:76,depthCm:null,lengthCm:140,extendedLengthCm:190});
+  assert.equal(fixture('Komoda test',fields).dimensions.lengthCm,null);
+  for (const extra of [{'Długość po rozłożeniu (cm)':80},{'Długość przed rozłożeniem (cm)':'100-140'},{'Rozkładany blat':'nie'},{'Długość po rozłożeniu (cm)':700}])
+    assert.equal(fixture('Stół rozkładany',{...fields,...extra}).dimensions.extendedLengthCm,undefined);
+});
 const card={store:'merkurymarket',sku:'151995',url:'https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html'};
 // source: https://www.merkurymarket.pl/produkt/gres-solace-black-high-glossy-rekt-6060,151995.html
 const page=(price='109,00 ZŁ / m<sup>2</sup> Cena jednostkowa: 156,96 zł / op.')=>
