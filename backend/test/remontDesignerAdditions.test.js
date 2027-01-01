@@ -48,7 +48,11 @@ test('shares the 21st lookahead record between the old and new ranges',t=>{
 });
 test('supplements missing photo URLs only for the precise original URL',t=>{
   const records=patch.rows.filter(c=>c.photoOnly);
-  assert.equal(records.length,1052);
+  assert.equal(records.length,1182);
+  assert.equal(records.filter(c=>c.store==='castorama').length,1176);
+  assert.equal(records.filter(c=>c.store==='bricomarche').length,6);
+  assert.equal(new Set(records.map(c=>c.url)).size,records.length);
+  assert.ok(records.some(c=>c.url.endsWith('/3663602428725_CAPL.prd') && c.image.includes('~3663602428725_')));
   let url;
   const {page}=fixtures(t,()=>[{url,image:null},{url,image:'existing'},{url:url+'?different',image:null}]);
   for(const item of records){
