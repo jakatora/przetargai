@@ -11,8 +11,8 @@ function openIndex(file) {
   const card=db.prepare("SELECT sku,store,url FROM products WHERE store='merkurymarket' AND sku=?");
   const sources=db.prepare('SELECT * FROM sources WHERE products>0').all();
   const page=db.prepare('SELECT products.id AS cursor, store, sku, name, url, image FROM idx JOIN products ON products.id=idx.rowid WHERE idx MATCH ? AND idx.rowid > ? ORDER BY idx.rowid LIMIT 21');
-  const { withSupplement }=require('./remont-designer-additions.cjs');
-  return { card, ...withSupplement(db, page, sources) };
+  const { withSupplement, withReferences }=require('./remont-designer-additions.cjs');
+  return { card, ...withReferences(db, withSupplement(db, page, sources)) };
 }
 
 function searchProducts(req,res) {
