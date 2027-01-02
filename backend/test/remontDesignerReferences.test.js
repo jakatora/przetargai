@@ -45,6 +45,19 @@ test('joins verified numbers to the right product and keeps separate offers for 
   assert.equal(page.all('"3513539"',0).length,0);
 });
 
+test('includes Merkury door numbers and both package labels for Brico cabinets', () => {
+  const door = patch.references.find(c => c.codes.includes('4828967'));
+  assert.equal(door.store,'merkurymarket');
+  assert.equal(door.sku,'223046');
+  const unit = patch.references.find(c => c.codes.includes('5906365463045'));
+  assert.equal(unit.sku,'szafka-kuchenna-a80-wiszaca-2d0s-dsm-bialy');
+  assert.ok(unit.codes.includes('5906365457419'));
+  for (const card of patch.references) {
+    assert.ok(card.id > 0 && card.id <= patch.lastId);
+    assert.ok(card.codes.every(code => /^\d{6,14}$/.test(code)));
+  }
+});
+
 test('retains the lookahead cursor and removes repeated matches', t => {
   const {db,base} = fixture(t);
   const rows = [...Array.from({length:20},(_,i)=>({cursor:i+1})),{cursor:label.id+1}];
